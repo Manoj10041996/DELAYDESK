@@ -1,0 +1,100 @@
+"""The batch runner: one failing claim never stops or changes another, and a rerun picks up where it stopped."""
+import json
+import shutil
+
+import pytest
+from scripted import Scripted, call
+
+from corvia import services
+from starter import run_batch, sources
+from starter.agent import build_agent
+
+A, B, C = "CLM-26-10439", "CLM-26-10484", "CLM-26-10622"
+
+
+@pytest.fixture
+def batch(tmp_path, monkeypatch):
+    monkeypatch.setattr(services, "ROOT", str(tmp_path))
+    monkeypatch.setenv("DELAYDESK_RUN", "test")
+    monkeypatch.setattr(run_batch, "block_eval", lambda: None)
+
+    def run(*ids, turns):
+        model = Scripted(turns=list(turns), used=[])
+        monkeypatch.setattr(run_batch, "build_agent", lambda: build_agent(model))
+        run_batch.main(list(ids))
+        return model
+
+    run.folder = tmp_path / "runs/test"
+    return run
+
+
+def submit(claim_id):
+    return [call("submit_decision", claim_id=claim_id)]
+
+
+def decided(batch):
+    path = batch.folder / "decisions.jsonl"
+    return [json.loads(x)["claim_id"] for x in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
+
+
+def test_one_failing_claim_does_not_stop_the_others(batch, capsys):
+    batch(A, B, C, turns=[submit(A), "Done.", RuntimeError("the service is down"), submit(C), "Done."])
+    assert decided(batch) == [A, C]
+    out = capsys.readouterr().out
+    assert B in out and "the service is down" in out and "2 of 3" in out
+
+
+def test_a_rerun_continues_the_failed_claim_and_skips_the_others(batch):
+    batch(A, B, turns=[submit(A), "Done.", [call("get_claim", claim_id=B)], RuntimeError("down")])
+    model = batch(A, B, turns=[submit(B), "Done."])
+    assert decided(batch) == [A, B]
+    assert [m.type for m in model.used[0]].count("human") == 1  # continued, not started again
+
+
+def test_a_decision_recorded_before_a_crash_is_kept_without_the_model(batch):
+    batch(A, turns=[submit(A), "Done."])
+    (batch.folder / "decisions.jsonl").unlink()
+    model = batch(A, turns=[])
+    assert decided(batch) == [A] and model.used == []
+
+
+def test_a_half_written_last_line_is_repaired(batch):
+    batch(A, turns=[submit(A), "Done."])
+    with open(batch.folder / "decisions.jsonl", "a", encoding="utf-8") as fh:
+        fh.write('{"claim_id": "CLM-26-10')
+    batch(A, B, turns=[submit(B), "Done."])
+    assert decided(batch) == [A, B]
+
+
+def test_names_with_accents_survive_a_rerun(batch):
+    batch(C, turns=[submit(C), "Done."])
+    path = batch.folder / "decisions.jsonl"
+    path.write_text(json.dumps({"claim_id": C, "note": "Bence Novák “ő”"}, ensure_ascii=False) + "\n", encoding="utf-8")
+    assert batch(C, turns=[]).used == [] and decided(batch) == [C]
+
+
+def test_a_claim_waiting_for_an_answer_is_reported_not_decided(batch, monkeypatch, capsys):
+    monkeypatch.setattr("starter.rules.arrival_delay", lambda *_: {"arrival_delay_min": 180, "problem": None})
+    batch(B, turns=[submit(B), "Waiting."])
+    assert decided(batch) == [] and "exactly 180" in capsys.readouterr().out
+
+
+def test_a_model_that_never_submits_is_reported(batch, capsys):
+    batch(B, turns=["I think you should pay."])
+    assert decided(batch) == [] and "submit_decision" in capsys.readouterr().out
+
+
+def test_a_broken_claim_file_does_not_stop_the_batch(batch, tmp_path, monkeypatch):
+    inbox = tmp_path / "inbox"
+    inbox.mkdir()
+    shutil.copy(f"{sources.INBOX}/{B}.json", inbox)
+    (inbox / "BROKEN.json").write_text('{"claim_id": "BROKEN", "passengers": 5, "booking_reference": 7}', encoding="utf-8")
+    monkeypatch.setattr(sources, "INBOX", str(inbox))
+    monkeypatch.setattr(run_batch, "INBOX", str(inbox))
+    batch(turns=[submit("BROKEN"), submit(B), "Done."])
+    assert decided(batch) == [B]
+
+
+def test_nothing_is_paid(batch):
+    batch(A, turns=[submit(A), "Done."])
+    assert not (batch.folder / "ledger.jsonl").exists() and not (batch.folder / "outbox.jsonl").exists()
