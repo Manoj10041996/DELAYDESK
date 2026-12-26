@@ -1,8 +1,9 @@
 """One claim and its records, as the rules read them. Nothing here is a tool.
 
 A rule never guesses. When the records are missing or contradict each other it calls case.ask(...), which stops the review with a
-question for a Claims Officer. Some questions have a fallback: what the handbook or BACKLOG.md says to do when the officer has
-nothing to add. That path is taken only when the topic is listed in `unanswered`."""
+question for a Claims Officer. `answers` holds what the officer said, by question: True, False, or None when the answer settled
+nothing. A yes or no counts only for questions that can be answered that way. Otherwise the fallback applies, if the handbook or
+BACKLOG.md has one; if not, the question stays open and the claim is held."""
 from __future__ import annotations
 
 import re
@@ -15,16 +16,16 @@ from starter.tools import find_booking, get_flight
 class Unresolved(Exception):
     """The records don't settle the claim: a Claims Officer must be asked."""
 
-    def __init__(self, topic: str, question: str, has_fallback: bool):
+    def __init__(self, topic: str, question: str, has_fallback: bool, yes_no: bool = False):
         super().__init__(question)
-        self.topic, self.question, self.has_fallback = topic, question, has_fallback
+        self.topic, self.question, self.has_fallback, self.yes_no = topic, question, has_fallback, yes_no
 
 
 class Case:
-    def __init__(self, claim_id: str, unanswered: frozenset[str] = frozenset()):
+    def __init__(self, claim_id: str, answers: dict[str, bool | None] | None = None):
         self.claim = load_claim(claim_id)
         self.error = self.claim.get("error")
-        self.unanswered = unanswered
+        self.answers = answers or {}
         self.facts: list[str] = []
         if self.error:
             return
@@ -34,12 +35,20 @@ class Case:
         self.segments = self.booking.get("segments", [])
         self._flights: dict[tuple, dict] = {}
 
-    def ask(self, topic: str, question: str, has_fallback: bool = False) -> None:
-        """Stop with a question, unless an officer was already asked and the approved fallback applies."""
-        if has_fallback and topic in self.unanswered:
+    def ask(self, topic: str, question: str, has_fallback: bool = False, yes_no: bool = False) -> bool | None:
+        """Stop with a question, unless an officer already settled it: their yes or no, or None when the approved fallback applies."""
+        answer = self.answers.get(question)
+        if yes_no and answer is not None:
+            self.note(f"Officer answered {'yes' if answer else 'no'}: {question}")
+            return answer
+        if has_fallback and question in self.answers:
             self.note(f"Officer had nothing to add, so the fallback applies: {question}")
-            return
-        raise Unresolved(topic, question, has_fallback)
+            return None
+        raise Unresolved(topic, question, has_fallback, yes_no)
+
+    def hold(self, topic: str, question: str) -> None:
+        """The officer answered, but no rule says what follows from that answer."""
+        raise Unresolved(topic, question, False)
 
     def note(self, fact: str) -> None:
         if fact not in self.facts:

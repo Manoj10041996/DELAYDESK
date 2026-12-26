@@ -1,5 +1,6 @@
 """Handbook section 2 in order, with sections 3, 4, 5 and 9. Made-up claims on real bookings; records are altered only when none exists."""
 import pytest
+from scripted import Unanswered
 
 from starter import rules
 from starter.case import Case, Unresolved
@@ -12,7 +13,7 @@ LAURENT = [("Julien", "Laurent")]
 def judge(make_claim):
     """Judge a claim on CAMNH3: one passenger, Vienna to Paris, 205 minutes late, technical fault. `edit` alters the records."""
     def run(edit=None, unanswered=(), **fields):
-        case = Case(make_claim(**fields), frozenset(unanswered))
+        case = Unanswered(make_claim(**fields), unanswered)
         if edit:
             edit(case)
         return compensation(case)
@@ -174,7 +175,7 @@ def test_passengers_with_different_results_are_a_question(monkeypatch):
     monkeypatch.setattr(rules, "arrival_delay", lambda case, pax_no: {"arrival_delay_min": 262 if pax_no == 1 else 100, "problem": None})
     with pytest.raises(Unresolved, match="different results") as doubt:
         compensation(Case("CLM-26-10508"))
-    verdict = compensation(Case("CLM-26-10508", frozenset([doubt.value.topic])))
+    verdict = compensation(Unanswered("CLM-26-10508", [doubt.value.topic]))
     assert result(verdict) == ("PAY", "ELIGIBLE_DELAY", 600) and verdict["passengers_compensated"] == 1
 
 

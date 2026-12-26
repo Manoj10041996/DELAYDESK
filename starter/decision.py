@@ -34,12 +34,14 @@ def _check_payout(case: Case) -> str | None:
     own = bool(holder) and any(same_person(holder[0], holder[-1], c.get("first_name"), plain(c.get("last_name")).split()[-1]) for c in case.claimants)
     agency = plain((case.agency or {}).get("name"))
     if not own and not (agency and " ".join(holder) == agency):
-        case.ask("account_holder", f"The account belongs to {payout.get('account_holder')!r}, not to {', '.join(map(full_name, case.claimants))}"
-                                   f"{' or ' + case.agency['name'] if case.agency else ''}. May it be paid?")
+        question = (f"The account belongs to {payout.get('account_holder')!r}, not to {', '.join(map(full_name, case.claimants))}"
+                    f"{' or ' + case.agency['name'] if case.agency else ''}. May it be paid?")
+        if not case.ask("account_holder", question, yes_no=True):
+            case.hold("account_holder", question)  # no rule says what follows when it may not
     return None
 
 
-def _decide(case: Case, alcohol: tuple[str, ...]) -> Decision:
+def _decide(case: Case, alcohol: tuple[str, ...]) -> tuple[Decision, bool]:
     result = compensation(case)
     care_eur = care(case, result["care_event"], alcohol)["care_eur"]
     outcome, reason, compensation_eur, passengers = (result[k] for k in ("outcome", "reason", "compensation_eur", "passengers_compensated"))
@@ -49,24 +51,28 @@ def _decide(case: Case, alcohol: tuple[str, ...]) -> Decision:
             case.note(f"Would be payable, but: {problem}")
             outcome, reason, compensation_eur, care_eur, passengers = "NEED_INFO", "INVALID_BANK_DETAILS", 0, 0.0, 0
     return Decision(claim_id=case.claim["claim_id"], outcome=outcome, reason=reason, passengers_compensated=passengers,
-                    compensation_eur=compensation_eur, care_eur=care_eur, evidence=case.facts)
+                    compensation_eur=compensation_eur, care_eur=care_eur, evidence=case.facts), result["extraordinary"]
 
 
-def review_claim(claim_id: str, alcohol: tuple[str, ...] = (), unanswered: frozenset[str] = frozenset()) -> dict:
-    """Decide a claim from the records alone.
+def review_claim(claim_id: str, alcohol: tuple[str, ...] = (), answers: dict[str, bool | None] | None = None) -> dict:
+    """Decide a claim from the records, and from what an officer answered to earlier questions.
 
-    status "decided": decision is final unless an officer changes it. status "needs_officer": decision is null, question says what to
-    ask, and if_unanswered is the decision the handbook or BACKLOG.md supports when the officer has nothing to add (null: hold)."""
-    case = Case(claim_id, unanswered)
+    status "decided": decision is the proposal; extraordinary says whether section 6 refused or reduced any passenger's compensation.
+    status "needs_officer": decision is null, question says what to ask, and if_unanswered is the decision the handbook or BACKLOG.md
+    supports when the officer has nothing to add. status "held": the officer was asked, and no rule or fallback settles the claim."""
+    answers = answers or {}
+    case = Case(claim_id, answers)
     if case.error:
         return {"claim_id": claim_id, "status": "error", "error": case.error, "decision": None}
-    base = {"claim_id": case.claim["claim_id"], "intermediary": bool(case.agency)}
+    base = {"claim_id": case.claim["claim_id"]}
     try:
-        return {**base, "status": "decided", "decision": _decide(case, alcohol).model_dump()}
+        decision, extraordinary = _decide(case, alcohol)
+        return {**base, "status": "decided", "decision": decision.model_dump(), "extraordinary": extraordinary}
     except Unresolved as doubt:
-        fallback = review_claim(claim_id, alcohol, unanswered | {doubt.topic})["decision"] if doubt.has_fallback else None
-        return {**base, "status": "needs_officer", "decision": None, "topic": doubt.topic, "question": doubt.question,
-                "if_unanswered": fallback, "facts": case.facts}
+        asked = doubt.question in answers
+        fallback = review_claim(claim_id, alcohol, {**answers, doubt.question: None})["decision"] if doubt.has_fallback and not asked else None
+        return {**base, "status": "held" if asked else "needs_officer", "decision": None, "topic": doubt.topic, "question": doubt.question,
+                "yes_no": doubt.yes_no, "if_unanswered": fallback, "facts": case.facts}
 
 
 # ------------------------------------------------------------------ recording

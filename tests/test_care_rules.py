@@ -1,5 +1,6 @@
 """Handbook section 7: care is decided separately from compensation."""
 import pytest
+from scripted import Unanswered
 
 from starter import rules
 from starter.case import Case, Unresolved
@@ -21,7 +22,7 @@ def judge(make_claim, monkeypatch):
     """One passenger, Vienna to Paris (1,035 km), departure delay chosen by the test."""
     def run(departure, arrival=200, expenses=None, receipt=LUNCH, unanswered=(), alcohol=(), **fields):
         monkeypatch.setattr(rules, "arrival_delay", lambda *_: {"arrival_delay_min": arrival, "problem": None})
-        case = Case(make_claim(files={"meal.txt": receipt}, expenses=meal() if expenses is None else expenses, **fields), frozenset(unanswered))
+        case = Unanswered(make_claim(files={"meal.txt": receipt}, expenses=meal() if expenses is None else expenses, **fields), unanswered)
         case._flights["CVR 121", "2026-11-03"] = {**case.flight("CVR 121", "2026-11-03"), "departure_delay_min": departure}
         return owed(case, alcohol)
     return run

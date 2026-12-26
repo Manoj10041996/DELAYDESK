@@ -54,7 +54,8 @@ def power_of_attorney_problem(case: Case) -> str | None:
             case.note(f"{name} authorises {agency}")
             return None
     if unclear:
-        case.ask("power_of_attorney", f"Is there a valid power of attorney for {agency}? It can't be confirmed from {'; '.join(unclear)}")
+        if case.ask("power_of_attorney", f"Is there a valid power of attorney for {agency}? It can't be confirmed from {'; '.join(unclear)}", yes_no=True):
+            return None
     return "; ".join(problems) or f"{agency} sent no power of attorney"
 
 
@@ -105,7 +106,7 @@ def time_limit_passed(case: Case) -> bool:
     flown = case.segments[0]["dep_date"] if case.segments else case.claim.get("flight_date") or ""
     received = (case.claim.get("received_utc") or "")[:10]
     if not is_date(flown) or not is_date(received):
-        case.ask("dates", f"The claim's dates can't be read (flight {flown!r}, received {received!r}). Was it filed within three years?")
+        return not case.ask("dates", f"The claim's dates can't be read (flight {flown!r}, received {received!r}). Was it filed within three years?", yes_no=True)
     deadline = f"{int(flown[:4]) + 3}{flown[4:]}"
     case.note(f"Flight on {flown}, claim received on {received}")
     return received > deadline
@@ -270,7 +271,9 @@ def passenger_result(case: Case, pax_no: int) -> dict:
             own_connection = case.claim.get("issue_type") == "missed_connection" and len(case.segments) == 1
             return none("SEPARATE_BOOKINGS" if own_connection else "DELAY_UNDER_3H")  # BACKLOG.md, assumption 1
         if late == 180:  # section 4.1, and BACKLOG.md, assumption 5
-            case.ask("exactly_180", "The arrival delay is exactly 180 minutes. Is compensation due?", has_fallback=True)
+            question = "The arrival delay is exactly 180 minutes. Is compensation due?"
+            if case.ask("exactly_180", question, has_fallback=True, yes_no=True) is False:
+                case.hold("exactly_180", question)  # no reason code in section 10 fits this refusal
     else:
         original = event["cause_flight"]
         new = replacement(case, pax_no, original, "CANCELLATION" if kind == "cancellation" else "DENIED_BOARDING")
@@ -298,7 +301,7 @@ def passenger_result(case: Case, pax_no: int) -> dict:
     if kind != "denied_boarding":  # section 6 excuses delays and cancellations only
         cause = disruption_cause(case, *event["cause_flight"])
         if cause["extraordinary"]:
-            return none(cause["reason"])
+            return {**none(cause["reason"]), "extraordinary": True}
         failed_defence = cause["reason"]
     band = _amount(case, kind, late)
     eligible = {"delay": "ELIGIBLE_DELAY", "cancellation": "ELIGIBLE_CANCELLATION", "denied_boarding": "ELIGIBLE_DENIED_BOARDING"}[kind]
@@ -309,7 +312,7 @@ def passenger_result(case: Case, pax_no: int) -> dict:
 def compensation(case: Case) -> dict:
     """Steps 1 to 10 in the handbook's order. The first check that decides the claim gives the reason."""
     def stop(outcome: str, reason: str) -> dict:
-        return {"outcome": outcome, "reason": reason, "compensation_eur": 0, "passengers_compensated": 0, "care_event": None}
+        return {"outcome": outcome, "reason": reason, "compensation_eur": 0, "passengers_compensated": 0, "care_event": None, "extraordinary": False}
 
     if time_limit_passed(case):
         return stop("DENY", "TIME_LIMIT_EXPIRED")
@@ -321,7 +324,8 @@ def compensation(case: Case) -> dict:
     if ticket.startswith("STAFF"):
         return stop("DENY", "STAFF_TICKET")
     if ticket not in ("REVENUE", "AWARD"):
-        case.ask("ticket_type", f"Is a ticket of type {ticket!r} available to the public?")
+        if not case.ask("ticket_type", f"Is a ticket of type {ticket!r} available to the public?", yes_no=True):
+            return stop("DENY", "STAFF_TICKET")  # section 3.3
     paid = already_compensated(case)
     if paid >= set(who["pax_no"]):
         return stop("DENY", "ALREADY_PAID")
@@ -332,14 +336,17 @@ def compensation(case: Case) -> dict:
                for pax_no in who["pax_no"]]
     if len({(r["amount"], r["reason"]) for r in results}) > 1:
         listed = ", ".join(f"passenger {n}: EUR {r['amount']} {r['reason']}" for n, r in zip(who["pax_no"], results))
-        case.ask("mixed_passengers", f"The passengers have different results ({listed}). Should each get their own amount?",
-                 # Expenses aren't split per passenger, so they can't be divided when only some passengers are owed care.
-                 has_fallback=len({r["care"] for r in results}) == 1 or not case.claim.get("expenses"))
+        question = f"The passengers have different results ({listed}). Should each get their own amount?"
+        # Expenses aren't split per passenger, so they can't be divided when only some passengers are owed care.
+        divisible = len({r["care"] for r in results}) == 1 or not case.claim.get("expenses")
+        if case.ask("mixed_passengers", question, has_fallback=divisible, yes_no=divisible) is False:
+            case.hold("mixed_passengers", question)  # no rule says what they should get instead
     main = max(results, key=lambda r: r["amount"])
     total = sum(r["amount"] for r in results)
     care = next((r["event"] for r in results if r["care"]), None)
     return {"outcome": "PAY" if total else "DENY", "reason": main["reason"], "compensation_eur": total,
-            "passengers_compensated": sum(r["amount"] > 0 for r in results), "care_event": care}
+            "passengers_compensated": sum(r["amount"] > 0 for r in results), "care_event": care,
+            "extraordinary": any(r.get("extraordinary") for r in results)}  # for A2: the main reason can hide one refused passenger
 
 
 # ------------------------------------------------------------------ section 7: care
@@ -391,10 +398,13 @@ def care(case: Case, event: dict | None, alcohol: tuple[str, ...] = ()) -> dict:
         return amounts.pop()
 
     amount = total(())
-    if alcohol and total(tuple(alcohol)) != amount:
-        case.ask("alcohol", f"Are these alcoholic drinks: {', '.join(alcohol)}? They were not recognised automatically, and alcohol is never reimbursed.")
+    if alcohol and (without := total(tuple(alcohol))) != amount:
+        if case.ask("alcohol", f"Are these alcoholic drinks: {', '.join(alcohol)}? They were not recognised automatically, and alcohol is never "
+                               "reimbursed.", yes_no=True):
+            amount = without
     if amount and any(p["type"] == "CARE" for p in payments_for_this_flight(case)):
-        case.ask("past_care", f"Care for this flight was already paid or is being paid. Is another EUR {amount:.2f} owed?")
+        if not case.ask("past_care", f"Care for this flight was already paid or is being paid. Is another EUR {amount:.2f} owed?", yes_no=True):
+            amount = 0.0
     if threshold is not None:
         case.note(f"Departure delay {'/'.join(map(str, delays))} minutes; care is owed from {threshold}")
     return {"care_owed": threshold is None or max(delays) >= threshold, "care_eur": amount}
