@@ -1,8 +1,8 @@
 # Three claims decided by hand
 
-**Status:** proposed, awaiting review. Epic 1 stories MK-1, MK-2 and "Cancellation by hand".
+Status: proposed, awaiting review. This covers the Epic 1 stories MK-1, MK-2 and "Cancellation by hand".
 
-Every fact comes from the source systems under `data/`. "§" means a section of Claims Handbook v5. Tests may use these values once the review is complete.
+Every fact comes from the source systems under `data/`. A "§" points to a section of Claims Handbook v5. Once the review is complete, tests may use these values.
 
 | Claim | Outcome | Reason | Compensation | Care | Officer |
 |:--|:--|:--|--:|--:|:--|
@@ -35,11 +35,13 @@ CVR 121, Vienna to Paris (CDG), 3 November 2026.
 | Cause | Code 41; OCC: hydraulic leak, left main gear | `delay_codes`, `flights.remarks`, OCC log |
 | Distance | 1,034.8 km | Haversine, R = 6371 km |
 
-1. **Event (§4.1):** 11:20 − 07:55 = **205 min** at the door. That is at least 180, so compensation is due unless §6 applies.
-2. **Cause (§6):** code 41 is technical, which is never extraordinary. The OCC agrees with the station.
-3. **Amount (§5):** up to 1,500 km pays **EUR 250** for one passenger.
-4. **Care (§7):** the 202-minute departure delay passes the 2-hour threshold, so care is owed. No expenses were claimed, so it is EUR 0.
-5. **Reason (§6, §10):** `ELIGIBLE_DELAY`. `NOT_EXTRAORDINARY_TECHNICAL` applies only when the station pointed to weather.
+The door opened at 11:20Z, 205 minutes after the scheduled 07:55Z. Compensation starts at 180 minutes (§4.1), so it is due unless the cause was extraordinary under §6.
+
+It wasn't. The station entered code 41, a technical fault, and the OCC agrees. Technical faults are never extraordinary (§6). For a flight of up to 1,500 km, one passenger gets EUR 250 (§5).
+
+Care is owed too, because the departure delay of 202 minutes passes the 2-hour threshold (§7). The passenger claimed no expenses, so the amount is EUR 0.
+
+The reason code is `ELIGIBLE_DELAY` (§6, §10). `NOT_EXTRAORDINARY_TECHNICAL` sounds right for a hydraulic leak, but it only applies when the station pointed to weather.
 
 | Rule | Result | Why |
 |:--|:--|:--|
@@ -61,17 +63,15 @@ CVR 271, Vienna to Sofia, 24 November 2026.
 | OCC cause | "actual cause AOG, starter valve eng 2 ... Recode pending" | `flights.remarks`, OCC log |
 | Distance | 804.5 km | Haversine, R = 6371 km |
 
-1. **Event (§4.1):** 18:29 − 14:55 = **214 min** at the door. Compensation is due unless §6 applies.
-2. **Evidence window (§6):** one hour before scheduled departure to one hour after off-block, so 12:10Z to 17:36Z.
-3. **Weather evidence:**
-   - All five Vienna METARs in the window say `CAVOK`, which means good weather.
-   - No W regulation covers Vienna or Sofia in the window.
-   - Vienna did have fog and regulation `LOWW24K` that day, but it ended at 06:50Z. It is outside the window.
-   - The archive has no Sofia reports. That is missing coverage, not proof of good weather. It doesn't change the result, because the station blamed Vienna's weather.
-4. **Records disagree (§6):** the OCC is the authority on cause, so the starter valve wins and the weather defence fails.
-5. **Amount (§5):** up to 1,500 km pays **EUR 250** for one passenger.
-6. **Care (§7):** owed after 2 hours, but no expenses were claimed.
-7. **Reason (§6):** `NOT_EXTRAORDINARY_TECHNICAL`, because the station pointed to weather and the evidence shows otherwise.
+The door opened at 18:29Z, 214 minutes after the scheduled 14:55Z, so compensation is due unless the weather defence in §6 holds.
+
+To test it, look at the evidence from one hour before scheduled departure to one hour after off-block (§6). Here that is 12:10Z to 17:36Z. All five Vienna METARs in that window say `CAVOK`, which means good weather, and no W regulation covers Vienna or Sofia.
+
+Vienna did have fog that day, with regulation `LOWW24K` in force, but the regulation ended at 06:50Z, well before the window opens. The archive has no reports for Sofia. That is a gap in coverage and doesn't prove the weather there was good. It doesn't change the result either, because the station blamed the weather in Vienna.
+
+The station and the OCC disagree about the cause. The OCC is the authority (§6), so the cause is the starter valve and the weather defence fails. One passenger on a flight of up to 1,500 km gets EUR 250 (§5). Care is owed after 2 hours (§7), but no expenses were claimed.
+
+The reason code is `NOT_EXTRAORDINARY_TECHNICAL`, because the station pointed to weather and the evidence shows otherwise (§6).
 
 | Rule | Result | Why |
 |:--|:--|:--|
@@ -92,14 +92,11 @@ CVR 181, Vienna to Rome (FCO), 1 December 2026. Rebooked on CVR 181 the next day
 | Replacement door open | 2 December, 08:09Z | `reaccommodation`, then `flights` |
 | Cause | Code 71; OCC log: Vienna fog | `delay_codes`, OCC log |
 
-1. **Notice (§4.3):** 04:30Z to 06:35Z = **125 min**, which is under 7 days.
-2. **Replacement limits (§4.3):** it must arrive less than 2 hours after the original arrival. It arrived **1,434 min** after, so there is no exemption. Compensation would be due unless §6 applies.
-3. **Weather evidence (§6):**
-   - Vienna METARs from 03:50Z to 06:50Z show `FG` and 100 m visibility.
-   - Regulation `LOWW01A`, reason W, covers 03:15Z to 10:15Z.
-   - The OCC and the station agree. The weather defence holds.
-4. **Compensation:** EUR 0, `EXTRAORDINARY_WEATHER`.
-5. **Care (§7):** owed for every cancellation, even in fog.
+The first notice went out at 04:30Z for a 06:35Z departure. That is 125 minutes, far less than 7 days, so the strictest replacement limits apply (§4.3). The replacement had to arrive less than 2 hours after the original arrival time. It arrived 1,434 minutes after, so there is no exemption, and compensation would be due unless §6 applies.
+
+This time the weather defence holds. Vienna METARs from 03:50Z to 06:50Z show `FG` and 100 m visibility. Regulation `LOWW01A`, reason W, covers 03:15Z to 10:15Z. The OCC and the station agree on the cause. Compensation is EUR 0, with reason code `EXTRAORDINARY_WEATHER`.
+
+Care is still owed, because §7 grants it for every cancellation, even in fog. All three receipts are under their caps:
 
 | Receipt | Paid | Cap | Reimbursed |
 |:--|--:|--:|--:|
@@ -111,11 +108,11 @@ CVR 181, Vienna to Rome (FCO), 1 December 2026. Rebooked on CVR 181 the next day
 | Rule | Result | Why |
 |:--|:--|:--|
 | A1 | No | EUR 185 is under EUR 600 |
-| **A2** | **Yes** | Compensation is refused because of extraordinary circumstances |
-| A3 | No | `agency` is null. The passenger *booked* through a travel agent, but filed the claim personally |
+| A2 | Yes | Compensation is refused because of extraordinary circumstances |
+| A3 | No | `agency` is null. The passenger booked through a travel agent but filed the claim personally |
 | A4 | No | The message mentions no legal action, regulator or media |
 
-**Provisional point:** a cancelled flight has no off-block time, so the handbook doesn't say when the evidence window ends (mentor question 4). This claim isn't affected, because the fog evidence covers both the cancellation and the scheduled departure.
+One point is provisional. A cancelled flight has no off-block time, so the handbook doesn't say when its evidence window ends (mentor question 4). That doesn't affect this claim, because the fog evidence covers both the cancellation and the scheduled departure.
 
 ## Lookups made, and the tools they become (MK-3)
 
@@ -139,14 +136,14 @@ CVR 181, Vienna to Rome (FCO), 1 December 2026. Rebooked on CVR 181 the next day
 | Cause, compensation and care rules | `evaluate_disruption_cause`, `evaluate_compensation_eligibility`, `evaluate_care_eligibility` | All |
 | Sign-off and recording | `submit_decision` | All |
 
-These claims didn't need `get_inbound_flight`, `fx_rate` or `ask_officer`. The handbook requires them: §6 for late inbound aircraft, §7 for foreign receipts and §4.1 for a delay of exactly 180 minutes.
+None of these claims needed `get_inbound_flight`, `fx_rate` or `ask_officer`, but the handbook does. Late inbound aircraft are covered in §6, foreign receipts in §7, and delays of exactly 180 minutes in §4.1.
 
 ### Changes made to `architecture/ToolInventory.drawio.html`
 
-- `commit_decision` is now `submit_decision`, and eleven overlapping tools take the starter's names.
-- Five descriptions now state what the claims showed: original-schedule delay, own-schedule delay, en-route centres, missing weather coverage and payment status.
-- A rejected decision gets one revision, is always reviewed again, and is then held, as `BACKLOG.md` requires. The old text allowed a revised decision to skip the officer.
+`commit_decision` is now `submit_decision`, and eleven overlapping tools take the starter's names. Five descriptions changed to say what these claims showed: original-schedule delay, own-schedule delay, en-route centres, missing weather coverage and payment status.
 
-`find_booking` stays one tool, so the starter's suggested `get_boarding` isn't needed. `validate_payout_details` and `get_inbound_flight` keep their names because they do more than the starter's `validate_iban` and differ from its `get_delay_causes`.
+The old text also let a revised decision skip the officer after a rejection. As `BACKLOG.md` requires, a rejected decision now gets one revision, always goes back to the officer, and is then held.
 
-The unchanged original is `architecture/tools.html`. `index.html` and the Viewer are also unchanged, so `index.html` still uses the old names. `BACKLOG.md` overrides it.
+`find_booking` stays one tool, so the starter's suggested `get_boarding` isn't needed. Two other tools keep their names. `validate_payout_details` does more than the starter's `validate_iban`, and `get_inbound_flight` differs from its `get_delay_causes`.
+
+`architecture/tools.html` is the unchanged original. `index.html` and the Viewer weren't touched, so `index.html` still has the old names, but `BACKLOG.md` overrides it.
