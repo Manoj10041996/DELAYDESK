@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sqlite3
 from contextlib import closing
 from datetime import datetime
@@ -128,26 +129,50 @@ def _minutes(start: str | None, end: str | None) -> int | None:
     return round((b - a).total_seconds() / 60)
 
 
+def _flight_number(text: str) -> str | None:
+    """The flight number as the databases write it: "cvr-0121" and "121" become "CVR 121". None if it isn't a Corvia number."""
+    match = re.fullmatch(r"(?:CVR)?[\s-]*0*([1-9][0-9]*)", text.strip().upper())
+    return f"CVR {match[1]}" if match else None
+
+
+def _is_date(text: str) -> bool:
+    try:
+        datetime.strptime(text, "%Y-%m-%d")
+    except ValueError:
+        return False
+    return True
+
+
 @tool
 def get_flight(flight_no: str, dep_date_local: str) -> dict:
     """Flight operations record for one flight (flight_no like "CVR 131" or "CVR131", local departure date YYYY-MM-DD).
 
-    Returns the schedule, status, aircraft, OCC remarks, delay codes, and the delays already computed in minutes:
-    departure_delay_min (off-block vs scheduled departure) and arrival_delay_at_door_min (first door open vs scheduled
-    arrival: the arrival time EU261 uses). touchdown_delay_min is included only so you can see why it must NOT be used.
-    Returns {"found": false} when there is no ops record (the archive starts in January 2025)."""
-    fn = " ".join(flight_no.upper().replace("CVR", "CVR ").split())
-    f = _db("ops").execute("select * from flights where flight_no = ? and dep_date_local = ?", (fn, dep_date_local)).fetchone()
-    if f is None:
-        return {"found": False, "flight_no": fn, "dep_date_local": dep_date_local}
-    codes = [dict(r) for r in _db("ops").execute("select iata_code, minutes, remark from delay_codes where flight_id = ? order by seq", (f["flight_id"],))]
+    Returns the schedule, status, aircraft, OCC remarks and delay codes. main_delay_code is the station's code with the most
+    minutes; the OCC remarks overrule it when they disagree. Delays are in minutes, against this flight's OWN schedule:
+    departure_delay_min (off-block) and arrival_delay_at_door_min (first door open: the arrival time EU261 uses).
+    For a rebooked passenger use calculate_delay_minutes instead. touchdown_delay_min is included only so you can see why
+    it must NOT be used. Returns {"found": false} when there is no ops record (the archive starts in January 2025), with an
+    "error" when the flight number or date is not valid."""
+    number = _flight_number(flight_no)
+    if number is None:
+        return {"found": False, "error": f"{flight_no!r} is not a Corvia flight number such as CVR 131"}
+    dep_date_local = dep_date_local.strip()
+    if not _is_date(dep_date_local):
+        return {"found": False, "error": f"{dep_date_local!r} is not a date written as YYYY-MM-DD"}
+    with closing(_db("ops")) as con:
+        f = con.execute("select * from flights where flight_no = ? and dep_date_local = ?", (number, dep_date_local)).fetchone()
+        if f is None:
+            return {"found": False, "flight_no": number, "dep_date_local": dep_date_local}
+        codes = [dict(r) for r in con.execute("select iata_code, minutes, remark from delay_codes where flight_id = ? order by seq", (f["flight_id"],))]
+    main = max(codes, key=lambda c: c["minutes"], default=None)
     return {"found": True, **{k: f[k] for k in ("flight_id", "flight_no", "dep_date_local", "origin", "destination", "operating_carrier",
                                                 "aircraft_reg", "status", "sched_dep_utc", "sched_arr_utc", "off_block_utc",
                                                 "first_door_open_utc", "cancel_decided_utc", "remarks")},
             "departure_delay_min": _minutes(f["sched_dep_utc"], f["off_block_utc"]),
             "arrival_delay_at_door_min": _minutes(f["sched_arr_utc"], f["first_door_open_utc"]),
             "touchdown_delay_min": _minutes(f["sched_arr_utc"], f["touchdown_utc"]),
-            "delay_codes": codes}
+            "delay_codes": codes,
+            "main_delay_code": main["iata_code"] if main else None}
 
 
 # ------------------------------------------------------------------ yours to build
