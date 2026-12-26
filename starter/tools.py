@@ -9,40 +9,30 @@ Rules of thumb (Agent Builder, Class 2 at 56:00 and Class 9 at 1:15:07):
 from __future__ import annotations
 
 import json
-import os
-import sqlite3
+import re
 from datetime import datetime
 
 from langchain.tools import tool
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-DATA = os.path.join(ROOT, "data")
-INBOX = os.environ.get("DELAYDESK_INBOX", os.path.join(DATA, "claims", "inbox"))
-ATTACH = os.environ.get("DELAYDESK_ATTACHMENTS", os.path.join(DATA, "claims", "attachments"))
-
-
-def _db(name: str) -> sqlite3.Connection:
-    path = {"ops": "ops/corvia_ops.sqlite", "res": "reservations/corvia_reservations.sqlite", "fin": "finance/corvia_finance.sqlite"}[name]
-    con = sqlite3.connect(f"file:{os.path.join(DATA, path)}?mode=ro", uri=True)  # read-only: tools look, they do not change records
-    con.row_factory = sqlite3.Row
-    return con
-
+from starter import sources
+from starter.sources import INBOX, open_db  # INBOX is also imported by run_batch
 
 # ------------------------------------------------------------------ examples (done)
 @tool
 def get_claim(claim_id: str) -> dict:
     """Load a claim from the claims inbox: the form fields, the claimant's message and the names of attached files."""
-    path = os.path.join(INBOX, f"{claim_id}.json")
-    if not os.path.exists(path):
+    path = sources.file_in(sources.INBOX, f"{claim_id}.json")
+    if path is None:
         return {"error": f"No claim {claim_id} in the inbox"}
-    return json.load(open(path, encoding="utf-8"))
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 @tool
 def find_booking(pnr: str) -> dict:
     """Look up a booking (PNR) in reservations: booking row, passengers and flight segments.
     Returns {"found": false} when the booking reference does not exist."""
-    con = _db("res")
+    con = open_db("res")
     b = con.execute("select * from bookings where pnr = ?", (pnr.strip().upper(),)).fetchone()
     if b is None:
         return {"found": False, "pnr": pnr}
@@ -68,10 +58,10 @@ def get_flight(flight_no: str, dep_date_local: str) -> dict:
     arrival: the arrival time EU261 uses). touchdown_delay_min is included only so you can see why it must NOT be used.
     Returns {"found": false} when there is no ops record (the archive starts in January 2025)."""
     fn = " ".join(flight_no.upper().replace("CVR", "CVR ").split())
-    f = _db("ops").execute("select * from flights where flight_no = ? and dep_date_local = ?", (fn, dep_date_local)).fetchone()
+    f = open_db("ops").execute("select * from flights where flight_no = ? and dep_date_local = ?", (fn, dep_date_local)).fetchone()
     if f is None:
         return {"found": False, "flight_no": fn, "dep_date_local": dep_date_local}
-    codes = [dict(r) for r in _db("ops").execute("select iata_code, minutes, remark from delay_codes where flight_id = ? order by seq", (f["flight_id"],))]
+    codes = [dict(r) for r in open_db("ops").execute("select iata_code, minutes, remark from delay_codes where flight_id = ? order by seq", (f["flight_id"],))]
     return {"found": True, **{k: f[k] for k in ("flight_id", "flight_no", "dep_date_local", "origin", "destination", "operating_carrier",
                                                 "aircraft_reg", "status", "sched_dep_utc", "sched_arr_utc", "off_block_utc",
                                                 "first_door_open_utc", "cancel_decided_utc", "remarks")},
@@ -81,10 +71,45 @@ def get_flight(flight_no: str, dep_date_local: str) -> dict:
             "delay_codes": codes}
 
 
+# ------------------------------------------------------------------ facts tools
+_AMOUNT_LINE = re.compile(r"^(?P<description>\S.*?)\s{2,}(?P<amount>\d+\.\d{2})$")
+_TOTAL_LINE = re.compile(r"^TOTAL\s+(?P<currency>[A-Z]{3})\s+(?P<amount>\d+\.\d{2})$")
+_NIGHTS = re.compile(r"\bNights:\s*(\d+)")
+
+
+def _parse_receipt(text: str) -> dict | None:
+    """Items, total and currency of a scanned receipt (None if there is no total line)."""
+    lines, total = [], None
+    for raw in text.splitlines():
+        line = raw.strip()
+        if total := _TOTAL_LINE.match(line):
+            break
+        if item := _AMOUNT_LINE.match(line):
+            lines.append({"description": item["description"], "amount": float(item["amount"])})
+    if total is None:
+        return None
+    nights = _NIGHTS.search(text)
+    return {"currency": total["currency"], "total": float(total["amount"]), "nights": int(nights[1]) if nights else None,
+            "lines_match_total": round(sum(x["amount"] for x in lines), 2) == float(total["amount"]), "lines": lines}
+
+
+@tool
+def read_attachment(file_name: str) -> dict:
+    """Read one file listed in the claim's attachments: a receipt, power of attorney or boarding pass (OCR text).
+
+    For a receipt, "receipt" holds the itemized lines, total, currency and hotel nights. If lines_match_total is false,
+    a line could not be read: check the text. Returns {"found": false} when the file does not exist."""
+    path = sources.file_in(sources.ATTACH, file_name)
+    if path is None:
+        return {"found": False, "file_name": file_name}
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    return {"found": True, "file_name": file_name, "text": text, "receipt": _parse_receipt(text)}
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
-#  read_attachment(file_name)                  receipts, power of attorney, boarding pass text
 #  get_delay_causes(flight_id)                 delay codes + remarks, and the previous sector of the same aircraft
 #  get_boarding(pnr, pax_no)                   boarding, denied boarding, reaccommodation and notification records
 #  check_atfm(locations, start_utc, end_utc)   ATFM regulations from data/external/atfm_regulations.csv
@@ -101,4 +126,4 @@ def get_flight(flight_no: str, dep_date_local: str) -> dict:
 #  send_letter(...)                            corvia.services.send_letter
 
 
-TOOLS = [get_claim, find_booking, get_flight]
+TOOLS = [get_claim, read_attachment, find_booking, get_flight]
