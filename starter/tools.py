@@ -15,6 +15,7 @@ from datetime import datetime
 from langchain.tools import tool
 
 from starter import sources
+from starter.calculations import check_payout
 from starter.evidence import search_occ_log
 from starter.sources import INBOX, flight_number, open_db  # INBOX is also imported by run_batch
 
@@ -145,6 +146,15 @@ def check_payment_history(pnr: str, flight_no: str, flight_date: str) -> dict:
                                         for (first, last), found in statuses.items()]}
 
 
+@tool
+def validate_payout_details(claim_id: str) -> dict:
+    """Check the claim's payout details: the IBAN checksum for SEPA, or the BIC and account number for SWIFT.
+
+    Reads the claim itself, so no account number has to be copied. valid is false when problem is set."""
+    claim = get_claim.invoke({"claim_id": claim_id})
+    return claim if "error" in claim else check_payout(claim.get("payout"))
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
@@ -159,4 +169,4 @@ def check_payment_history(pnr: str, flight_no: str, flight_date: str) -> dict:
 #  send_letter(...)                            corvia.services.send_letter
 
 
-TOOLS = [get_claim, read_attachment, find_booking, get_flight, search_occ_log, check_payment_history]
+TOOLS = [get_claim, read_attachment, find_booking, get_flight, search_occ_log, check_payment_history, validate_payout_details]
