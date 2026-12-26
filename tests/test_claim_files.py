@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-from starter import tools
+from starter import sources, tools
 from starter.tools import TOOLS, get_claim, read_attachment
 
 
@@ -15,7 +15,7 @@ def folders(tmp_path, monkeypatch):
     """An inbox and an attachments folder, with a file next to them that must stay unreachable."""
     for name, setting in (("inbox", "INBOX"), ("attachments", "ATTACH")):
         (tmp_path / name).mkdir()
-        monkeypatch.setattr(tools, setting, str(tmp_path / name))
+        monkeypatch.setattr(sources, setting, str(tmp_path / name))
     (tmp_path / "outside.json").write_text('{"claim_id": "outside"}', encoding="utf-8")
     (tmp_path / "outside.txt").write_text("outside", encoding="utf-8")
     return tmp_path
