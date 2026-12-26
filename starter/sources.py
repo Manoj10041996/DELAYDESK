@@ -25,11 +25,13 @@ def read_file_in(folder: str, name: str) -> bytes | None:
     """The contents of a file directly inside folder, or None if there isn't one.
 
     The model supplies the name, so it is only compared with the folder's own listing, never used as a path until it
-    matches. A listed name has no slashes, so "../" and full paths can't reach another folder such as eval/."""
+    matches. A listed name has no slashes, so "../" and full paths can't reach another folder such as eval/. A symbolic link is
+    only followed when the real file is in the folder too."""
     if name not in os.listdir(folder):
         return None
-    path = os.path.join(folder, name)
-    if not os.path.isfile(path):
+    folder = os.path.realpath(folder)
+    path = os.path.realpath(os.path.join(folder, name))
+    if os.path.dirname(path) != folder or not os.path.isfile(path):
         return None
     with open(path, "rb") as fh:
         return fh.read()

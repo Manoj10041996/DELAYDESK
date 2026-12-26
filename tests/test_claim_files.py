@@ -36,6 +36,38 @@ def test_files_outside_the_folders_are_unreachable(folders, prefix):
     assert attachment(f"{prefix}outside.txt")["found"] is False
 
 
+def link(path, target):
+    """Windows needs a special privilege to create links, so these tests skip there. On Linux (CI) they must run."""
+    try:
+        path.symlink_to(target, target_is_directory=target.is_dir())
+    except OSError:
+        if os.name != "nt":
+            raise
+        pytest.skip("this Windows account can't create symbolic links")
+
+
+def test_a_symbolic_link_cannot_lead_outside_the_folders(folders):
+    link(folders / "inbox" / "outside.json", folders / "outside.json")
+    link(folders / "attachments" / "innocent.txt", folders / "outside.txt")
+    assert "No claim" in claim("outside")["error"]
+    result = attachment("innocent.txt")
+    assert result["found"] is False and "text" not in result
+
+
+def test_a_linked_folder_cannot_lead_outside_either(folders):
+    link(folders / "attachments" / "folder", folders)
+    assert attachment("folder/outside.txt")["found"] is False
+    assert attachment("folder")["found"] is False
+
+
+def test_the_configured_folder_may_itself_be_a_link(folders, monkeypatch):
+    """A mentor can point DELAYDESK_ATTACHMENTS at a link: that is a setting, not something the model chose."""
+    (folders / "attachments" / "x.txt").write_text("hello", encoding="utf-8")
+    link(folders / "shortcut", folders / "attachments")
+    monkeypatch.setattr(sources, "ATTACH", str(folders / "shortcut"))
+    assert attachment("x.txt")["text"] == "hello"
+
+
 @pytest.mark.parametrize("content", ["{oops", "[1]", "", '{"claim_id": "CLM-OTHER"}'])
 def test_a_damaged_claim_is_an_error_not_a_crash(folders, content):
     (folders / "inbox" / "CLM-1.json").write_text(content, encoding="utf-8")
