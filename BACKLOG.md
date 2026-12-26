@@ -66,6 +66,12 @@ Known MK-3 updates: `commit_decision` becomes `submit_decision`, and overlapping
 | Decision and officer-log recording | Batch and console share one recorder; only the officer workflow sets review fields; holds stay operational |
 | Durable checkpointing and recovery | A paused claim survives a killed process, using a pause-and-wait mode |
 
+**Mandatory for Epic 4: officer approval persistence.** Epic 4 can't close until this passes. It belongs to "Decision and officer-log recording".
+
+- Today, a crash after the officer approves and before `decisions.jsonl` is written keeps the decision but loses the approval. The flag then reads "not reviewed", never "approved" (`tests/test_crash_safety.py`).
+- The officer's action must be saved together with the decision, so a crash at any point keeps both or neither. Tests kill the process at each point.
+- A record that needs an officer but has no saved approval must be recognizable as such, and must never count as authorized or ready to pay. Epic 5 payments must check this.
+
 ## Epic 5: Safe actions
 
 | Story | Done when |
@@ -109,7 +115,7 @@ The handbook doesn't settle these points. They are our working assumptions, not 
 
 A claim still on hold in an unattended run counts as undecided. On the public set, even one fails Level 1.
 
-Three situations have no handbook rule and no approved fallback, so Epic 3 holds them for an officer. None occurs in the public claims, but the hidden ones may contain them:
+**Open, for mentor clarification.** Three situations have no handbook rule and no approved fallback, so Epic 3 holds them for an officer. No rule may be invented for them. None occurs in the public claims, but the hidden ones may contain them:
 
 - A passenger checked in but didn't board, and the record gives no reason.
 - The passenger chose to change flights, so there is no original schedule to measure against.
