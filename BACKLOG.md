@@ -93,7 +93,7 @@ Known MK-3 updates: `commit_decision` becomes `submit_decision`, and overlapping
 
 ## Provisional assumptions
 
-The handbook doesn't settle these points. They are our working assumptions, not confirmed rules, and they don't block any story.
+The handbook doesn't settle these points. They are our working assumptions, not confirmed rules, and they don't block any story. Assumptions 5 to 7 were approved on 26 December 2026 as provisional interpretations, not as Handbook v5 requirements.
 
 | # | Open point | Assumption |
 |:--|:--|:--|
@@ -101,6 +101,9 @@ The handbook doesn't settle these points. They are our working assumptions, not 
 | 2 | Does A4 apply to `NEED_INFO`? | A4 alone doesn't pause a `NEED_INFO`, but the flag stays for later decisions. A3 always pauses. |
 | 3 | Who receives a letter when no address exists? | Record the decision and the missing recipient, and send no letter. Don't use the passenger's booking email for an agency. |
 | 4 | When does the evidence window end for a cancelled flight? | Check evidence around the cancellation time. If it's unclear, ask the officer once. If still unproven, the defence fails, because Handbook section 6 puts the burden of proof on Corvia. |
+| 5 | What if the delay is exactly 180 minutes and the officer adds nothing? | Section 4.1 says to ask an officer first. If the answer settles nothing, pay, because the same section makes compensation due at 180 minutes or more. |
+| 6 | What if only some claimants match the booking? | `NEED_INFO` with `BOOKING_NOT_FOUND` for the whole claim, following section 2 step 3. |
+| 7 | Which reason wins when a weather defence fails and a 50% reduction also applies? | The failed-defence reason, because step 9 comes before step 10. The amount is still reduced. |
 
 ## Known risk
 
