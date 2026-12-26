@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+from contextlib import closing
 from datetime import datetime
 
 from langchain.tools import tool
@@ -88,15 +89,35 @@ def read_attachment(file_name: str) -> dict:
 
 @tool
 def find_booking(pnr: str) -> dict:
-    """Look up a booking (PNR) in reservations: booking row, passengers and flight segments.
-    Returns {"found": false} when the booking reference does not exist."""
-    con = _db("res")
-    b = con.execute("select * from bookings where pnr = ?", (pnr.strip().upper(),)).fetchone()
-    if b is None:
-        return {"found": False, "pnr": pnr}
-    pax = [dict(r) for r in con.execute("select pax_no, first_name, last_name, ptc from passengers where pnr = ? order by pax_no", (b["pnr"],))]
-    segs = [dict(r) for r in con.execute("select * from segments where pnr = ? order by seg_no", (b["pnr"],))]
-    return {"found": True, "booking": dict(b), "passengers": pax, "segments": segs}
+    """Look up a booking (PNR) in reservations. Returns:
+    - booking (with ticket_type), passengers and flight segments
+    - boarding: per passenger and flight. boarded is Y, N or "-" (flight cancelled); denied_boarding and note explain an N
+    - rebookings: the original and the replacement flight, with the reason
+    - notifications, and first_cancellation_notice_utc (null when no cancellation message was sent)
+    - refunds: ticket refunds, which are not compensation
+    An empty list means nothing is on file. Returns {"found": false} when the booking reference does not exist."""
+    pnr = pnr.strip().upper()
+    with closing(_db("res")) as con:
+        booking = con.execute("select * from bookings where pnr = ?", (pnr,)).fetchone()
+        if booking is None:
+            return {"found": False, "pnr": pnr}
+
+        def rows(columns: str, table: str, order: str) -> list[dict]:
+            return [dict(r) for r in con.execute(f"select {columns} from {table} where pnr = ? order by {order}", (pnr,))]
+
+        notifications = rows("sent_utc, channel, template", "notifications", "sent_utc")
+        cancellations = [n["sent_utc"] for n in notifications if n["template"].startswith("FLIGHT_CANCELLED_")]
+        return {
+            "found": True,
+            "booking": dict(booking),
+            "passengers": rows("pax_no, first_name, last_name, ptc", "passengers", "pax_no"),
+            "segments": rows("*", "segments", "seg_no"),
+            "boarding": rows("pax_no, flight_no, dep_date, checked_in_utc, boarded, denied_boarding, note", "boarding", "pax_no, dep_date, checked_in_utc"),
+            "rebookings": rows("pax_no, orig_flight, orig_date, new_flight, new_date, reason, issued_utc", "reaccommodation", "pax_no, issued_utc"),
+            "notifications": notifications,
+            "first_cancellation_notice_utc": cancellations[0] if cancellations else None,
+            "refunds": rows("refunded_utc, amount_eur, reason", "refunds", "refunded_utc"),
+        }
 
 
 def _minutes(start: str | None, end: str | None) -> int | None:
@@ -133,7 +154,6 @@ def get_flight(flight_no: str, dep_date_local: str) -> dict:
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
 #  get_delay_causes(flight_id)                 delay codes + remarks, and the previous sector of the same aircraft
-#  get_boarding(pnr, pax_no)                   boarding, denied boarding, reaccommodation and notification records
 #  check_atfm(locations, start_utc, end_utc)   ATFM regulations from data/external/atfm_regulations.csv
 #  get_metar(station, start_utc, end_utc)      weather reports from data/external/metar_archive.csv
 #  search_occ_log(date, text)                  the OCC duty log for a day (data/docs/ops/occ_logs)
