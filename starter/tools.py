@@ -118,21 +118,45 @@ def read_attachment(file_name: str) -> dict:
     return {"found": True, "file_name": file_name, "text": text, "receipt": _parse_receipt(text)}
 
 
+def compensation_status(statuses: list[str | None]) -> str:
+    """One answer from the statuses of a passenger's compensation payments. An unknown status is never read as unpaid."""
+    if "SETTLED" in statuses:
+        return "SETTLED"
+    return "RETURNED" if all(s == "RETURNED" for s in statuses) else "UNCERTAIN"
+
+
+@tool
+def check_payment_history(pnr: str, flight_no: str, flight_date: str) -> dict:
+    """Past payments for a booking, and whether EU261 compensation for one flight (local date YYYY-MM-DD) was already paid.
+
+    compensation_for_flight has one entry per passenger: SETTLED (already paid), RETURNED (the money came back, so it is
+    not paid) or UNCERTAIN (ask an officer). Empty means no compensation is recorded. CARE and GOODWILL are not compensation.
+    payments lists every payment for the booking, including other flights."""
+    pnr, flight = pnr.strip().upper(), flight_number(flight_no)
+    rows = [dict(r) for r in open_db("fin").execute(
+        "select payment_id, claim_ref, pax_first_name, pax_last_name, flight_no, flight_date, amount_eur, type, paid_utc, status "
+        "from compensation_payments where pnr = ? order by paid_utc", (pnr,))]
+    statuses: dict[tuple, list] = {}
+    for row in rows:
+        if row["type"] == "EU261_COMP" and (row["flight_no"], row["flight_date"]) == (flight, flight_date):
+            statuses.setdefault((row["pax_first_name"], row["pax_last_name"]), []).append(row["status"])
+    return {"pnr": pnr, "flight_no": flight, "flight_date": flight_date, "payments": rows,
+            "compensation_for_flight": [{"first_name": first, "last_name": last, "status": compensation_status(found)}
+                                        for (first, last), found in statuses.items()]}
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
 #  get_delay_causes(flight_id)                 delay codes + remarks, and the previous sector of the same aircraft
 #  check_atfm(locations, start_utc, end_utc)   ATFM regulations from data/external/atfm_regulations.csv
 #  get_metar(station, start_utc, end_utc)      weather reports from data/external/metar_archive.csv
-#  search_policy(query)                        Claims Handbook v5, delay code guide, EU261 texts (beware the superseded v4)
 #  great_circle_km(origin, destination)        haversine from the airports table, R = 6371 km
-#  check_payment_history(pnr, flight_no)       finance.compensation_payments
 #  fx_rate(currency, month)                    finance.fx_rates
-#  validate_iban(iban)                         ISO 13616 mod-97 check
 #  ask_officer(question)                       pause and ask the Claims Officer (interrupt)        <- human in the loop
 #  submit_decision(...)                        the officer gate: approval matrix A1 to A4           <- human in the loop
 #  issue_payment(...)                          corvia.services.send_payment, with an idempotency key
 #  send_letter(...)                            corvia.services.send_letter
 
 
-TOOLS = [get_claim, read_attachment, find_booking, get_flight, search_occ_log]
+TOOLS = [get_claim, read_attachment, find_booking, get_flight, search_occ_log, check_payment_history]
