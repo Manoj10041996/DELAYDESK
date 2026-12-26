@@ -1,8 +1,20 @@
 # Three claims decided by hand
 
-Status: proposed, awaiting review. This covers the Epic 1 stories MK-1, MK-2 and "Cancellation by hand".
+Status: outcomes accepted by the project owner on 26 December 2026. This covers the Epic 1 stories MK-1, MK-2 and "Cancellation by hand".
 
-Every fact comes from the source systems under `data/`. A "§" points to a section of Claims Handbook v5. Once the review is complete, tests may use these values.
+Every fact comes from the source systems under `data/`. A "§" points to a section of Claims Handbook v5. Tests may use these values.
+
+## AI assistance and remaining learning
+
+Claude Code, an AI assistant, queried the databases, did the calculations and drafted these decisions. The project owner reviewed the documented evidence and reasoning, and accepted the three outcomes.
+
+The mentor's learning path asks the learner to decide three claims personally, opening the databases themselves. That hasn't been done yet. Still outstanding:
+
+- [ ] Open the databases and reproduce the key facts for one plain delay, one weather claim and one cancellation, without using this document.
+- [ ] Explain why the morning fog doesn't excuse the airline in `CLM-26-10622`.
+- [ ] Explain why the delay in `CLM-26-10490` is 1,434 minutes when `get_flight` reports the replacement as 6 minutes early.
+- [ ] Explain why `CLM-26-10490` needs an officer and `CLM-26-10622` doesn't.
+- [ ] Explain why A3 doesn't apply to `CLM-26-10490`, although it was booked through a travel agent.
 
 | Claim | Outcome | Reason | Compensation | Care | Officer |
 |:--|:--|:--|--:|--:|:--|
