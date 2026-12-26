@@ -23,9 +23,9 @@ List only commands that have run successfully in this repository. Add lint and t
 
 ## Workflow
 1. Present one short plan per epic and wait for approval before editing.
-2. Work through the epic one `BACKLOG.md` story at a time. Change only what the story needs.
-3. After each story, report the result and wait for the user's completion review.
-4. Between those points, stop only for a blocker, a plan change or an "Ask first" item.
+2. Work on the epic's feature branch, one `BACKLOG.md` story and one commit at a time. Change only what the story needs. Check the active branch before each commit; never commit to `main`.
+3. After each story, report the result with a Jira-ready status update and continue. Don't wait for a story-level review.
+4. Pause only when the user has to write code, for a genuine blocker, before spending money, for an "Ask first" item the approved plan doesn't cover, or for approval to merge the epic.
 
 The user writes the core tool logic. Guide them with explanations, hints and questions; don't write it for them unless asked. Claude handles reviews, tests, debugging and integration.
 
