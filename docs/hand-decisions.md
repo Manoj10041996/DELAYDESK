@@ -146,4 +146,4 @@ The old text also let a revised decision skip the officer after a rejection. As 
 
 `find_booking` stays one tool, so the starter's suggested `get_boarding` isn't needed. Two other tools keep their names. `validate_payout_details` does more than the starter's `validate_iban`, and `get_inbound_flight` differs from its `get_delay_causes`.
 
-The corrected file is now the current architecture. The earlier versions are unchanged and marked historical in `architecture/README.md`.
+The corrected file is the source of the current architecture, which `architecture/index.html` displays. The page also links the historical versions.
