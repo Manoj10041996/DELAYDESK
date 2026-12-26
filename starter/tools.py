@@ -13,6 +13,7 @@ from contextlib import closing
 from langchain.tools import tool
 
 from starter.evidence import check_atfm, get_metar, search_occ_log
+from starter.finance import calculate_care_cap, calculate_compensation_band, check_payment_history, fx_rate
 from starter.sources import DATA, INBOX, ROOT, find_flight, load_attachment, load_claim  # noqa: F401 (run_batch uses INBOX)
 from starter.sources import minutes_between as _minutes
 from starter.sources import open_db as _db
@@ -109,4 +110,5 @@ def get_flight(flight_no: str, dep_date_local: str) -> dict:
 TOOLS = [
     get_claim, read_attachment, find_booking, get_flight,
     check_atfm, get_metar, search_occ_log,
+    check_payment_history, fx_rate, calculate_compensation_band, calculate_care_cap,
 ]
