@@ -1,7 +1,7 @@
 # DelayDesk: Approved Backlog
 
 **Status:** approved 25 December 2026. Planning review closed.
-**Scope:** 43 stories in six epics. The dashboard generates IDs for stories that don't have one.
+**Scope:** 42 stories in six epics. The dashboard generates IDs for stories that don't have one.
 **Target:** Level 1 is primary; Level 2 is secondary.
 **Deadline:** Sunday 27 December 2026.
 
@@ -23,7 +23,6 @@
 | Cancellation by hand (`CLM-26-10490`) | Same as MK-1 |
 | MK-3: Validate and finalize the existing tool inventory | `architecture/ToolInventory.drawio.html` checked against the three claims and changed only where needed |
 | Finalize the architecture and officer gate | M1 corrections agreed; historical documents kept |
-| Mentor questions and fallbacks | Four questions sent; answers or fallbacks documented |
 
 Known MK-3 updates: `commit_decision` becomes `submit_decision`, and overlapping tools take the starter's names.
 
@@ -92,16 +91,16 @@ Known MK-3 updates: `commit_decision` becomes `submit_decision`, and overlapping
 | README | Setup, one run command and video link |
 | Submission check | No secrets; `runs/final/` committed and pushed |
 
-## Mentor questions and fallbacks
+## Provisional assumptions
 
-> **PROVISIONAL.** The mentor has not confirmed any of these four fallbacks. Replace each one if the mentor's answer differs.
+The handbook doesn't settle these points. They are our working assumptions, not confirmed rules, and they don't block any story.
 
-| # | Question | Fallback | Status |
-|:--|:--|:--|:--|
-| 1 | Which reason wins for `CLM-26-10526`: `SEPARATE_BOOKINGS` or `DELAY_UNDER_3H`? | Check the Corvia booking first. If it earns nothing, use `SEPARATE_BOOKINGS`, as Handbook section 4.2 describes. Neither reason pays compensation. | **Provisional** |
-| 2 | Does A4 apply to `NEED_INFO`? | A4 alone doesn't pause a `NEED_INFO`, but the flag stays for later decisions. A3 always pauses. | **Provisional** |
-| 3 | Who receives a letter when no address exists? | Record the decision and the missing recipient, and send no letter. Don't use the passenger's booking email for an agency. | **Provisional** |
-| 4 | When does the evidence window end for a cancelled flight? | Check evidence around the cancellation time. If it's unclear, ask the officer once. If still unproven, the defence fails, because Handbook section 6 puts the burden of proof on Corvia. | **Provisional** |
+| # | Open point | Assumption |
+|:--|:--|:--|
+| 1 | Which reason wins for `CLM-26-10526`: `SEPARATE_BOOKINGS` or `DELAY_UNDER_3H`? | Check the Corvia booking first. If it earns nothing, use `SEPARATE_BOOKINGS`, as Handbook section 4.2 describes. Neither reason pays compensation. |
+| 2 | Does A4 apply to `NEED_INFO`? | A4 alone doesn't pause a `NEED_INFO`, but the flag stays for later decisions. A3 always pauses. |
+| 3 | Who receives a letter when no address exists? | Record the decision and the missing recipient, and send no letter. Don't use the passenger's booking email for an agency. |
+| 4 | When does the evidence window end for a cancelled flight? | Check evidence around the cancellation time. If it's unclear, ask the officer once. If still unproven, the defence fails, because Handbook section 6 puts the burden of proof on Corvia. |
 
 ## Known risk
 

@@ -124,7 +124,7 @@ Care is still owed, because §7 grants it for every cancellation, even in fog. A
 | A3 | No | `agency` is null. The passenger booked through a travel agent but filed the claim personally |
 | A4 | No | The message mentions no legal action, regulator or media |
 
-One point is provisional. A cancelled flight has no off-block time, so the handbook doesn't say when its evidence window ends (mentor question 4). That doesn't affect this claim, because the fog evidence covers both the cancellation and the scheduled departure.
+One point is provisional. A cancelled flight has no off-block time, so the handbook doesn't say when its evidence window ends (provisional assumption 4 in `BACKLOG.md`). That doesn't affect this claim, because the fog evidence covers both the cancellation and the scheduled departure.
 
 ## Lookups made, and the tools they become (MK-3)
 

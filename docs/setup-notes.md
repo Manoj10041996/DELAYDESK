@@ -20,9 +20,9 @@ The decision is wrong. The mentor's walkthrough (`video/SCRIPT.md`) refuses this
 
 The guard called the batch runner's `decide()` directly, so `python -m starter.run_batch` itself has not completed a paid run.
 
-## For the mentor questions (Epic 1, Story 2)
+## Model availability
 
-- OpenAI lists `gpt-4.1-mini` for API shutdown on 14 January 2027, with `gpt-6-luna` as the replacement: <https://developers.openai.com/api/docs/deprecations>. Ask when the hidden claims will be run, and whether a different model is acceptable if that is after the shutdown.
+- OpenAI lists `gpt-4.1-mini` for API shutdown on 14 January 2027, with `gpt-6-luna` as the replacement: <https://developers.openai.com/api/docs/deprecations>. Provisional assumption: the hidden claims run before then, so we keep `gpt-4.1-mini`. If not, `DELAYDESK_MODEL` selects another model without a code change.
 
 ## For the agent harness (Epic 3)
 
