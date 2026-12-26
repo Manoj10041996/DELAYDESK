@@ -12,9 +12,14 @@ List only commands that have run successfully in this repository. Add lint and t
 ## Sources
 - `data/docs/company/claims_handbook_v5.md` is the authority for business decisions.
 - `BACKLOG.md` holds the approved scope and design decisions. It overrides the architecture documents.
-- Where architecture documents conflict, follow `architecture/index.html`, not the Viewer. Once `submission/ARCHITECTURE.md` exists, it replaces both.
+- `architecture/README.md` lists the current and historical diagrams. Follow the current ones. Once `submission/ARCHITECTURE.md` exists, it is the authority.
 - `C:\p2-delaydesk` is the upstream baseline. Copy from it; never modify it.
 - If sources conflict in any other way, or the handbook is silent, stop and ask. Don't invent a rule.
+
+## Repository structure
+- Organize files by responsibility, never by epic. Keep the mentor's existing paths.
+- Keep every architecture diagram we maintain in `architecture/`, listed in its `README.md`. `submission/ARCHITECTURE.md` reuses those diagrams.
+- Update the current diagram in place when the design changes, then check its links and that every page renders. Don't add versioned copies or edit historical files.
 
 ## Workflow
 1. Present one short plan per epic and wait for approval before editing.
