@@ -4,9 +4,21 @@ Findings from Epic 1, Story 1, to act on in later stories.
 
 ## Paid smoke test
 
-Status: **not run**. `OPENAI_API_KEY` was not available.
+Status: **passed**, 26 December 2026. One run on `CLM-26-10583` with the unmodified starter and `gpt-4.1-mini`. A temporary guard outside the project enforced the approved $0.50 cap.
 
-Approved: one run on `CLM-26-10583`, at most $0.50. Record token usage, cost, result and errors here after the run.
+| Measure | Result |
+|:--|:--|
+| Model calls | 5 |
+| Input tokens | 7,229, of which 4,352 cached |
+| Output tokens | 402 |
+| Cost | $0.0022, calculated from reported usage and list prices |
+| Duration | 9.8 seconds |
+| Errors | None |
+| Recorded decision | `PAY`, `ELIGIBLE_DELAY`, EUR 250, no officer review |
+
+The decision is wrong. The mentor's walkthrough (`video/SCRIPT.md`) refuses this claim for proven fog and sends it to an officer under A2. The starter has no weather or handbook tools, so this tests setup and model access only.
+
+The guard called the batch runner's `decide()` directly, so `python -m starter.run_batch` itself has not completed a paid run.
 
 ## For the mentor questions (Epic 1, Story 2)
 
@@ -17,3 +29,4 @@ Approved: one run on `CLM-26-10583`, at most $0.50. Record token usage, cost, re
 - **Windows UTF-8:** `starter/run_batch.py` rereads `decisions.jsonl` without `encoding="utf-8"`. On Windows, some accented letters and curly quotes raise `UnicodeDecodeError` on a rerun. Reproduced on 26 December 2026; not fixed.
 - **Execution limits:** with a looping stand-in model, `recursion_limit` 80 raised `GraphRecursionError` after 16 model calls, before `ModelCallLimitMiddleware(run_limit=40)` applied. The error isn't caught, so it would stop a batch.
 - **Limits across pauses:** the middleware's run count isn't saved in the checkpoint, so it starts again after each officer pause.
+- **API key loading:** the starter reads `OPENAI_API_KEY` from the environment and does not load `.env`.

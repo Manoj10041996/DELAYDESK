@@ -11,3 +11,6 @@ _private/
 
 # Mentor videos: kept locally, hosted upstream
 video/*.mp4
+
+# Mentor answer key: scoring only, never committed or read by the agent
+eval/
