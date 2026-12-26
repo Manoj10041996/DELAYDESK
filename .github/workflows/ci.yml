@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      # Only names are listed, so a leaked answer key is reported but never read.
+      - name: Refuse secrets, the answer key and run databases
+        run: |
+          if git ls-files | grep -E '^eval/|(^|/)\.env$|checkpoints\.sqlite'; then
+            echo "::error::Prohibited files are tracked"
+            exit 1
+          fi
+
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install dependencies
+        run: |
+          uv venv --python 3.13 .venv
+          uv pip install --python .venv/bin/python -r requirements.txt
+
+      - name: Check dependencies
+        run: uv pip check --python .venv/bin/python
+
+      # No API key is provided, so a test that calls a paid model fails.
+      - name: Run tests
+        run: .venv/bin/python -m pytest tests -q
