@@ -1,8 +1,9 @@
-"""Money facts and arithmetic: past payments, exchange rates, compensation amounts and care caps.
+"""Money facts and arithmetic: past payments, exchange rates, distance, compensation amounts, care caps and payout details.
 
 These tools calculate. Whether anything is owed is decided elsewhere. Amounts use Decimal, so cents are exact."""
 from __future__ import annotations
 
+import math
 import re
 from contextlib import closing
 from decimal import ROUND_HALF_UP, Decimal
@@ -62,6 +63,30 @@ def fx_rate(amount: float, currency: str, flight_date: str) -> dict:
     if rate is None:
         return {"found": False, "currency": currency, "month": month}
     return {"found": True, "currency": currency, "month": month, "units_per_eur": float(rate), "amount_eur": float(Decimal(str(amount)) / rate)}
+
+
+# ------------------------------------------------------------------ distance
+EARTH_RADIUS_KM = 6371  # Handbook section 5
+
+
+@tool
+def great_circle_km(origin: str, destination: str) -> dict:
+    """Great-circle distance for the compensation band, in km.
+
+    Give the booking's FIRST origin and FINAL destination (IATA codes such as DEL and BCN), even with a connection: never add
+    up the legs. Returns {"found": false} with an "error" for an unknown airport."""
+    ends = [origin.strip().upper(), destination.strip().upper()]
+    with closing(open_db("ops")) as con:
+        places = {r["iata"]: (math.radians(r["latitude"]), math.radians(r["longitude"]))
+                  for r in con.execute("select iata, latitude, longitude from airports where iata in (?, ?)", ends)}
+    if unknown := [a for a in ends if a not in places]:
+        return {"found": False, "error": f"Unknown airport: {', '.join(unknown)}"}
+    if ends[0] == ends[1]:
+        return {"found": False, "error": "Origin and final destination are the same airport"}
+    (lat1, lon1), (lat2, lon2) = (places[a] for a in ends)
+    haversine = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
+    return {"found": True, "origin": ends[0], "destination": ends[1],
+            "distance_km": round(2 * EARTH_RADIUS_KM * math.asin(math.sqrt(haversine)), 1)}
 
 
 # ------------------------------------------------------------------ compensation
@@ -199,3 +224,48 @@ def calculate_care_cap(claim_id: str, event: Event, departure_delay_min: int | N
     total = (min(meals, meal_cap) + hotel + transport).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     return {"claim_id": claim["claim_id"], "total_eur": float(total), "meal_cap_eur": float(meal_cap), "passengers": len(claim["passengers"]),
             "receipts": receipts, "needs_review": needs_review}
+
+
+# ------------------------------------------------------------------ payout details
+def iban_checksum_ok(iban: str) -> bool:
+    """ISO 13616: move the first four characters to the end, turn letters into numbers (A=10 ... Z=35), divide by 97: remainder 1."""
+    if not re.fullmatch(r"[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}", iban):
+        return False
+    return int("".join(str(int(c, 36)) for c in iban[4:] + iban[:4])) % 97 == 1
+
+
+@tool
+def validate_payout_details(claim_id: str) -> dict:
+    """Check the bank details on a claim (Claims Handbook section 9): the IBAN checksum for SEPA, or the BIC and account number for SWIFT.
+
+    valid is true, false (problems says what is wrong: ask the claimant, never correct it yourself) or null when a person must
+    look. It checks the details only, not whether the account holder may be paid."""
+    claim = load_claim(claim_id)
+    if "error" in claim:
+        return claim
+    payout = claim.get("payout")
+    payout = payout if isinstance(payout, dict) else {}
+
+    def field(name: str) -> str:
+        return re.sub(r"\s", "", str(payout.get(name) or "")).upper()
+
+    method, problems = field("method"), []
+    if method == "SEPA":
+        account = field("iban")
+        if not account:
+            problems.append("The IBAN is missing")
+        elif not iban_checksum_ok(account):
+            problems.append("The IBAN fails its checksum")
+    elif method == "SWIFT":
+        account = field("account_number")
+        if not re.fullmatch(r"[A-Z]{6}[A-Z0-9]{2}(?:[A-Z0-9]{3})?", field("swift_bic")):
+            problems.append("The BIC is missing or not 8 or 11 characters in the right format")
+        if not re.fullmatch(r"[A-Z0-9]+", account):
+            problems.append("The account number is missing or has invalid characters")
+    elif method:
+        return {"claim_id": claim["claim_id"], "method": method, "valid": None,
+                "problems": [f"{method} can't be checked here. A voucher needs the passenger's written consent (Handbook section 9)"]}
+    else:
+        return {"claim_id": claim["claim_id"], "method": None, "valid": False, "problems": ["There are no payout details"]}
+    return {"claim_id": claim["claim_id"], "method": method, "valid": not problems, "problems": problems,
+            "account_holder": payout.get("account_holder"), "account_ending": account[-4:] or None}
