@@ -15,7 +15,8 @@ from datetime import datetime
 from langchain.tools import tool
 
 from starter import sources
-from starter.sources import INBOX, open_db  # INBOX is also imported by run_batch
+from starter.sources import INBOX, flight_number, open_db  # INBOX is also imported by run_batch
+
 
 # ------------------------------------------------------------------ examples (done)
 @tool
@@ -30,7 +31,10 @@ def get_claim(claim_id: str) -> dict:
 
 @tool
 def find_booking(pnr: str) -> dict:
-    """Look up a booking (PNR) in reservations: booking row, passengers and flight segments.
+    """Look up a booking (PNR) in reservations: ticket type, passengers, flight segments, boarding records,
+    rebookings (reaccommodation), messages we sent (notifications) and ticket refunds.
+    first_cancellation_notice_utc is when we first told the passenger about a cancellation, or null if we never did.
+    An empty list means nothing is recorded.
     Returns {"found": false} when the booking reference does not exist."""
     con = open_db("res")
     b = con.execute("select * from bookings where pnr = ?", (pnr.strip().upper(),)).fetchone()
@@ -38,7 +42,13 @@ def find_booking(pnr: str) -> dict:
         return {"found": False, "pnr": pnr}
     pax = [dict(r) for r in con.execute("select pax_no, first_name, last_name, ptc from passengers where pnr = ? order by pax_no", (b["pnr"],))]
     segs = [dict(r) for r in con.execute("select * from segments where pnr = ? order by seg_no", (b["pnr"],))]
-    return {"found": True, "booking": dict(b), "passengers": pax, "segments": segs}
+    boarding = [dict(r) for r in con.execute("select * from boarding where pnr = ? order by dep_date, checked_in_utc, pax_no", (b["pnr"],))]
+    moved = [dict(r) for r in con.execute("select * from reaccommodation where pnr = ? order by issued_utc, pax_no", (b["pnr"],))]
+    sent = [dict(r) for r in con.execute("select sent_utc, channel, template from notifications where pnr = ? order by sent_utc", (b["pnr"],))]
+    refunds = [dict(r) for r in con.execute("select refunded_utc, amount_eur, reason from refunds where pnr = ? order by refunded_utc", (b["pnr"],))]
+    notice = next((n["sent_utc"] for n in sent if n["template"].startswith("FLIGHT_CANCELLED_")), None)
+    return {"found": True, "booking": dict(b), "passengers": pax, "segments": segs, "boarding": boarding, "reaccommodation": moved,
+            "notifications": sent, "first_cancellation_notice_utc": notice, "refunds": refunds}
 
 
 def _minutes(start: str | None, end: str | None) -> int | None:
@@ -57,7 +67,7 @@ def get_flight(flight_no: str, dep_date_local: str) -> dict:
     departure_delay_min (off-block vs scheduled departure) and arrival_delay_at_door_min (first door open vs scheduled
     arrival: the arrival time EU261 uses). touchdown_delay_min is included only so you can see why it must NOT be used.
     Returns {"found": false} when there is no ops record (the archive starts in January 2025)."""
-    fn = " ".join(flight_no.upper().replace("CVR", "CVR ").split())
+    fn = flight_number(flight_no)
     f = open_db("ops").execute("select * from flights where flight_no = ? and dep_date_local = ?", (fn, dep_date_local)).fetchone()
     if f is None:
         return {"found": False, "flight_no": fn, "dep_date_local": dep_date_local}
@@ -111,10 +121,8 @@ def read_attachment(file_name: str) -> dict:
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
 #  get_delay_causes(flight_id)                 delay codes + remarks, and the previous sector of the same aircraft
-#  get_boarding(pnr, pax_no)                   boarding, denied boarding, reaccommodation and notification records
 #  check_atfm(locations, start_utc, end_utc)   ATFM regulations from data/external/atfm_regulations.csv
 #  get_metar(station, start_utc, end_utc)      weather reports from data/external/metar_archive.csv
-#  search_occ_log(date, text)                  the OCC duty log for a day (data/docs/ops/occ_logs)
 #  search_policy(query)                        Claims Handbook v5, delay code guide, EU261 texts (beware the superseded v4)
 #  great_circle_km(origin, destination)        haversine from the airports table, R = 6371 km
 #  check_payment_history(pnr, flight_no)       finance.compensation_payments

@@ -21,3 +21,8 @@ def file_in(folder: str, name: str) -> str | None:
     """Path of a file directly inside folder, or None. The model chooses the name, so "../eval/x" must not work."""
     path = os.path.realpath(os.path.join(folder, name))
     return path if os.path.dirname(path) == os.path.realpath(folder) and os.path.isfile(path) else None
+
+
+def flight_number(text: str) -> str:
+    """Flight number as the records write it: "cvr131" becomes "CVR 131"."""
+    return " ".join(text.upper().replace("CVR", "CVR ").split())
