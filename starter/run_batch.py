@@ -32,7 +32,8 @@ def decide(agent, bot: OfficerBot, claim_id: str) -> tuple[dict | None, str | No
         interrupts = state.interrupts
     else:
         task = {"messages": [{"role": "user", "content": f"Decide claim {claim_id}."}], "claim_id": claim_id}
-        interrupts = agent.invoke(None if state.next else task, config, version="v2").interrupts  # None continues after a crash
+        # None continues after a crash. Ask state.tasks, not state.next: next leaves out a step that finished just before the crash.
+        interrupts = agent.invoke(None if state.tasks else task, config, version="v2").interrupts
     action = None
     while interrupts:  # the run is frozen until someone answers (Class 17, 41:12)
         if len(interrupts) == 1:
