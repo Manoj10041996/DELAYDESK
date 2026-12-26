@@ -15,6 +15,7 @@ from datetime import datetime
 from langchain.tools import tool
 
 from starter import sources
+from starter.evidence import search_occ_log
 from starter.sources import INBOX, flight_number, open_db  # INBOX is also imported by run_batch
 
 
@@ -134,4 +135,4 @@ def read_attachment(file_name: str) -> dict:
 #  send_letter(...)                            corvia.services.send_letter
 
 
-TOOLS = [get_claim, read_attachment, find_booking, get_flight]
+TOOLS = [get_claim, read_attachment, find_booking, get_flight, search_occ_log]
