@@ -46,14 +46,16 @@ Known MK-3 updates: `commit_decision` becomes `submit_decision`, and overlapping
 
 ## Epic 3: The decision agent
 
-| Story | Done when | Built, awaiting final review |
+**Status:** complete, approved and merged on 26 December 2026 in [PR #4](https://github.com/Manoj10041996/DELAYDESK/pull/4), merge commit `5ff4250`. [CI on `main`](https://github.com/Manoj10041996/DELAYDESK/actions/runs/51997610881) passed: 456 tests, none skipped. The decisions haven't been scored yet; that is Epic 6.
+
+| Story | Done when | Completed: evidence |
 |:--|:--|:--|
 | Validated claim state and decision | Code fills the numbers; there is one structured decision per completed claim | `test_decision.py` |
 | Claimant and authorization rules | Name matching and power of attorney follow the handbook | `test_authorization.py` |
 | Disruption cause rules | OCC authority and evidence requirements apply | `test_cause.py` |
 | Compensation eligibility rules | Handbook section 2 order is followed | `test_compensation_rules.py` |
 | Care eligibility rules | Care is decided separately from compensation | `test_care_rules.py` |
-| Agent harness, prompt and limits | Uses `gpt-4.1-mini` with 10+ registered tools; `eval/` is blocked, failures are isolated per claim, and limits are tested across pauses | `test_agent.py`, `test_run_batch.py`, `test_isolation.py` |
+| Agent harness, prompt and limits | Uses `gpt-4.1-mini` with 10+ registered tools; `eval/` is blocked, failures are isolated per claim, and limits are tested across pauses | `test_agent.py`, `test_run_batch.py`, `test_isolation.py`, `test_crash_safety.py` |
 | Decision agent smoke test | Runs sample claims without scoring | Six claims, unscored, USD 0.034; see `docs/setup-notes.md` |
 
 ## Epic 4: Officer in the loop
