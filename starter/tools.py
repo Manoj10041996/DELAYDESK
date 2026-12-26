@@ -194,8 +194,9 @@ def calculate_delay_minutes(pnr: str, pax_no: int) -> dict:
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
+# The four rule checks are in starter/rules.py and submit_decision is in starter/decision.py.
+#
 #  ask_officer(question)                       pause and ask the Claims Officer (interrupt)        <- human in the loop
-#  submit_decision(...)                        the officer gate: approval matrix A1 to A4           <- human in the loop
 #  issue_payment(...)                          corvia.services.send_payment, with an idempotency key
 #  send_letter(...)                            corvia.services.send_letter
 

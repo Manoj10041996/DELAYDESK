@@ -26,7 +26,23 @@ The guard called the batch runner's `decide()` directly, so `python -m starter.r
 
 ## For the agent harness (Epic 3)
 
+Status: the first three points were fixed on 26 December 2026, with tests in `tests/test_agent.py` and `tests/test_run_batch.py`. The API key still has to be in the environment.
+
 - **Windows UTF-8:** `starter/run_batch.py` rereads `decisions.jsonl` without `encoding="utf-8"`. On Windows, some accented letters and curly quotes raise `UnicodeDecodeError` on a rerun. Reproduced on 26 December 2026; not fixed.
 - **Execution limits:** with a looping stand-in model, `recursion_limit` 80 raised `GraphRecursionError` after 16 model calls, before `ModelCallLimitMiddleware(run_limit=40)` applied. The error isn't caught, so it would stop a batch.
 - **Limits across pauses:** the middleware's run count isn't saved in the checkpoint, so it starts again after each officer pause.
 - **API key loading:** the starter reads `OPENAI_API_KEY` from the environment and does not load `.env`.
+
+## Epic 3 smoke test
+
+Status: **passed**, 26 December 2026. Six claims through `starter/run_batch.py` with `gpt-4.1-mini`, unscored. A temporary guard outside the project checked the approved $0.50 cap before every call.
+
+| Measure | Result |
+|:--|:--|
+| Claims decided | 6 of 6; the three hand-decided claims match `docs/hand-decisions.md` |
+| Model calls | 50 |
+| Cost | $0.034, calculated from reported usage and list prices |
+| Duration | 61 seconds |
+| Payments and letters | None |
+
+These decisions aren't final: only approval rule A1 is active until Epic 4. At this rate, 60 claims would cost about $0.34.
