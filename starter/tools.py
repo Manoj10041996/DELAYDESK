@@ -13,7 +13,9 @@ from contextlib import closing
 from langchain.tools import tool
 
 from starter.evidence import check_atfm, get_metar, search_occ_log
-from starter.finance import calculate_care_cap, calculate_compensation_band, check_payment_history, fx_rate
+from starter.finance import (calculate_care_cap, calculate_compensation_band, check_payment_history, fx_rate, great_circle_km,
+                             validate_payout_details)
+from starter.policy import search_policy
 from starter.sources import DATA, INBOX, ROOT, find_flight, load_attachment, load_claim  # noqa: F401 (run_batch uses INBOX)
 from starter.sources import minutes_between as _minutes
 from starter.sources import open_db as _db
@@ -68,6 +70,20 @@ def find_booking(pnr: str) -> dict:
         }
 
 
+def _flight_facts(con, f) -> dict:
+    """What get_flight reports about one row of the flights table."""
+    codes = [dict(r) for r in con.execute("select iata_code, minutes, remark from delay_codes where flight_id = ? order by seq", (f["flight_id"],))]
+    main = max(codes, key=lambda c: c["minutes"], default=None)
+    return {**{k: f[k] for k in ("flight_id", "flight_no", "dep_date_local", "origin", "destination", "operating_carrier",
+                                 "aircraft_reg", "status", "sched_dep_utc", "sched_arr_utc", "off_block_utc",
+                                 "first_door_open_utc", "cancel_decided_utc", "remarks")},
+            "departure_delay_min": _minutes(f["sched_dep_utc"], f["off_block_utc"]),
+            "arrival_delay_at_door_min": _minutes(f["sched_arr_utc"], f["first_door_open_utc"]),
+            "touchdown_delay_min": _minutes(f["sched_arr_utc"], f["touchdown_utc"]),
+            "delay_codes": codes,
+            "main_delay_code": main["iata_code"] if main else None}
+
+
 @tool
 def get_flight(flight_no: str, dep_date_local: str) -> dict:
     """Flight operations record for one flight (flight_no like "CVR 131" or "CVR131", local departure date YYYY-MM-DD).
@@ -82,25 +98,102 @@ def get_flight(flight_no: str, dep_date_local: str) -> dict:
     if not f["found"]:
         return f
     with closing(_db("ops")) as con:
-        codes = [dict(r) for r in con.execute("select iata_code, minutes, remark from delay_codes where flight_id = ? order by seq", (f["flight_id"],))]
-    main = max(codes, key=lambda c: c["minutes"], default=None)
-    return {"found": True, **{k: f[k] for k in ("flight_id", "flight_no", "dep_date_local", "origin", "destination", "operating_carrier",
-                                                "aircraft_reg", "status", "sched_dep_utc", "sched_arr_utc", "off_block_utc",
-                                                "first_door_open_utc", "cancel_decided_utc", "remarks")},
-            "departure_delay_min": _minutes(f["sched_dep_utc"], f["off_block_utc"]),
-            "arrival_delay_at_door_min": _minutes(f["sched_arr_utc"], f["first_door_open_utc"]),
-            "touchdown_delay_min": _minutes(f["sched_arr_utc"], f["touchdown_utc"]),
-            "delay_codes": codes,
-            "main_delay_code": main["iata_code"] if main else None}
+        return {"found": True, **_flight_facts(con, f)}
+
+
+MAX_SECTORS_BACK = 3  # Handbook section 6, C-826/19
+SECTOR_FIELDS = ("flight_id", "flight_no", "dep_date_local", "origin", "destination", "sched_dep_utc", "off_block_utc", "sched_arr_utc",
+                 "first_door_open_utc", "departure_delay_min", "arrival_delay_at_door_min", "delay_codes", "main_delay_code", "remarks")
+
+
+@tool
+def get_inbound_flight(flight_no: str, dep_date_local: str) -> dict:
+    """Where the aircraft came from: the sectors the SAME aircraft flew before this flight, nearest first, at most three.
+
+    Use it when the main delay code is 93 (late inbound aircraft). Each sector has its own delays, delay codes and OCC remarks.
+    door_open_after_next_sched_dep_min above 0: the aircraft arrived after the next flight should have left. Below 0 it was there
+    in time, but a long ground_time_min can still mean it was held, for example for an inspection: read the codes and remarks.
+    Check a sector's cause with check_atfm, get_metar and search_occ_log, using that sector's flight number and date.
+    chain_ended says why fewer than three sectors are listed: the records show no earlier link, so don't assume one.
+    Returns {"found": false} when there is no such flight."""
+    flight = find_flight(flight_no, dep_date_local)
+    if not flight["found"]:
+        return flight
+    sectors, ended, current = [], None, flight
+    if not flight["aircraft_reg"]:
+        ended = f"No aircraft is recorded for this flight, operated by {flight['operating_carrier']}"
+    with closing(_db("ops")) as con:
+        while not ended and len(sectors) < MAX_SECTORS_BACK:
+            left = current["off_block_utc"]
+            row = con.execute("select * from flights where aircraft_reg = ? and flight_id <> ? and off_block_utc < ? order by off_block_utc desc limit 1",
+                              (current["aircraft_reg"], current["flight_id"], left or current["sched_dep_utc"])).fetchone()
+            if row is None:
+                ended = "No earlier flight by this aircraft is on record"
+            elif row["destination"] != current["origin"]:
+                ended = (f"The aircraft's previous flight, {row['flight_no']} {row['dep_date_local']}, went to {row['destination']}, "
+                         f"but {current['flight_no']} left from {current['origin']}")
+            elif not row["first_door_open_utc"] or (left and row["first_door_open_utc"] > left):
+                ended = f"The recorded arrival of {row['flight_no']} {row['dep_date_local']} is missing or later than the next departure"
+            else:
+                facts = _flight_facts(con, row)
+                sectors.append({"sectors_back": len(sectors) + 1, **{k: facts[k] for k in SECTOR_FIELDS},
+                                "door_open_after_next_sched_dep_min": _minutes(current["sched_dep_utc"], row["first_door_open_utc"]),
+                                "ground_time_min": _minutes(row["first_door_open_utc"], left)})
+                current = row
+    return {"found": True, "flight_id": flight["flight_id"], "aircraft_reg": flight["aircraft_reg"], "previous_sectors": sectors, "chain_ended": ended}
+
+
+@tool
+def calculate_delay_minutes(pnr: str, pax_no: int) -> dict:
+    """How many minutes late one passenger reached the final destination of the booking, against the ORIGINAL schedule.
+    Works for direct flights, connections and rebooked passengers. Use this number, not get_flight's, to judge a delay claim.
+
+    arrival_delay_min is null when there is no arrival to measure; problem then says why.
+    Returns {"found": false} when the booking or the passenger does not exist."""
+    pnr = pnr.strip().upper()
+    booking = find_booking.invoke({"pnr": pnr})
+    if not booking["found"]:
+        return booking
+    if pax_no not in [p["pax_no"] for p in booking["passengers"]]:
+        return {"found": False, "pnr": pnr, "pax_no": pax_no, "error": "This booking has no passenger with that number"}
+    last = booking["segments"][-1]
+    original = (last["flight_no"], last["dep_date"])
+
+    def answer(arriving: tuple | None, minutes: int | None, problem: str | None) -> dict:
+        return {"found": True, "final_destination": last["destination"], "original_flight": " ".join(original),
+                "arriving_flight": " ".join(arriving) if arriving else None, "arrival_delay_min": minutes, "problem": problem}
+
+    # Follow this passenger's rebookings from the last flight they booked to the one they ended up on.
+    moves = {(r["orig_flight"], r["orig_date"]): r for r in booking["rebookings"] if r["pax_no"] == pax_no}
+    arriving = original
+    while move := moves.pop(arriving, None):
+        if move["reason"] == "VOLUNTARY_CHANGE":
+            return answer(None, None, f"The passenger chose to change to {move['new_flight']} {move['new_date']}, so the original schedule no longer applies")
+        arriving = (move["new_flight"], move["new_date"])
+    name = " ".join(arriving)
+
+    boarding = next((b for b in booking["boarding"] if b["pax_no"] == pax_no and (b["flight_no"], b["dep_date"]) == arriving), None)
+    if boarding is None:
+        return answer(None, None, f"There is no boarding record for {name}")
+    if boarding["boarded"] == "-":
+        return answer(None, None, f"{name} was cancelled and no replacement flight is on record")
+    if boarding["boarded"] != "Y":
+        return answer(None, None, f"The passenger did not board {name}" + (f": {boarding['note']}" if boarding["note"] else ""))
+
+    planned, flown = (get_flight.invoke({"flight_no": f, "dep_date_local": d}) for f, d in (original, arriving))
+    if not planned["found"] or not flown["found"]:
+        return answer(None, None, "The operations record of the original or the arriving flight is missing")
+    if flown["destination"] != last["destination"]:
+        return answer(None, None, f"{name} went to {flown['destination']}, not to {last['destination']}: check the rebooking record")
+    minutes = _minutes(planned["sched_arr_utc"], flown["first_door_open_utc"])
+    if minutes is None:
+        return answer(None, None, f"No door opening time is recorded for {name}")
+    return answer(arriving, minutes, None)
 
 
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
-#  get_delay_causes(flight_id)                 delay codes + remarks, and the previous sector of the same aircraft
-#  search_policy(query)                        Claims Handbook v5, delay code guide, EU261 texts (beware the superseded v4)
-#  great_circle_km(origin, destination)        haversine from the airports table, R = 6371 km
-#  validate_iban(iban)                         ISO 13616 mod-97 check
 #  ask_officer(question)                       pause and ask the Claims Officer (interrupt)        <- human in the loop
 #  submit_decision(...)                        the officer gate: approval matrix A1 to A4           <- human in the loop
 #  issue_payment(...)                          corvia.services.send_payment, with an idempotency key
@@ -108,7 +201,7 @@ def get_flight(flight_no: str, dep_date_local: str) -> dict:
 
 
 TOOLS = [
-    get_claim, read_attachment, find_booking, get_flight,
-    check_atfm, get_metar, search_occ_log,
-    check_payment_history, fx_rate, calculate_compensation_band, calculate_care_cap,
+    get_claim, read_attachment, find_booking, get_flight, get_inbound_flight, calculate_delay_minutes,
+    check_atfm, get_metar, search_occ_log, search_policy,
+    check_payment_history, fx_rate, great_circle_km, calculate_compensation_band, calculate_care_cap, validate_payout_details,
 ]
