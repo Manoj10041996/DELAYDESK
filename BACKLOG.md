@@ -46,15 +46,15 @@ Known MK-3 updates: `commit_decision` becomes `submit_decision`, and overlapping
 
 ## Epic 3: The decision agent
 
-| Story | Done when |
-|:--|:--|
-| Validated claim state and decision | Code fills the numbers; there is one structured decision per completed claim |
-| Claimant and authorization rules | Name matching and power of attorney follow the handbook |
-| Disruption cause rules | OCC authority and evidence requirements apply |
-| Compensation eligibility rules | Handbook section 2 order is followed |
-| Care eligibility rules | Care is decided separately from compensation |
-| Agent harness, prompt and limits | Uses `gpt-4.1-mini` with 10+ registered tools; `eval/` is blocked, failures are isolated per claim, and limits are tested across pauses |
-| Decision agent smoke test | Runs sample claims without scoring |
+| Story | Done when | Built, awaiting final review |
+|:--|:--|:--|
+| Validated claim state and decision | Code fills the numbers; there is one structured decision per completed claim | `test_decision.py` |
+| Claimant and authorization rules | Name matching and power of attorney follow the handbook | `test_authorization.py` |
+| Disruption cause rules | OCC authority and evidence requirements apply | `test_cause.py` |
+| Compensation eligibility rules | Handbook section 2 order is followed | `test_compensation_rules.py` |
+| Care eligibility rules | Care is decided separately from compensation | `test_care_rules.py` |
+| Agent harness, prompt and limits | Uses `gpt-4.1-mini` with 10+ registered tools; `eval/` is blocked, failures are isolated per claim, and limits are tested across pauses | `test_agent.py`, `test_run_batch.py`, `test_isolation.py` |
+| Decision agent smoke test | Runs sample claims without scoring | Six claims, unscored, USD 0.034; see `docs/setup-notes.md` |
 
 ## Epic 4: Officer in the loop
 
@@ -65,6 +65,12 @@ Known MK-3 updates: `commit_decision` becomes `submit_decision`, and overlapping
 | Officer authorization | Approve, edit and reject tested; one revision, always re-reviewed, then held |
 | Decision and officer-log recording | Batch and console share one recorder; only the officer workflow sets review fields; holds stay operational |
 | Durable checkpointing and recovery | A paused claim survives a killed process, using a pause-and-wait mode |
+
+**Mandatory for Epic 4: officer approval persistence.** Epic 4 can't close until this passes. It belongs to "Decision and officer-log recording".
+
+- Today, a crash after the officer approves and before `decisions.jsonl` is written keeps the decision but loses the approval. The flag then reads "not reviewed", never "approved" (`tests/test_crash_safety.py`).
+- The officer's action must be saved together with the decision, so a crash at any point keeps both or neither. Tests kill the process at each point.
+- A record that needs an officer but has no saved approval must be recognizable as such, and must never count as authorized or ready to pay. Epic 5 payments must check this.
 
 ## Epic 5: Safe actions
 
@@ -93,7 +99,7 @@ Known MK-3 updates: `commit_decision` becomes `submit_decision`, and overlapping
 
 ## Provisional assumptions
 
-The handbook doesn't settle these points. They are our working assumptions, not confirmed rules, and they don't block any story.
+The handbook doesn't settle these points. They are our working assumptions, not confirmed rules, and they don't block any story. Assumptions 5 to 7 were approved on 26 December 2026 as provisional interpretations, not as Handbook v5 requirements.
 
 | # | Open point | Assumption |
 |:--|:--|:--|
@@ -101,10 +107,19 @@ The handbook doesn't settle these points. They are our working assumptions, not 
 | 2 | Does A4 apply to `NEED_INFO`? | A4 alone doesn't pause a `NEED_INFO`, but the flag stays for later decisions. A3 always pauses. |
 | 3 | Who receives a letter when no address exists? | Record the decision and the missing recipient, and send no letter. Don't use the passenger's booking email for an agency. |
 | 4 | When does the evidence window end for a cancelled flight? | Check evidence around the cancellation time. If it's unclear, ask the officer once. If still unproven, the defence fails, because Handbook section 6 puts the burden of proof on Corvia. |
+| 5 | What if the delay is exactly 180 minutes and the officer adds nothing? | Section 4.1 says to ask an officer first. If the answer settles nothing, pay, because the same section makes compensation due at 180 minutes or more. |
+| 6 | What if only some claimants match the booking? | `NEED_INFO` with `BOOKING_NOT_FOUND` for the whole claim, following section 2 step 3. |
+| 7 | Which reason wins when a weather defence fails and a 50% reduction also applies? | The failed-defence reason, because step 9 comes before step 10. The amount is still reduced. |
 
 ## Known risk
 
 A claim still on hold in an unattended run counts as undecided. On the public set, even one fails Level 1.
+
+**Open, for mentor clarification.** Three situations have no handbook rule and no approved fallback, so Epic 3 holds them for an officer. No rule may be invented for them. None occurs in the public claims, but the hidden ones may contain them:
+
+- A passenger checked in but didn't board, and the record gives no reason.
+- The passenger chose to change flights, so there is no original schedule to measure against.
+- Care after a missed connection, when the two departure delays lead to different amounts.
 
 ## Deferred
 
