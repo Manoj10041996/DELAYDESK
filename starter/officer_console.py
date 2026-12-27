@@ -98,6 +98,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         review(a, sys.argv[1])
     else:
-        print("Waiting for an officer:", *(f"\n  {c}: {conclude(a, _config(c), c)[1]}" for c in pending(a)) or ["none"])
+        waiting = [f"\n  {c}: {conclude(a, _config(c), c)[1]}" for c in pending(a)]
+        print("Waiting for an officer:", *(waiting or ["none"]))
         for claim, why in holds().items():
             print(f"On hold: {claim}: {why}")

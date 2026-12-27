@@ -16,7 +16,7 @@ from langgraph.types import Command
 
 from harness.officer_bot import OfficerBot
 from starter.agent import RECURSION_LIMIT, build_agent
-from starter.decision import conclude
+from starter.decision import conclude, hold_reason
 from starter.isolation import block_eval
 from starter.recorder import recorded_decision, sync_decisions
 from starter.tools import INBOX
@@ -30,7 +30,7 @@ def decide(agent, bot: OfficerBot | None, claim_id: str) -> tuple[str, dict | st
     state = agent.get_state(config)
     if state.interrupts:  # an earlier run stopped while the claim was waiting for the officer
         interrupts = state.interrupts
-    elif conclude(agent, config, claim_id)[0] == "held":  # a person has to take over
+    elif hold_reason(state.values):  # a person has to take over
         interrupts = ()
     else:
         task = {"messages": [{"role": "user", "content": f"Decide claim {claim_id}."}], "claim_id": claim_id}
