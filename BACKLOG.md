@@ -60,9 +60,9 @@ Known MK-3 updates: `commit_decision` becomes `submit_decision`, and overlapping
 
 ## Epic 4: Officer in the loop
 
-**Status:** implemented on 27 December 2026; waiting for the final review before the merge.
+**Status:** complete, approved and merged on 27 December 2026 in [PR #6](https://github.com/Manoj10041996/DELAYDESK/pull/6), merge commit `14081c3`. [CI on `main`](https://github.com/Manoj10041996/DELAYDESK/actions/runs/52099938830) passed: 770 tests, none skipped. The smoke test decided ten claims, unscored, for USD 0.056; see `docs/setup-notes.md`. The decisions haven't been scored yet; that is Epic 6. The three handbook gaps under "Known risk" stay open.
 
-| Story | Done when | Evidence |
+| Story | Done when | Completed: evidence |
 |:--|:--|:--|
 | A1–A4 approval matrix | Reads validated state; multilingual A4 tests pass; uncertain A4 pauses only once | `test_approval.py` |
 | Officer clarification (`ask_officer`) | Uses the answer without repeated questions | `test_clarification.py` |
