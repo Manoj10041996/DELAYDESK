@@ -78,11 +78,19 @@ Known MK-3 updates: `commit_decision` becomes `submit_decision`, and overlapping
 
 ## Epic 5: Safe actions
 
-| Story | Done when |
-|:--|:--|
-| Idempotent payments | Key uses claim, booking passenger and type; shared care is paid once; amount mismatches are held |
-| Decision letters | Code-filled templates pass content tests; no invented recipients or duplicate letters |
-| Durable completion | Authorize, persist, pay, confirm, communicate, complete; rerun, resume, partial payment, crash and concurrency tests pass |
+**Status:** complete, approved and merged on 27 December 2026 in [PR #8](https://github.com/Manoj10041996/DELAYDESK/pull/8), merge commit `140aa2b`. [CI on `main`](https://github.com/Manoj10041996/DELAYDESK/actions/runs/52127369305) passed: 947 tests, none skipped, including the four symbolic-link tests that Windows skips. The smoke test carried out 9 of 10 recorded decisions, with no model calls and unscored: 11 payments, EUR 3,800, 7 letters, and nothing more on a second run. `CLM-26-10622` stays on hold, correctly; see `docs/setup-notes.md`.
+
+| Story | Done when | Completed: evidence |
+|:--|:--|:--|
+| Idempotent payments | Key uses claim, booking passenger and type; shared care is paid once; amount mismatches are held | `test_payments.py` |
+| Decision letters | Code-filled templates pass content tests; no invented recipients or duplicate letters | `test_letters.py` |
+| Durable completion | Authorize, persist, pay, confirm, communicate, complete; rerun, resume, partial payment, crash and concurrency tests pass | `test_completion.py` |
+
+**Limits that stay after Epic 5**
+
+- **Idempotency counts inside one run folder only.** The same claim processed in two folders is paid in both. Never restart a partially executed live claim in a fresh folder without first reconciling its previous payments and letters. Continue it in its own folder instead.
+- **Some holds need a person outside the system:** an officer's edit that doesn't say who gets what, and a letter that may have gone out just as the process stopped.
+- **The German letters are not reviewed.** A German speaker should check the wording before a real claimant receives it.
 
 ## Epic 6: Report, score and demo
 
@@ -132,7 +140,7 @@ A claim still on hold in an unattended run counts as undecided. On the public se
 | The passenger chose to change flights, so there is no original schedule to measure against | That they flew the original flight after all, if the boarding record says so. Section 4.1 then applies. | They flew the new flight |
 | Care after a missed connection, when the two departure delays lead to different amounts | Nothing yet: no approved text says which delay counts, so no quotation can settle it. The officer's choice and reasons are saved word for word for the mentor. | Every answer, until a mentor's rule is built in |
 
-The officer bot never settles these, so an unattended run holds them. A claim on hold isn't asked again in the same run folder. Once a mentor's rule is built in, process the claim in a new one.
+The officer bot never settles these, so an unattended run holds them. A claim on hold isn't asked again in the same run folder. Once a mentor's rule is built in, process the claim in a new one, after checking that the old folder's `ledger.jsonl` and `outbox.jsonl` don't show it (see the limits under Epic 5).
 
 ## Deferred
 

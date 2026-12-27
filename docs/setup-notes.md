@@ -96,9 +96,11 @@ A person has to settle these holds outside the system, because nothing in it can
 - **Same folder:** a claim is paid once, whatever crashes, repeats or runs at the same time.
 - **Two folders:** they know nothing of each other. The same claim processed in both is paid in both, with the same key. A test records this.
 
-Every folder is a separate rehearsal, so scored and smoke runs can start clean. Before processing a claim in a new folder instead of its old one, check that the old `ledger.jsonl` and `outbox.jsonl` don't show it. A real payment service would have to remember its keys across all runs.
+Every folder is a separate rehearsal, so scored and smoke runs can start clean. A real payment service would have to remember its keys across all runs.
 
 The service compares only the key: a repeat with another amount returns the first payment without an error. `starter/actions.py` therefore compares passenger, type and amount with the ledger and holds the claim when they differ.
+
+**Rule: never restart a partially executed live claim in a fresh folder without reconciling its previous payments and letters.** Continue it in its own folder: a rerun there finishes only what is missing. If it must move, first look the claim up in the old `ledger.jsonl`, `outbox.jsonl` and `actions/<claim>.json`. If they show any payment or letter, or one that may have started, don't run it in the new folder. A person settles what is left.
 
 ### German letters are not reviewed yet
 
