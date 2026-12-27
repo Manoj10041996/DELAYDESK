@@ -171,6 +171,15 @@ def test_an_approval_does_not_carry_over_to_changed_records(folder, monkeypatch)
     assert recorded_decision(BIG)["compensation_eur"] == 800 and is_authorized(BIG)
 
 
+def test_an_old_signature_is_dropped_when_the_next_proposal_needs_none(folder, monkeypatch):
+    """The officer signs, but the records change before it is recorded. The new proposal needs nobody and must not carry that signature."""
+    session, nobody = Session(BIG, submit(BIG), submit(BIG)), {"evaluated": True, "pause": False, "triggers": [], "flags": [], "ignored": []}
+    monkeypatch.setattr(decision_module, "approval_matrix", lambda *a, **k: nobody)
+    session.officer(APPROVE)
+    d = recorded_decision(BIG)
+    assert (d["officer_reviewed"], d["officer_action"]) == (False, None) and session.values["signoff"] is None and is_authorized(BIG)
+
+
 def rewrite(folder, claim_id, change, seal=True):
     path = record_file(folder, claim_id)
     record = json.loads(path.read_text(encoding="utf-8"))
@@ -194,6 +203,13 @@ def test_a_record_that_does_not_add_up_is_not_authorized_even_when_resealed(fold
     assert is_authorized(BIG)
     rewrite(folder, BIG, change)
     assert not is_authorized(BIG) and authorization_problem(BIG)
+
+
+def test_an_edited_amount_changed_after_the_signature_is_not_authorized(folder):
+    Session(BIG).edit(compensation_eur=750.0)
+    assert is_authorized(BIG)
+    rewrite(folder, BIG, lambda r: r["decision"].update(compensation_eur=950.0))
+    assert "differs from what the officer signed" in authorization_problem(BIG)
 
 
 def test_automatic_authorization_needs_an_evaluated_matrix(folder):

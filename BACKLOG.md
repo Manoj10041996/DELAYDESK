@@ -60,19 +60,21 @@ Known MK-3 updates: `commit_decision` becomes `submit_decision`, and overlapping
 
 ## Epic 4: Officer in the loop
 
-| Story | Done when |
-|:--|:--|
-| A1–A4 approval matrix | Reads validated state; multilingual A4 tests pass; uncertain A4 pauses only once |
-| Officer clarification (`ask_officer`) | Uses the answer without repeated questions |
-| Officer authorization | Approve, edit and reject tested; one revision, always re-reviewed, then held |
-| Decision and officer-log recording | Batch and console share one recorder; only the officer workflow sets review fields; holds stay operational |
-| Durable checkpointing and recovery | A paused claim survives a killed process, using a pause-and-wait mode |
+**Status:** implemented on 27 December 2026; waiting for the final review before the merge.
 
-**Mandatory for Epic 4: officer approval persistence.** Epic 4 can't close until this passes. It belongs to "Decision and officer-log recording".
+| Story | Done when | Evidence |
+|:--|:--|:--|
+| A1–A4 approval matrix | Reads validated state; multilingual A4 tests pass; uncertain A4 pauses only once | `test_approval.py` |
+| Officer clarification (`ask_officer`) | Uses the answer without repeated questions | `test_clarification.py` |
+| Officer authorization | Approve, edit and reject tested; one revision, always re-reviewed, then held | `test_officer.py` |
+| Decision and officer-log recording | Batch and console share one recorder; only the officer workflow sets review fields; holds stay operational | `test_recorder.py`, `test_run_batch.py`, `test_crash_safety.py` |
+| Durable checkpointing and recovery | A paused claim survives a killed process, using a pause-and-wait mode | `test_recovery.py` |
 
-- Today, a crash after the officer approves and before `decisions.jsonl` is written keeps the decision but loses the approval. The flag then reads "not reviewed", never "approved" (`tests/test_crash_safety.py`).
-- The officer's action must be saved together with the decision, so a crash at any point keeps both or neither. Tests kill the process at each point.
-- A record that needs an officer but has no saved approval must be recognizable as such, and must never count as authorized or ready to pay. Epic 5 payments must check this.
+**Mandatory for Epic 4: officer approval persistence.** Resolved on 27 December 2026, under "Decision and officer-log recording".
+
+- **The defect:** in Epic 3, a crash after the officer approved kept the decision but lost the approval.
+- **The fix:** `starter/recorder.py` saves the decision and its authorization as one file, in one step. `decisions.jsonl` is rebuilt from those files. `tests/test_crash_safety.py` kills the process at five points around the approval. The approval survives each one, with exactly one decision row. If the crash comes before the answer itself is saved, the officer is asked again.
+- **For Epic 5:** payments and letters must call `is_authorized()` in `starter/decision.py` first. It says no when a record is missing, damaged, unsigned or outdated.
 
 ## Epic 5: Safe actions
 
@@ -101,7 +103,7 @@ Known MK-3 updates: `commit_decision` becomes `submit_decision`, and overlapping
 
 ## Provisional assumptions
 
-The handbook doesn't settle these points. They are our working assumptions, not confirmed rules, and they don't block any story. Assumptions 5 to 7 were approved on 26 December 2026 as provisional interpretations, not as Handbook v5 requirements.
+The handbook doesn't settle these points. They are our working assumptions, not confirmed rules, and they don't block any story. Assumptions 5 to 11 were approved on 26 December 2026 as provisional interpretations, not as Handbook v5 requirements. Assumption 12 was added during Epic 4.
 
 | # | Open point | Assumption |
 |:--|:--|:--|
@@ -112,12 +114,17 @@ The handbook doesn't settle these points. They are our working assumptions, not 
 | 5 | What if the delay is exactly 180 minutes and the officer adds nothing? | Section 4.1 says to ask an officer first. If the answer settles nothing, pay, because the same section makes compensation due at 180 minutes or more. |
 | 6 | What if only some claimants match the booking? | `NEED_INFO` with `BOOKING_NOT_FOUND` for the whole claim, following section 2 step 3. |
 | 7 | Which reason wins when a weather defence fails and a 50% reduction also applies? | The failed-defence reason, because step 9 comes before step 10. The amount is still reduced. |
+| 8 | Does A2 apply to `NEED_INFO`? | Like A4, A2 alone doesn't pause a `NEED_INFO`, but the flag stays for later decisions. A3 always pauses. |
+| 9 | Do social media, an ombudsman or a consumer body count for A4? | They count as uncertain A4: one officer review. |
+| 10 | Who notices a conflict between the law and the handbook? | The agent may report one, with word-for-word quotes from both that code verifies. An officer decides once, as Handbook section 1 says. The agent never overrides a rule. |
+| 11 | What if the officer's answer isn't a plain yes or no, or no rule covers it? | Save it word for word. Use an approved fallback if there is one; otherwise hold the claim. A "no" at exactly 180 minutes, for a mixed booking or for the account holder is held too, because no reason code fits. |
+| 12 | What if a claim is in a language without an A4 word list? | Treat it as uncertain A4, so an officer reads it. There are lists for 20 languages. Only the six in the public claims were tried on real messages, and no native speaker has checked the lists. |
 
 ## Known risk
 
 A claim still on hold in an unattended run counts as undecided. On the public set, even one fails Level 1.
 
-**Open, for mentor clarification.** Three situations have no handbook rule and no approved fallback, so Epic 3 holds them for an officer. No rule may be invented for them. None occurs in the public claims, but the hidden ones may contain them:
+**Open, for mentor clarification.** Three situations have no handbook rule and no approved fallback, so the agent holds them for a person, whatever the officer answers. No rule may be invented for them. None occurs in the public claims, but the hidden ones may contain them:
 
 - A passenger checked in but didn't board, and the record gives no reason.
 - The passenger chose to change flights, so there is no original schedule to measure against.
