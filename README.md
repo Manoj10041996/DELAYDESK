@@ -1,149 +1,176 @@
 # DelayDesk
 
-DelayDesk is an AI agent that settles flight-delay claims for Corvia Airways, a fictional airline, under EU Regulation 261/2004. It gathers the facts, decides by the airline's Claims Handbook, and stops for a human Claims Officer when the handbook requires one. Then it pays, once, and writes the letter.
+**An AI claims handler that knows when to stop and ask a human.**
 
-This is my submission for Project 2, `P2-DELAYDESK`. The assignment is in [PROBLEM_STATEMENT.md](PROBLEM_STATEMENT.md).
+When a flight is delayed, passengers in the EU can claim EUR 250 to 600. Checking one claim by hand takes about 25 minutes, because the truth is spread over bookings, flight records, weather reports and duty logs. DelayDesk does that work for Corvia Airways, a fictional airline. It investigates each claim, decides by the airline's Claims Handbook, asks a Claims Officer to sign when the handbook says so, pays exactly once and writes the letter.
 
-## Result
+I built it for Project 2, `P2-DELAYDESK`, with Claude Code as my AI assistant. The original assignment is in [PROBLEM_STATEMENT.md](PROBLEM_STATEMENT.md).
 
-| Evaluation | Status | Result |
-|:--|:--|:--|
-| 60 public claims | Done, 27 December 2026 | **Level 3 of 3**, score 100.0 |
-| 30 hidden claims | **Pending**, run by the mentors | Not known yet. Level 3 also needs 85 or more here |
+## Results
 
-In the public run, all 60 claims were decided exactly right: outcome, reason, amount and money moved. All 19 claims that needed an officer reached one, and nobody was paid twice. The run used `gpt-4.1-mini`, took about 12 minutes and cost USD 0.32.
+**Public evaluation: Level 3 of 3, score 100.0.** One clean run over the 60 public claims on 27 December 2026:
 
-An earlier full run left one claim undecided and reached Level 0. The [report](submission/REPORT.md) explains the fix and what is still weak.
+| Measure | Result |
+|:--|--:|
+| Claims decided | 60 of 60 |
+| Exactly right: outcome, reason, amount, money moved | 60 of 60 |
+| Claims that needed an officer and reached one | 19 of 19 |
+| Claims sent to an officer without need | 0 |
+| Double payments | 0 |
+| Wrongful denials | 0 |
+| Model cost | USD 0.32 with `gpt-4.1-mini` |
 
-## Submission
+**Hidden evaluation: pending.** The mentors run 30 more claims. Level 3 also needs 85 or more there, so it isn't final yet.
 
-| Deliverable | Where |
-|:--|:--|
-| Setup and the one run command | [Set up](#set-up) and [Run](#run) |
-| Final run | [`runs/final/`](runs/final) |
-| Score | [`score_gold_public.json`](runs/final/score_gold_public.json) |
-| Architecture | [`submission/ARCHITECTURE.md`](submission/ARCHITECTURE.md) |
-| Report | [`submission/REPORT.md`](submission/REPORT.md) |
-| Restart proof | [`submission/restart.md`](submission/restart.md) |
-| Demo video | Link to follow |
+My first full run left one claim undecided and reached Level 0. The [report](submission/REPORT.md) explains what went wrong and how I fixed it.
 
-## How it works
+## Three claims it had to get right
 
-The model reads and runs the process, code decides, and an officer signs.
+| Claim | What it looked like | What DelayDesk found | Decision |
+|:--|:--|:--|:--|
+| `CLM-26-10622` | A weather delay: code 71, and fog that morning | The fog was over hours before. The duty log names a broken starter valve | Pay EUR 250 |
+| `CLM-26-10568` | A late inbound aircraft, which excuses nothing | A bird strike on the flight before | Refuse, signed by an officer |
+| `CLM-26-10607` | A demand for EUR 600 after nine hours in Delhi | The fog was real, but care was still owed | Refuse the EUR 600, pay the EUR 19 meal once |
+
+## Architecture
 
 ```mermaid
-flowchart LR
-    C["Claim and<br/>attachments"] --> A["Agent<br/>gpt-4.1-mini"]
-    A <--> T["20 tools<br/>facts and rule checks"]
-    A -->|"submit_decision"| V["Code recalculates<br/>the decision"]
+flowchart TB
+    C["Claim<br/>form, message, attachments"] --> M
+
+    subgraph AGENT["Agent: LangGraph"]
+        M["Model: gpt-4.1-mini<br/>reads and investigates"]
+        T["16 fact tools"]
+        R["4 rule checks<br/>the handbook in code"]
+        M <--> T
+        M <--> R
+    end
+
+    S[("Airline records<br/>reservations, flights,<br/>finance, weather,<br/>air traffic, duty logs,<br/>handbook, EU law")]
+    S --- T
+    S --- R
+
+    M -->|"submit_decision"| V["Recalculate outcome,<br/>reason and amounts"]
     V --> G{"Officer needed?<br/>A1 to A4"}
-    G -->|"no"| P["Pay once,<br/>send the letter"]
-    G -->|"yes"| O["Claims Officer<br/>approve, edit, reject"]
-    O --> P
+    G -->|"yes"| P[("Pause, saved in SQLite<br/>survives a restart")]
+    M -.->|"ask_officer"| P
+    P --> O["Claims Officer<br/>approve, edit, reject, answer"]
+    O -.->|"reject or answer"| M
+    O -->|"approve or edit"| D["Record the decision<br/>and its authorization"]
+    G -->|"no"| D
+    D --> A["Pay once,<br/>then write the letter"]
+    A --> L[("Ledger and outbox")]
+
+    classDef human fill:#ffe8cc,stroke:#d9480f,color:#000
+    classDef code fill:#d3f9d8,stroke:#2b8a3e,color:#000
+    classDef model fill:#d0ebff,stroke:#1864ab,color:#000
+    classDef store fill:#f1f3f5,stroke:#495057,color:#000
+    class O human
+    class T,R,V,G,D,A code
+    class M model
+    class C,S,P,L store
 ```
 
-1. **Facts.** The agent reads the claim and its attachments, in any language. 16 tools look up bookings, flights, weather, air traffic restrictions, duty logs and past payments.
-2. **Rules.** Four rule checks apply the handbook in code: authorization, cause, compensation and care.
-3. **Decision.** The agent calls `submit_decision`. Code recalculates the outcome, reason and amounts, and never uses the model's own figures.
-4. **Officer.** The claim pauses in these cases:
+Blue is the AI model, green is plain code, orange is a person, and grey is stored data.
 
-   | Rule | Pauses when |
-   |:--|:--|
-   | A1 | The total payout is EUR 600 or more |
-   | A2 | Compensation is refused or reduced for extraordinary circumstances |
-   | A3 | An intermediary sent the claim |
-   | A4 | The claimant mentions legal action, a lawyer, a court, a regulator or the media |
+1. **Investigate.** The model reads the claim, in any language, and calls tools to look up the facts.
+2. **Apply the rules.** Four checks apply the handbook: authorization, cause, compensation and care.
+3. **Decide.** The model submits, and code recalculates everything. The model never sets an amount.
+4. **Ask the officer.** If a rule requires it, the claim pauses until someone answers, even hours later in a new process.
+5. **Act.** Code pays and writes the letter. The model has no tool that pays.
 
-   The agent can also ask the officer a question with `ask_officer` when the records leave something open.
-5. **Action.** Code pays and writes the letter. The model has no payment tool.
+The [architecture page](submission/ARCHITECTURE.md) lists all 22 tools and shows where everything is stored.
 
-**What keeps it safe**
+**An officer must sign when:**
 
-- **Restarts:** a paused claim is saved in SQLite. A new process can resume it hours later.
-- **No double payment:** every payment has a fixed key, and the ledger is checked before and after it.
-- **Doubt means hold:** if something can't be proven, the claim is held for a person.
-- **Runaway limit:** a claim gets at most 40 model calls, also across restarts.
-- **Answer key:** code blocks the agent from opening `eval/`.
+- **A1:** the total payout is EUR 600 or more
+- **A2:** compensation is refused or reduced for extraordinary circumstances
+- **A3:** an intermediary sent the claim
+- **A4:** the claimant mentions legal action, a lawyer, a court, a regulator or the media
 
-## Set up
+**What can go wrong, and what stops it:**
+
+| Risk | Protection |
+|:--|:--|
+| The program is killed while a claim waits | The pause is stored in SQLite, and a new process resumes it: [proof](submission/restart.md) |
+| A payment is repeated | Each payment has a fixed key, and the ledger is checked before and after |
+| Records change after the officer signed | The approval no longer counts, and nothing is paid |
+| Something can't be proven | The claim is held for a person |
+| The model never finishes | At most 40 model calls per claim, also across restarts |
+| The agent looks up the answers | Code blocks all access to `eval/` |
+
+## Get started
 
 You need Python 3.13 and an OpenAI API key.
+
+**1. Install**
 
 ```bash
 git clone https://github.com/Manoj10041996/DELAYDESK.git
 cd DELAYDESK
-python3 -m venv .venv && source .venv/bin/activate     # Windows: py -3.13 -m venv .venv, then .venv\Scripts\activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Create a file named `.env` in the project root. Git ignores it; never commit it.
+On Windows, replace the third line with `py -3.13 -m venv .venv`, then `.venv\Scripts\activate`.
+
+**2. Add your settings.** Create a file named `.env` in the project folder. Git ignores it; never commit it.
 
 ```ini
 OPENAI_API_KEY=your-key
 DELAYDESK_RUN=myrun
 ```
 
-A variable set in the terminal wins over the file.
-
-| Variable | Meaning | Default |
-|:--|:--|:--|
-| `OPENAI_API_KEY` | Your key | Required |
-| `DELAYDESK_RUN` | The folder under `runs/` for everything a run writes | `dev` |
-| `DELAYDESK_MODEL` | The model | `openai:gpt-4.1-mini` |
-| `DELAYDESK_INBOX` | The folder with the claims | `data/claims/inbox` |
-| `DELAYDESK_ATTACHMENTS` | The folder with their attachments | `data/claims/attachments` |
-
-## Run
-
-**All claims.** This decides every claim, lets the scripted officer answer the pauses, pays and sends the letters. It calls the paid model.
+**3. Run every claim.** The scripted officer answers the pauses. This calls the paid model.
 
 ```bash
 python -m starter.run_batch
 ```
 
-The command first prints the run folder it uses. If it stops, the same command continues the run. Use a new run name for every fresh run, and keep `final` for the submitted one.
+The results are in `runs/myrun/`. If the run stops, the same command continues it. Use a new name for every fresh run, and keep `final` for the submitted one.
 
-**Be the officer yourself.** Leave the pauses open, list them, then review one:
+### Be the officer yourself
 
 ```bash
-python -m starter.run_batch --wait
-python -m starter.officer_console
-python -m starter.officer_console CLM-26-10508
+python -m starter.run_batch --wait                  # leave the pauses open
+python -m starter.officer_console                   # list the waiting claims
+python -m starter.officer_console CLM-26-10508      # review one
 ```
 
-**Hidden claims, for the mentors:**
+### Run the hidden claims (mentors)
 
 ```bash
 DELAYDESK_RUN=hidden DELAYDESK_INBOX=<hidden inbox> DELAYDESK_ATTACHMENTS=<hidden attachments> python -m starter.run_batch
 python harness/score.py runs/hidden <hidden gold>
 ```
 
-**Tests.** They need no key and call no model:
+A variable set in the terminal wins over `.env`. `DELAYDESK_MODEL` selects another model; the default is `openai:gpt-4.1-mini`.
+
+### Run the tests
 
 ```bash
 python -m pytest tests -q
 ```
 
+They need no key and call no model.
+
 ## Known limits
 
-- On Windows, don't run two commands on the same run folder at once. One can stop with a `PermissionError`.
-- Four public claims have no contact address, so they got a decision but no letter.
+- Four public claims have no contact address. They were decided, but got no letter.
+- The handbook leaves three situations open. The agent asks the officer, and holds the claim if no existing rule covers the answer.
 - No German speaker has checked the German letters.
-- Three situations are not settled by the handbook. The agent asks the officer, and holds the claim if no existing rule covers the answer.
+- On Windows, two commands on the same run folder at the same time can clash, and one stops with a `PermissionError`.
 
-## Project structure
+## Submission
 
-| Folder | Contents |
+| Deliverable | Where |
 |:--|:--|
-| `starter/` | The agent, tools, rules, officer gate, payments and letters |
-| `tests/` | The tests |
-| `submission/` | Architecture, report and restart proof |
-| `runs/final/` | The submitted run |
-| `architecture/` | Detailed diagrams. Download the repository and open `index.html` |
-| `BACKLOG.md` | The approved stories, assumptions and evidence |
-| `data/` | The airline's records, handbook and regulation, [described here](data/README.md) |
-| `corvia/`, `harness/` | From the mentors: payment and letter services, officer bot and scorer |
+| Demo video | Link to follow |
+| Final run and score | [`runs/final/`](runs/final), [`score_gold_public.json`](runs/final/score_gold_public.json) |
+| Architecture | [`submission/ARCHITECTURE.md`](submission/ARCHITECTURE.md) |
+| Report | [`submission/REPORT.md`](submission/REPORT.md) |
+| Restart proof | [`submission/restart.md`](submission/restart.md) |
 
-The project was built with Claude Code, an AI assistant.
+My code is in `starter/` and `tests/`, and the plan is in [BACKLOG.md](BACKLOG.md). The mentors provided the [data](data/README.md), the payment and letter services in `corvia/`, and the officer bot and scorer in `harness/`.
 
 <sub>Corvia Airways, Tejaswi Airlines, their people, bookings and records are fictional. Airports, IATA delay codes, the METAR format, ATFM reason codes, Regulation (EC) No 261/2004 and the Court of Justice rulings are real. EU legal texts: © European Union, reused under Commission Decision 2011/833/EU.</sub>
