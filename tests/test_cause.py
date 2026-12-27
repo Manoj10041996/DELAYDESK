@@ -2,6 +2,7 @@
 import sqlite3
 
 import pytest
+from scripted import Unanswered
 
 from starter import cause
 from starter.case import Case, Unresolved
@@ -15,7 +16,7 @@ def judge(make_claim, monkeypatch):
     make_claim()
 
     def run(flight_no, date, unanswered=(), **changes):
-        case = Case("TEST-1", frozenset(unanswered))
+        case = Unanswered("TEST-1", unanswered)
         case._flights[flight_no, date] = {**case.flight(flight_no, date), **changes}
         if changes:
             real = cause.log_notes

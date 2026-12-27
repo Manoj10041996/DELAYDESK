@@ -69,14 +69,40 @@ def test_a_half_written_last_line_is_repaired(batch):
 def test_names_with_accents_survive_a_rerun(batch):
     batch(C, turns=[submit(C), "Done."])
     path = batch.folder / "decisions.jsonl"
-    path.write_text(json.dumps({"claim_id": C, "note": "Bence Novák “ő”"}, ensure_ascii=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps({"claim_id": "OLD", "note": "Bence Novák “ő”"}, ensure_ascii=False) + "\n", encoding="utf-8")
     assert batch(C, turns=[]).used == [] and decided(batch) == [C]
+    assert "Novák “ő”" in (batch.folder / "decisions.unproven.jsonl").read_text(encoding="utf-8")
 
 
-def test_a_claim_waiting_for_an_answer_is_reported_not_decided(batch, monkeypatch, capsys):
+def test_a_damaged_record_is_reported_and_the_others_go_on(batch, capsys):
+    batch(A, B, turns=[submit(A), "Done.", submit(B), "Done."])
+    (batch.folder / f"decided/{A}.json").write_text("{", encoding="utf-8")
+    batch(A, B, C, turns=[submit(C), "Done."])
+    assert decided(batch) == [B, C] and f"{A}: UNDECIDED" in capsys.readouterr().out
+
+
+def test_an_unattended_run_uses_the_approved_fallback(batch, monkeypatch):
+    """The officer bot never adds information. BACKLOG.md, assumption 5: at exactly 180 minutes, pay."""
     monkeypatch.setattr("starter.rules.arrival_delay", lambda *_: {"arrival_delay_min": 180, "problem": None})
-    batch(B, turns=[submit(B), "Waiting."])
-    assert decided(batch) == [] and "exactly 180" in capsys.readouterr().out
+    batch(B, turns=[submit(B), submit(B), "Done."])
+    assert decided(batch) == [B]
+
+
+def test_a_question_without_a_fallback_holds_the_claim(batch, monkeypatch, capsys):
+    monkeypatch.setattr("starter.rules.arrival_delay", lambda *_: {"arrival_delay_min": None, "problem": "Unknown"})
+    batch(B, C, turns=[submit(B), "Waiting.", submit(C), "Waiting."])
+    batch(B, turns=[])  # a rerun doesn't ask again
+    out = capsys.readouterr().out
+    assert decided(batch) == [] and out.count(f"{B}: HELD") == 2 and "can't be measured" in out
+    log = (batch.folder / "officer_log.jsonl").read_text(encoding="utf-8")
+    assert log.count(B) == 1 and (batch.folder / f"held/{B}.json").exists()
+
+
+def test_wait_mode_leaves_the_pause_for_a_person(batch, capsys):
+    batch("CLM-26-10688", C, "--wait", turns=[submit("CLM-26-10688"), submit(C), "Done."])
+    out = capsys.readouterr().out
+    assert decided(batch) == [C] and "CLM-26-10688: WAITING  sign-off (A1)" in out and "1 of 2 claims decided, 1 waiting" in out
+    assert batch("CLM-26-10688", "--wait", turns=[]).used == [] and not (batch.folder / "officer_log.jsonl").exists()
 
 
 def test_a_model_that_never_submits_is_reported(batch, capsys):

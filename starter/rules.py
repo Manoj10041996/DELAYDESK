@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 from contextlib import closing
 
-from langchain.tools import tool
+from langchain.tools import ToolRuntime, tool
 
 from starter.case import Case, Unresolved, full_name, plain, same_person
 from starter.cause import disruption_cause
@@ -15,15 +15,18 @@ from starter.sources import is_date, load_attachment, minutes_between, open_db
 from starter.tools import calculate_delay_minutes
 
 
-def _answer(claim_id: str, rule) -> dict:
-    """Run one rule for the model: its result, a question for the officer, or an error."""
-    case = Case(claim_id)
+def _answer(claim_id: str, rule, runtime: ToolRuntime | None = None) -> dict:
+    """Run one rule for the model: its result, a question for the officer, or an error. Uses what the officer said about this claim."""
+    state = runtime.state if runtime else {}
+    answers = {q: a["value"] for q, a in (state.get("answers") or {}).items()} if state.get("claim_id") == claim_id else {}
+    case = Case(claim_id, answers)
     if case.error:
         return {"error": case.error}
     try:
         return {"claim_id": case.claim["claim_id"], **rule(case), "facts": case.facts}
     except Unresolved as doubt:
-        return {"claim_id": case.claim["claim_id"], "needs_officer": True, "question": doubt.question, "facts": case.facts}
+        return {"claim_id": case.claim["claim_id"], "held" if doubt.question in answers else "needs_officer": True, "question": doubt.question,
+                "facts": case.facts}
 
 
 # ------------------------------------------------------------------ steps 2 and 3: who is claiming
@@ -54,7 +57,8 @@ def power_of_attorney_problem(case: Case) -> str | None:
             case.note(f"{name} authorises {agency}")
             return None
     if unclear:
-        case.ask("power_of_attorney", f"Is there a valid power of attorney for {agency}? It can't be confirmed from {'; '.join(unclear)}")
+        if case.ask("power_of_attorney", f"Is there a valid power of attorney for {agency}? It can't be confirmed from {'; '.join(unclear)}", yes_no=True):
+            return None
     return "; ".join(problems) or f"{agency} sent no power of attorney"
 
 
@@ -88,12 +92,12 @@ def authorization(case: Case) -> dict:
 
 
 @tool
-def validate_claimant_authorization(claim_id: str) -> dict:
+def validate_claimant_authorization(claim_id: str, runtime: ToolRuntime = None) -> dict:
     """Rule check: may this person or company claim (Claims Handbook section 2, steps 2 and 3)?
 
     Checks an intermediary's power of attorney, then matches every claimant to a passenger on the booking.
     authorized false gives the outcome and reason to use. needs_officer true means the records don't settle it."""
-    return _answer(claim_id, authorization)
+    return _answer(claim_id, authorization, runtime)
 
 
 # ------------------------------------------------------------------ steps 1 and 4 to 6: is the claim in scope?
@@ -105,7 +109,7 @@ def time_limit_passed(case: Case) -> bool:
     flown = case.segments[0]["dep_date"] if case.segments else case.claim.get("flight_date") or ""
     received = (case.claim.get("received_utc") or "")[:10]
     if not is_date(flown) or not is_date(received):
-        case.ask("dates", f"The claim's dates can't be read (flight {flown!r}, received {received!r}). Was it filed within three years?")
+        return not case.ask("dates", f"The claim's dates can't be read (flight {flown!r}, received {received!r}). Was it filed within three years?", yes_no=True)
     deadline = f"{int(flown[:4]) + 3}{flown[4:]}"
     case.note(f"Flight on {flown}, claim received on {received}")
     return received > deadline
@@ -159,9 +163,32 @@ def arrival_delay(case: Case, pax_no: int) -> dict:
     return calculate_delay_minutes.invoke({"pnr": case.booking["booking"]["pnr"], "pax_no": pax_no})
 
 
+def _delay_on_the_original_flight(case: Case, pax_no: int) -> int | None:
+    """The passenger chose another flight, yet the boarding record says they boarded the original one. If an officer confirms the
+    boarding record, section 4.1 applies as usual. If not, no rule says which schedule to measure against (BACKLOG.md, Known risk)."""
+    key = (case.segments[-1]["flight_no"], case.segments[-1]["dep_date"])
+    move = _rebooking(case, pax_no, key, "VOLUNTARY_CHANGE")
+    if not move:
+        return None
+    question = (f"Passenger {pax_no} chose to change from {' '.join(key)} to {move['new_flight']} {move['new_date']}, but the boarding record says "
+                f"they boarded {' '.join(key)}. Did they fly on {' '.join(key)} after all?")
+    if not case.ask("voluntary_change", question, yes_no=True):
+        case.hold("voluntary_change", question)
+    flight = case.flight(*key)
+    return minutes_between(flight["sched_arr_utc"], flight["first_door_open_utc"])
+
+
 def _rebooking(case: Case, pax_no: int, flight: tuple, reason: str) -> dict | None:
     return next((r for r in case.booking["rebookings"]
                  if (r["pax_no"], r["orig_flight"], r["orig_date"], r["reason"]) == (pax_no, *flight, reason)), None)
+
+
+SECTION_4_4 = {  # the handbook's table: the only reasons for not boarding that it has a rule for
+    "INVOLUNTARY": "section 4.4: oversold, no seat",
+    "VOLUNTARY": "section 4.4: volunteer who accepted an offer",
+    "DOCS": "section 4.4: no valid visa, passport or entry permit",
+    "GATE_CLOSED": "section 4.4: reached the gate after it closed",
+}
 
 
 def _refused(reason: str) -> dict:
@@ -189,10 +216,14 @@ def passenger_event(case: Case, pax_no: int) -> dict:
             previous = key
             continue
         denied = record["denied_boarding"]
+        unexplained = f"Passenger {pax_no} did not board {name}, and the record doesn't say why" \
+                      f"{f' ({note})' if note else ', although they had checked in'}. What happened?"
+        if unexplained in case.answers:
+            denied = case.ask("boarding_record", unexplained, options=SECTION_4_4)
         if denied == "INVOLUNTARY":
             return {"kind": "denied_boarding", "cause_flight": key}
-        if denied in ("VOLUNTARY", "DOCS"):
-            return _refused({"VOLUNTARY": "VOLUNTARY_DENIED_BOARDING", "DOCS": "DENIED_BOARDING_DOCUMENTS"}[denied])
+        if denied in ("VOLUNTARY", "DOCS", "GATE_CLOSED"):
+            return _refused({"VOLUNTARY": "VOLUNTARY_DENIED_BOARDING", "DOCS": "DENIED_BOARDING_DOCUMENTS", "GATE_CLOSED": "NOT_PRESENTED"}[denied])
         if denied == "NONE" and previous and _rebooking(case, pax_no, key, "MISSED_CONNECTION"):
             case.note(f"Missed the connection {name} after {' '.join(previous)}")
             return {"kind": "delay", "cause_flight": previous, "missed": key}
@@ -202,8 +233,7 @@ def passenger_event(case: Case, pax_no: int) -> dict:
         if denied == "NONE" and not note and not record["checked_in_utc"]:
             case.note(f"Passenger {pax_no} never checked in for {name}")
             return _refused("NOT_ON_FLIGHT")
-        case.ask("boarding_record", f"Passenger {pax_no} did not board {name}, and the record doesn't say why"
-                                    f"{f' ({note})' if note else ', although they had checked in'}. What happened?")
+        case.ask("boarding_record", unexplained, options=SECTION_4_4)
     return {"kind": "delay", "cause_flight": previous}
 
 
@@ -263,6 +293,8 @@ def passenger_result(case: Case, pax_no: int) -> dict:
     if kind == "delay":
         measured = arrival_delay(case, pax_no)
         late = measured["arrival_delay_min"]
+        if late is None and "missed" not in event:
+            late = _delay_on_the_original_flight(case, pax_no)
         if late is None:
             case.ask("arrival_delay", f"The arrival delay can't be measured. {measured['problem']}. How late did the passenger arrive?")
         case.note(f"Arrived {late} minutes after the original schedule at {case.segments[-1]['destination']}")
@@ -270,7 +302,9 @@ def passenger_result(case: Case, pax_no: int) -> dict:
             own_connection = case.claim.get("issue_type") == "missed_connection" and len(case.segments) == 1
             return none("SEPARATE_BOOKINGS" if own_connection else "DELAY_UNDER_3H")  # BACKLOG.md, assumption 1
         if late == 180:  # section 4.1, and BACKLOG.md, assumption 5
-            case.ask("exactly_180", "The arrival delay is exactly 180 minutes. Is compensation due?", has_fallback=True)
+            question = "The arrival delay is exactly 180 minutes. Is compensation due?"
+            if case.ask("exactly_180", question, has_fallback=True, yes_no=True) is False:
+                case.hold("exactly_180", question)  # no reason code in section 10 fits this refusal
     else:
         original = event["cause_flight"]
         new = replacement(case, pax_no, original, "CANCELLATION" if kind == "cancellation" else "DENIED_BOARDING")
@@ -298,7 +332,7 @@ def passenger_result(case: Case, pax_no: int) -> dict:
     if kind != "denied_boarding":  # section 6 excuses delays and cancellations only
         cause = disruption_cause(case, *event["cause_flight"])
         if cause["extraordinary"]:
-            return none(cause["reason"])
+            return {**none(cause["reason"]), "extraordinary": True}
         failed_defence = cause["reason"]
     band = _amount(case, kind, late)
     eligible = {"delay": "ELIGIBLE_DELAY", "cancellation": "ELIGIBLE_CANCELLATION", "denied_boarding": "ELIGIBLE_DENIED_BOARDING"}[kind]
@@ -309,7 +343,7 @@ def passenger_result(case: Case, pax_no: int) -> dict:
 def compensation(case: Case) -> dict:
     """Steps 1 to 10 in the handbook's order. The first check that decides the claim gives the reason."""
     def stop(outcome: str, reason: str) -> dict:
-        return {"outcome": outcome, "reason": reason, "compensation_eur": 0, "passengers_compensated": 0, "care_event": None}
+        return {"outcome": outcome, "reason": reason, "compensation_eur": 0, "passengers_compensated": 0, "care_event": None, "extraordinary": False}
 
     if time_limit_passed(case):
         return stop("DENY", "TIME_LIMIT_EXPIRED")
@@ -321,7 +355,8 @@ def compensation(case: Case) -> dict:
     if ticket.startswith("STAFF"):
         return stop("DENY", "STAFF_TICKET")
     if ticket not in ("REVENUE", "AWARD"):
-        case.ask("ticket_type", f"Is a ticket of type {ticket!r} available to the public?")
+        if not case.ask("ticket_type", f"Is a ticket of type {ticket!r} available to the public?", yes_no=True):
+            return stop("DENY", "STAFF_TICKET")  # section 3.3
     paid = already_compensated(case)
     if paid >= set(who["pax_no"]):
         return stop("DENY", "ALREADY_PAID")
@@ -332,14 +367,17 @@ def compensation(case: Case) -> dict:
                for pax_no in who["pax_no"]]
     if len({(r["amount"], r["reason"]) for r in results}) > 1:
         listed = ", ".join(f"passenger {n}: EUR {r['amount']} {r['reason']}" for n, r in zip(who["pax_no"], results))
-        case.ask("mixed_passengers", f"The passengers have different results ({listed}). Should each get their own amount?",
-                 # Expenses aren't split per passenger, so they can't be divided when only some passengers are owed care.
-                 has_fallback=len({r["care"] for r in results}) == 1 or not case.claim.get("expenses"))
+        question = f"The passengers have different results ({listed}). Should each get their own amount?"
+        # Expenses aren't split per passenger, so they can't be divided when only some passengers are owed care.
+        divisible = len({r["care"] for r in results}) == 1 or not case.claim.get("expenses")
+        if case.ask("mixed_passengers", question, has_fallback=divisible, yes_no=divisible) is False:
+            case.hold("mixed_passengers", question)  # no rule says what they should get instead
     main = max(results, key=lambda r: r["amount"])
     total = sum(r["amount"] for r in results)
     care = next((r["event"] for r in results if r["care"]), None)
     return {"outcome": "PAY" if total else "DENY", "reason": main["reason"], "compensation_eur": total,
-            "passengers_compensated": sum(r["amount"] > 0 for r in results), "care_event": care}
+            "passengers_compensated": sum(r["amount"] > 0 for r in results), "care_event": care,
+            "extraordinary": any(r.get("extraordinary") for r in results)}  # for A2: the main reason can hide one refused passenger
 
 
 # ------------------------------------------------------------------ section 7: care
@@ -385,23 +423,26 @@ def care(case: Case, event: dict | None, alcohol: tuple[str, ...] = ()) -> dict:
 
     def total(names: tuple[str, ...]) -> float:
         amounts = {care_amount(case, kind, d, names) if threshold is None or d >= threshold else 0.0 for d in delays}
-        if len(amounts) > 1:
+        if len(amounts) > 1:  # no answer settles this until a mentor gives a rule: no approved text says which delay counts (BACKLOG.md, Known risk)
             case.ask("care_connection", f"With a connection, the handbook doesn't say which departure delay counts for care ({delays} minutes). "
-                                        f"Which amount is owed: {' or '.join(f'EUR {a:.2f}' for a in sorted(amounts))}?")
+                                        "Which one should, and why? Your answer is kept for a mentor, and the claim stays on hold.")
         return amounts.pop()
 
     amount = total(())
-    if alcohol and total(tuple(alcohol)) != amount:
-        case.ask("alcohol", f"Are these alcoholic drinks: {', '.join(alcohol)}? They were not recognised automatically, and alcohol is never reimbursed.")
+    if alcohol and (without := total(tuple(alcohol))) != amount:
+        if case.ask("alcohol", f"Are these alcoholic drinks: {', '.join(alcohol)}? They were not recognised automatically, and alcohol is never "
+                               "reimbursed.", yes_no=True):
+            amount = without
     if amount and any(p["type"] == "CARE" for p in payments_for_this_flight(case)):
-        case.ask("past_care", f"Care for this flight was already paid or is being paid. Is another EUR {amount:.2f} owed?")
+        if not case.ask("past_care", f"Care for this flight was already paid or is being paid. Is another EUR {amount:.2f} owed?", yes_no=True):
+            amount = 0.0
     if threshold is not None:
         case.note(f"Departure delay {'/'.join(map(str, delays))} minutes; care is owed from {threshold}")
     return {"care_owed": threshold is None or max(delays) >= threshold, "care_eur": amount}
 
 
 @tool
-def evaluate_disruption_cause(claim_id: str) -> dict:
+def evaluate_disruption_cause(claim_id: str, runtime: ToolRuntime = None) -> dict:
     """Rule check: what caused the disruption, and does it excuse Corvia from compensation (Claims Handbook section 6)?
 
     Finds the flight that matters, lets the OCC overrule the station, demands evidence and follows a late inbound aircraft back.
@@ -416,11 +457,11 @@ def evaluate_disruption_cause(claim_id: str) -> dict:
             return {"flight": None, "extraordinary": None, "why": ["Section 6 doesn't apply to this passenger's situation"]}
         return disruption_cause(case, *event["cause_flight"])
 
-    return _answer(claim_id, rule)
+    return _answer(claim_id, rule, runtime)
 
 
 @tool
-def evaluate_compensation_eligibility(claim_id: str) -> dict:
+def evaluate_compensation_eligibility(claim_id: str, runtime: ToolRuntime = None) -> dict:
     """Rule check: is compensation owed, and how much (Claims Handbook sections 2 to 6)?
 
     Runs the checks in the handbook's order and stops at the first that decides the claim. compensation_eur is the total for all
@@ -428,17 +469,17 @@ def evaluate_compensation_eligibility(claim_id: str) -> dict:
     def rule(case: Case) -> dict:
         return {k: v for k, v in compensation(case).items() if k != "care_event"}
 
-    return _answer(claim_id, rule)
+    return _answer(claim_id, rule, runtime)
 
 
 @tool
-def evaluate_care_eligibility(claim_id: str, alcohol_items: list[str] | None = None) -> dict:
+def evaluate_care_eligibility(claim_id: str, alcohol_items: list[str] | None = None, runtime: ToolRuntime = None) -> dict:
     """Rule check: are meals, hotel and transport reimbursed, and how much (Claims Handbook section 7)?
 
     Care is decided separately and can be owed when compensation is not. alcohol_items: names of alcoholic drinks you see on the
     receipts, such as a brand of beer. An officer confirms any that weren't recognised automatically.
     needs_officer true means the records don't settle it."""
-    return _answer(claim_id, lambda case: care(case, compensation(case)["care_event"], tuple(alcohol_items or ())))
+    return _answer(claim_id, lambda case: care(case, compensation(case)["care_event"], tuple(alcohol_items or ())), runtime)
 
 
 RULE_TOOLS = [validate_claimant_authorization, evaluate_disruption_cause, evaluate_compensation_eligibility, evaluate_care_eligibility]

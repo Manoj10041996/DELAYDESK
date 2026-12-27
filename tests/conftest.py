@@ -23,7 +23,7 @@ def make_claim(tmp_path, monkeypatch):
             "claim_id": "TEST-1", "received_utc": "2026-12-11T09:00:00Z", "booking_reference": pnr, "flight_number": "CVR 121",
             "flight_date": "2026-11-03", "passengers": [{"first_name": f, "last_name": n} for f, n in names], "issue_type": "delay",
             "expenses": [], "attachments": list(files or {}), "payout": {"method": "SEPA", "account_holder": " ".join(names[0]) if names else "Nobody", "iban": GOOD_IBAN},
-            "agency": None, "message": "", **fields}
+            "agency": None, "message": "", "language": "en", **fields}
         (inbox / "TEST-1.json").write_text(json.dumps(claim), encoding="utf-8")
         return "TEST-1"
 

@@ -47,6 +47,26 @@ Status: **passed**, 26 December 2026. Six claims through `starter/run_batch.py` 
 
 These decisions aren't final: only approval rule A1 is active until Epic 4. At this rate, 60 claims would cost about $0.34.
 
+## Epic 4 smoke test
+
+Status: **passed**, 27 December 2026. Ten claims through `starter/run_batch.py` with `gpt-4.1-mini`, unscored, with the same $0.50 guard.
+
+| Measure | Result |
+|:--|:--|
+| Claims decided | 10 of 10, and `is_authorized()` accepts all ten |
+| Officer pauses | A1, A2, A3 and A4 sign-offs, one question and one rejection with its revision |
+| Model calls | 87 |
+| Cost | $0.056, calculated from reported usage and list prices |
+| Duration | 99 seconds |
+| Payments and letters | None |
+
+- Two things were staged. No flight in the data arrived exactly 180 minutes late, so `CLM-26-10622` was given that delay. The officer rejected the first proposal for `CLM-26-10508`.
+- The model quoted the claimant only for the claim that really mentions a lawyer, and reported no conflict between the law and the handbook.
+
+## LangChain detail to watch
+
+`starter/approval.py` imports `_EDITED_TOOL_CALLS_KEY`, a private name in LangChain 1.7.1. The installed middleware keeps an officer's edit there and leaves no mark on an approved call. If an upgrade renames it, the import fails at startup, so no claim runs without its gate.
+
 ## Incident: a test listed `eval/`
 
 On 26 December 2026, at about 18:03 UTC, tests written during Epic 3 listed the `eval/` folder. This broke the rule in `CLAUDE.md` never to open, list or search it.

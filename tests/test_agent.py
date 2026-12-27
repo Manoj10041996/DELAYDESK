@@ -28,17 +28,17 @@ def start(agent, claim_id):
     return agent.invoke({"messages": [("user", f"Decide claim {claim_id}.")], "claim_id": claim_id}, config(claim_id), version="v2")
 
 
-def test_the_model_sees_21_tools_and_none_that_pays_or_writes_letters(monkeypatch):
+def test_the_model_sees_22_tools_and_none_that_pays_or_writes_letters(monkeypatch):
     seen = {}
     monkeypatch.setattr(agent_module, "create_agent", lambda **kwargs: seen.update(kwargs))
     build_agent(Scripted(turns=[]))
     names = [t.name for t in seen["tools"]]
-    assert len(names) == len(set(names)) == 21 == len(TOOLS) + len(RULE_TOOLS) + 1
+    assert len(names) == len(set(names)) == 22 == len(TOOLS) + len(RULE_TOOLS) + 2
     assert not [n for n in names if "send" in n or n.startswith("issue")]
 
 
 def test_the_prompt_names_every_rule_tool_and_no_claim():
-    assert all(t.name in SYSTEM_PROMPT for t in RULE_TOOLS) and "submit_decision" in SYSTEM_PROMPT
+    assert all(t.name in SYSTEM_PROMPT for t in RULE_TOOLS) and "submit_decision" in SYSTEM_PROMPT and "ask_officer" in SYSTEM_PROMPT
     assert "CLM-" not in SYSTEM_PROMPT and "TODO" not in SYSTEM_PROMPT
 
 

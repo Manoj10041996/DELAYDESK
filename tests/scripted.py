@@ -3,6 +3,21 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
+from starter.case import Case
+
+
+class Unanswered(Case):
+    """A claim whose officer was asked, and had nothing to add, about every question on these topics."""
+
+    def __init__(self, claim_id, topics):
+        super().__init__(claim_id)
+        self.topics = topics
+
+    def ask(self, topic, question, **options):
+        if topic in self.topics:
+            self.answers[question] = None
+        return super().ask(topic, question, **options)
+
 
 def call(name, **args):
     return {"name": name, "args": args}
