@@ -39,6 +39,8 @@ The final run made 43 payments for 36 claims, EUR 13,415.70 in total, and sent 5
 
 The first run left one claim undecided. We made one general fix and ran everything again in a new folder. Nothing else in the agent changed between the runs, and the other 59 decisions came out the same. The public claims were scored twice, so 100 is not a forecast for the hidden ones.
 
+**Changed after the scored run.** The final run used the code of commit `d91e64a`. Afterwards we made one setup improvement: the two commands now read the API key and the run name from a `.env` file. It doesn't touch the prompt, tools, rules, officer gate or payments. We didn't run the batch or the scorer again, so `runs/final/` and its score are unchanged.
+
 ## 3. Three claims that are easy to get wrong
 
 **`CLM-26-10622`: the "weather" was a broken valve.** The station recorded code 71, weather, and Vienna did have fog that morning. But the fog regulation ended at 06:50Z, long before the 13:10Z departure, and every Vienna weather report around the departure says `CAVOK`, good weather. The duty log names a starter valve. Handbook section 6 makes operations control the authority, so the passenger gets EUR 250, with reason `NOT_EXTRAORDINARY_TECHNICAL`.

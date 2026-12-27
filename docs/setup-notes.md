@@ -31,7 +31,7 @@ Status: the first three points were fixed on 26 December 2026, with tests in `te
 - **Windows UTF-8:** `starter/run_batch.py` rereads `decisions.jsonl` without `encoding="utf-8"`. On Windows, some accented letters and curly quotes raise `UnicodeDecodeError` on a rerun. Reproduced on 26 December 2026; not fixed.
 - **Execution limits:** with a looping stand-in model, `recursion_limit` 80 raised `GraphRecursionError` after 16 model calls, before `ModelCallLimitMiddleware(run_limit=40)` applied. The error isn't caught, so it would stop a batch.
 - **Limits across pauses:** the middleware's run count isn't saved in the checkpoint, so it starts again after each officer pause.
-- **API key loading:** the starter reads `OPENAI_API_KEY` from the environment and does not load `.env`.
+- **API key loading:** `starter/config.py` loads `OPENAI_API_KEY` and `DELAYDESK_RUN` from `.env` in the project root. A variable set in the terminal wins.
 
 ## Epic 3 smoke test
 

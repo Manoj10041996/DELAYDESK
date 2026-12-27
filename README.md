@@ -106,29 +106,37 @@ git clone https://github.com/Manoj10041996/DELAYDESK.git
 cd DELAYDESK
 python3 -m venv .venv && source .venv/bin/activate     # Windows: py -3.13 -m venv .venv, then .venv\Scripts\activate
 pip install -r requirements.txt
-export OPENAI_API_KEY=...                              # PowerShell: $env:OPENAI_API_KEY="..."
 ```
 
-`.env` is not read automatically, so set the key in the terminal. `DELAYDESK_MODEL` selects another model; the default is `openai:gpt-4.1-mini`.
+Create a file named `.env` in the project root:
+
+```ini
+OPENAI_API_KEY=your-key
+DELAYDESK_RUN=myrun
+```
+
+Both commands below read it, so they work in any new terminal. Git ignores the file; never commit it.
+
+- `DELAYDESK_RUN` names the folder under `runs/` that holds everything a run writes. Without it, the folder is `runs/dev`. Each command first prints the folder it uses.
+- A variable set in the terminal wins over the file. If a command uses an unexpected folder or key, look there first.
+- `DELAYDESK_MODEL` selects another model; the default is `openai:gpt-4.1-mini`.
 
 **Run the batch.** One command decides every claim, answers the pauses with the officer bot, pays and sends the letters:
 
 ```bash
-DELAYDESK_RUN=myrun python -m starter.run_batch
+python -m starter.run_batch
 ```
 
-In PowerShell, first run `$env:DELAYDESK_RUN="myrun"`, then `python -m starter.run_batch`.
-
 - The results are in `runs/myrun/`. If the run stops, the same command continues it and pays nobody twice.
-- Use a new run name for every fresh run.
+- Use a new run name for every fresh run: change `.env`, or set it for one terminal with `export DELAYDESK_RUN=other` (PowerShell: `$env:DELAYDESK_RUN="other"`). Keep `final` for the submitted run.
 - For other claims, also set `DELAYDESK_INBOX` and `DELAYDESK_ATTACHMENTS`.
 
 **Be the officer yourself.** Leave the pauses open, then list and review them:
 
 ```bash
-DELAYDESK_RUN=myrun python -m starter.run_batch --wait
-DELAYDESK_RUN=myrun python -m starter.officer_console
-DELAYDESK_RUN=myrun python -m starter.officer_console CLM-26-10508
+python -m starter.run_batch --wait
+python -m starter.officer_console
+python -m starter.officer_console CLM-26-10508
 ```
 
 **Score a run.** The answer key is not in this repository, so give the scorer its path: `python harness/score.py runs/myrun <gold file>`.

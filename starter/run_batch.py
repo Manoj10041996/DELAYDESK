@@ -13,6 +13,10 @@ from __future__ import annotations
 import os
 import sys
 
+if __name__ == "__main__":  # before the imports below, because some of them read the settings
+    from starter.config import load_config
+    load_config()
+
 from langgraph.types import Command
 
 from harness.officer_bot import OfficerBot
