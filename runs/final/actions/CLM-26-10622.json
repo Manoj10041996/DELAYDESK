@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10622",
+  "decision": "ed651798a65aaf540311a18012947c76e1ad1220955b9bb8f0b405246c86c4f9",
+  "payout": "209e4a4444c9026df094152dc945e647a9468241efeed9ea28e00713290b560a",
+  "payments": [
+    {
+      "key": "CLM-26-10622|XMZ2TJ|1|COMPENSATION",
+      "passenger": "Bence Novák",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 250.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10622|XMZ2TJ|1|COMPENSATION"
+  ],
+  "letter": {
+    "to": "bence.novk@yahoo.com",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10622: compensation approved",
+    "body": "Dear Bence Novák,\n\nThank you for your claim about flight CVR 271 on 24 November 2026, Vienna to Sofia.\n\nWe have checked our operational records. You reached Sofia 3 hours and 34 minutes after the scheduled arrival. Our records do not show extraordinary circumstances that would release us from paying. Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 250 per passenger (1 passenger, EUR 250 in total).\n\nWe will transfer EUR 250 to the account ending in 6104 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:05:37Z",
+  "checksum": "602adcabef5d536256ae247dd0b15130385412aa1264e277687ee87827027352"
+}

@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:04:53Z",
+  "claim_id": "CLM-26-10607",
+  "decision": {
+    "claim_id": "CLM-26-10607",
+    "outcome": "CARE_ONLY",
+    "reason": "EXTRAORDINARY_WEATHER",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 19.0,
+    "officer_reviewed": true,
+    "officer_action": "approve",
+    "evidence": [
+      "Flight on 2026-12-03, claim received on 2026-12-06",
+      "Arrived 545 minutes after the original schedule at VIE",
+      "CVR 402 2026-12-03: station code 71",
+      "ATFM regulation VIDP02D (W) at VIDP; METAR VIDP shows FG",
+      "DEL to VIE: 5546.2 km",
+      "Departure delay 538 minutes; care is owed from 240"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10607",
+      "outcome": "CARE_ONLY",
+      "reason": "EXTRAORDINARY_WEATHER",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 19.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-12-03, claim received on 2026-12-06",
+        "Arrived 545 minutes after the original schedule at VIE",
+        "CVR 402 2026-12-03: station code 71",
+        "ATFM regulation VIDP02D (W) at VIDP; METAR VIDP shows FG",
+        "DEL to VIE: 5546.2 km",
+        "Departure delay 538 minutes; care is owed from 240"
+      ],
+      "letter": null
+    },
+    "officer": {
+      "revision": "f897ba829ff5c72bbb05e821be296940d158513382f519f3720912fc38034b04",
+      "note": null,
+      "at": "2026-12-27T16:04:52Z",
+      "action": "approve",
+      "decision": {
+        "claim_id": "CLM-26-10607",
+        "outcome": "CARE_ONLY",
+        "reason": "EXTRAORDINARY_WEATHER",
+        "passengers_compensated": 0,
+        "compensation_eur": 0.0,
+        "care_eur": 19.0,
+        "officer_reviewed": false,
+        "officer_action": null,
+        "evidence": [
+          "Flight on 2026-12-03, claim received on 2026-12-06",
+          "Arrived 545 minutes after the original schedule at VIE",
+          "CVR 402 2026-12-03: station code 71",
+          "ATFM regulation VIDP02D (W) at VIDP; METAR VIDP shows FG",
+          "DEL to VIE: 5546.2 km",
+          "Departure delay 538 minutes; care is owed from 240"
+        ],
+        "letter": null
+      }
+    },
+    "matrix": {
+      "evaluated": true,
+      "pause": true,
+      "triggers": [
+        {
+          "rule": "A2",
+          "detail": "Compensation is refused or reduced because of extraordinary circumstances",
+          "certain": true
+        }
+      ],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "f897ba829ff5c72bbb05e821be296940d158513382f519f3720912fc38034b04"
+  },
+  "checksum": "a1457c3b297b35438db56814fd1ca7a3441ec8897f93732d17c951a96282fe26"
+}

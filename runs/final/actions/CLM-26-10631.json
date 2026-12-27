@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10631",
+  "decision": "82f4859f198c304dc9167173551702c8345be3de61a03141167e780f42161cee",
+  "payout": "8558439631641979c3193aaed4a39d129b8436beeb47f50cb185bef04b4ef6b2",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": "andrei.popescu@yahoo.com",
+    "problem": null,
+    "template": "T2",
+    "subject": "Your claim CLM-26-10631: our decision",
+    "body": "Dear Andrei Popescu,\n\nThank you for your claim about flight CVR 241 on 13 November 2026.\n\nWe are sorry, but we cannot pay compensation, for this reason: Our records show that you reached the gate after it had closed. (Articles 2(j) and 3(2) of Regulation (EC) No 261/2004.)\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:05:59Z",
+  "checksum": "74d3df083ce8d04a655d6aa26e94507ef17ef768ec61bd519a2231dc15a7dd33"
+}

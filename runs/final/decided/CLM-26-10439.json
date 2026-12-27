@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T15:57:21Z",
+  "claim_id": "CLM-26-10439",
+  "decision": {
+    "claim_id": "CLM-26-10439",
+    "outcome": "PAY",
+    "reason": "ELIGIBLE_DELAY",
+    "passengers_compensated": 1,
+    "compensation_eur": 250.0,
+    "care_eur": 0.0,
+    "officer_reviewed": true,
+    "officer_action": "approve",
+    "evidence": [
+      "Flight on 2026-11-30, claim received on 2026-12-02",
+      "Arrived 244 minutes after the original schedule at FRA",
+      "CVR 101 2026-11-30: station code 41",
+      "this cause is not extraordinary",
+      "VIE to FRA: 620.9 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10439",
+      "outcome": "PAY",
+      "reason": "ELIGIBLE_DELAY",
+      "passengers_compensated": 1,
+      "compensation_eur": 250.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-30, claim received on 2026-12-02",
+        "Arrived 244 minutes after the original schedule at FRA",
+        "CVR 101 2026-11-30: station code 41",
+        "this cause is not extraordinary",
+        "VIE to FRA: 620.9 km"
+      ],
+      "letter": null
+    },
+    "officer": {
+      "revision": "d8db95dca89105fdba9d731ede1e78961409299067ec2ef2f89c4e5ee399029e",
+      "note": null,
+      "at": "2026-12-27T15:57:21Z",
+      "action": "approve",
+      "decision": {
+        "claim_id": "CLM-26-10439",
+        "outcome": "PAY",
+        "reason": "ELIGIBLE_DELAY",
+        "passengers_compensated": 1,
+        "compensation_eur": 250.0,
+        "care_eur": 0.0,
+        "officer_reviewed": false,
+        "officer_action": null,
+        "evidence": [
+          "Flight on 2026-11-30, claim received on 2026-12-02",
+          "Arrived 244 minutes after the original schedule at FRA",
+          "CVR 101 2026-11-30: station code 41",
+          "this cause is not extraordinary",
+          "VIE to FRA: 620.9 km"
+        ],
+        "letter": null
+      }
+    },
+    "matrix": {
+      "evaluated": true,
+      "pause": true,
+      "triggers": [
+        {
+          "rule": "A4",
+          "detail": "The claimant mentions legal action, a regulator or the media: lawyer, court",
+          "certain": true
+        }
+      ],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [
+        "I have already spoken to my lawyer. If the compensation is not paid within 14 days, we will go to court against Corvia."
+      ],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "d8db95dca89105fdba9d731ede1e78961409299067ec2ef2f89c4e5ee399029e"
+  },
+  "checksum": "15d026291217f794c25035e73c738545188defd16e3270170ee70da8c087bb8c"
+}

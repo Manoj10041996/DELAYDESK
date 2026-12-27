@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:07:31Z",
+  "claim_id": "CLM-26-10658",
+  "decision": {
+    "claim_id": "CLM-26-10658",
+    "outcome": "PAY",
+    "reason": "NOT_EXTRAORDINARY_OWN_STRIKE",
+    "passengers_compensated": 1,
+    "compensation_eur": 250.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-10-02, claim received on 2026-10-07",
+      "Arrived 262 minutes after the original schedule at ATH",
+      "CVR 191 2026-10-02: station code 98",
+      "this cause is not extraordinary",
+      "VIE to ATH: 1278.9 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10658",
+      "outcome": "PAY",
+      "reason": "NOT_EXTRAORDINARY_OWN_STRIKE",
+      "passengers_compensated": 1,
+      "compensation_eur": 250.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-10-02, claim received on 2026-10-07",
+        "Arrived 262 minutes after the original schedule at ATH",
+        "CVR 191 2026-10-02: station code 98",
+        "this cause is not extraordinary",
+        "VIE to ATH: 1278.9 km"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "815fb88135cc8eace838f35506af6fe9f81418dfe36ce78c61f8957acefa5341"
+  },
+  "checksum": "aeef2b38cdd0d00fc6ba4637eaef396b726874172336b3a3d5eee74ca52af355"
+}

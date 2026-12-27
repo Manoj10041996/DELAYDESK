@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10640",
+  "decision": "4b45fce0ad5961f84ab61c063fbb94e240ccec5c36357393a774f6af9444d2bc",
+  "payout": "ebc2a2a3c28ab76e6d528d2c62681499611c4a92e8faa4e3d19d864593703f28",
+  "payments": [
+    {
+      "key": "CLM-26-10640|4A43V3|1|COMPENSATION",
+      "passenger": "Chiara Rossi",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 250.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10640|4A43V3|1|COMPENSATION"
+  ],
+  "letter": {
+    "to": "chiara.rossi@outlook.com",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10640: compensation approved",
+    "body": "Dear Chiara Rossi,\n\nThank you for your claim about flight CVR 181 on 23 October 2026, Vienna to Rome.\n\nWe have checked our operational records. You were denied boarding against your will. Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 250 per passenger (1 passenger, EUR 250 in total).\n\nWe will transfer EUR 250 to the account ending in 1341 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:06:13Z",
+  "checksum": "fc67e0e19d91ee796e2b14db129226e6b442b898a2ed5228f4445f5fa2a33e82"
+}

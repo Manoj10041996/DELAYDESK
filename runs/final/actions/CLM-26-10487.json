@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10487",
+  "decision": "fed00ac10b3a4ff9f74e06577a410a0a7e952c70d8360baf2f757907d5d34525",
+  "payout": "b003a24e90c6bfe59476bc4d31d7a9eb4f3a43ecdb2d475e7b2ce942c484b606",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": "burak.kaya@web.de",
+    "problem": null,
+    "template": "T2",
+    "subject": "Your claim CLM-26-10487: our decision",
+    "body": "Dear Burak Kaya,\n\nThank you for your claim about flight CVR 351 on 26 October 2026.\n\nWe are sorry, but we cannot pay compensation, for this reason: Our records show that compensation for this flight was already paid, and it is due only once. (Article 7(1) of Regulation (EC) No 261/2004.)\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T15:58:53Z",
+  "checksum": "872fe1deecbeb9c845d37230b876355dee60e71ed009df5f82a0ec8a39b14230"
+}

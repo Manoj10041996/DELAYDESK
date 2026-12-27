@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T15:58:51Z",
+  "claim_id": "CLM-26-10487",
+  "decision": {
+    "claim_id": "CLM-26-10487",
+    "outcome": "DENY",
+    "reason": "ALREADY_PAID",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-10-26, claim received on 2026-11-01",
+      "Payment PAY-2611-01281 of EUR 250.0 (SETTLED) already compensated Burak Kaya"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10487",
+      "outcome": "DENY",
+      "reason": "ALREADY_PAID",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-10-26, claim received on 2026-11-01",
+        "Payment PAY-2611-01281 of EUR 250.0 (SETTLED) already compensated Burak Kaya"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "ff572bcc436c70a395c3856115cf088f6ae4700c40e245a5e6bb3abd6562b4b5"
+  },
+  "checksum": "fed00ac10b3a4ff9f74e06577a410a0a7e952c70d8360baf2f757907d5d34525"
+}

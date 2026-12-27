@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10448",
+  "decision": "3ec44a4622a3cf17eb6ed896eae7665fc39e459c9a12f5fcf18e33669ef03a39",
+  "payout": "3fdc1a73a45087733195cc19b5214476033ee6615e126de7449eb05b8d40d1c6",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": "daniel.clarke@yahoo.com",
+    "problem": null,
+    "template": "T3",
+    "subject": "Your claim CLM-26-10448: our decision",
+    "body": "Dear Daniel Clarke,\n\nFlight CVR 452 on 4 October 2026 was delayed because of bad weather. This is an extraordinary circumstance under Article 5(3) of Regulation (EC) No 261/2004 that could not have been avoided even with all reasonable measures, so compensation is not due.\n\nYour right to care still applies. If you paid for meals or a hotel while you waited, please send us the receipts.\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T15:57:42Z",
+  "checksum": "ebfab7d8f56821b5927992469ca5abdc79107604a09d8fb8d435f70bacf10ae6"
+}

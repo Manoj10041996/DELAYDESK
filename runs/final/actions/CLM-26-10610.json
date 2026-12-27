@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10610",
+  "decision": "9afa49febcdad81b0721c83ce72d5acc8134c9f0145598475d4130871dabe5ee",
+  "payout": "ccbb58fe41849bdeb0b52a4260c857f270923199cf7aa12e2c403e03b25aac24",
+  "payments": [
+    {
+      "key": "CLM-26-10610|QKUPK4|1|COMPENSATION",
+      "passenger": "Carmen López",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 250.0
+    },
+    {
+      "key": "CLM-26-10610|QKUPK4|1|CARE",
+      "passenger": "Carmen López",
+      "pax_no": 1,
+      "kind": "CARE",
+      "amount_eur": 11.7
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10610|QKUPK4|1|COMPENSATION",
+    "CLM-26-10610|QKUPK4|1|CARE"
+  ],
+  "letter": {
+    "to": "carmen.lpez@web.de",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10610: compensation approved",
+    "body": "Dear Carmen López,\n\nThank you for your claim about flight CVR 151 on 2 November 2026, Vienna to Barcelona.\n\nWe have checked our operational records. You reached Barcelona 4 hours and 30 minutes after the scheduled arrival. Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 250 per passenger (1 passenger, EUR 250 in total). We will also reimburse EUR 11.70 of your expenses, as set out below.\n\nCompensation: EUR 250\nExpenses: EUR 11.70\nTotal: EUR 261.70\n\nWe will transfer EUR 261.70 to the account ending in 4040 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:05:09Z",
+  "checksum": "2344193747e90632b8528535bc5fddb363e7aa408ee665d7179fcdf3173d10e4"
+}

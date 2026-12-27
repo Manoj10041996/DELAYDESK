@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10457",
+  "decision": "b65dcc9fa5fd1f90cae394e00982ea06e44735d6b26dd802dd87c807f515ce8c",
+  "payout": "bf3a423fdf840a9ee60d4f171d11638a525a97341091f5715cf497e59cd1bd56",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": "chiara.bianchi@web.de",
+    "problem": null,
+    "template": "T2",
+    "subject": "Your claim CLM-26-10457: our decision",
+    "body": "Dear Chiara Bianchi,\n\nThank you for your claim about flight CVR 191 on 25 November 2026.\n\nWe are sorry, but we cannot pay compensation, for this reason: You travelled on a staff or industry ticket, which is not available to the public and is not covered. (Article 3(3) of Regulation (EC) No 261/2004.)\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T15:58:00Z",
+  "checksum": "b25884b57db154bb66532f311f712014f687f57bbc48e82464c25e9378d283f1"
+}

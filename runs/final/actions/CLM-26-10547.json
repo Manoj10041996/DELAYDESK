@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10547",
+  "decision": "d4c35964c4a650ec50b430c769cf8f13d7de4e0b9bf60507ad18592c2c601f7f",
+  "payout": "21bc1dadb0539d2868b817faf28c81f175d80f1a79d9920b54e95eaf63e3c2ae",
+  "payments": [
+    {
+      "key": "CLM-26-10547|RPB6GX|1|COMPENSATION",
+      "passenger": "Daniel Doyle",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 600.0
+    },
+    {
+      "key": "CLM-26-10547|RPB6GX|1|CARE",
+      "passenger": "Daniel Doyle",
+      "pax_no": 1,
+      "kind": "CARE",
+      "amount_eur": 25.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10547|RPB6GX|1|COMPENSATION",
+    "CLM-26-10547|RPB6GX|1|CARE"
+  ],
+  "letter": {
+    "to": "daniel.doyle@gmail.com",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10547: compensation approved",
+    "body": "Dear Daniel Doyle,\n\nThank you for your claim about flight CVR 461 on 8 November 2026, Vienna to Chicago.\n\nWe have checked our operational records. You reached Chicago 5 hours after the scheduled arrival. Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 600 per passenger (1 passenger, EUR 600 in total). We will also reimburse EUR 25 of your expenses, as set out below.\n\nCompensation: EUR 600\nExpenses: EUR 25\nTotal: EUR 625\n\nWe will transfer EUR 625 to the account ending in 8914 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:01:50Z",
+  "checksum": "1a6f34ef4ac48ad9e728da0e00accd164b61997245757bb21707aabec470221e"
+}

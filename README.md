@@ -17,6 +17,21 @@
 
 <br>
 
+## This submission
+
+**Level reached on the 60 public claims: 3 of 3** (score 100.0, 60 of 60 decided, no duplicate payments). Level 3 also depends on the hidden claims, which the mentors run.
+
+| Deliverable | Where |
+|:--|:--|
+| Setup and the one run command | [Set up and run](#set-up-and-run) |
+| Final run and score | [`runs/final/`](runs/final), [`score_gold_public.json`](runs/final/score_gold_public.json) |
+| Architecture | [`submission/ARCHITECTURE.md`](submission/ARCHITECTURE.md) |
+| Report | [`submission/REPORT.md`](submission/REPORT.md) |
+| Restart proof | [`submission/restart.md`](submission/restart.md) |
+| Demo video | Link to follow |
+
+<br>
+
 ## Watch the walkthrough first
 
 <div align="center">
@@ -82,28 +97,43 @@ The mentors hold **30 hidden claims**. Your final grade uses them.
 
 <br>
 
-## Get started in 10 minutes
+## Set up and run
+
+You need Python 3.13, the version the tests use, and an OpenAI API key.
 
 ```bash
-git clone https://github.com/fnusatvik07/p2-delaydesk.git
-cd p2-delaydesk
-python3 --version                       # must be 3.11 or newer (use python3.12 if not)
-python3 -m venv .venv && source .venv/bin/activate
+git clone https://github.com/Manoj10041996/DELAYDESK.git
+cd DELAYDESK
+python3 -m venv .venv && source .venv/bin/activate     # Windows: py -3.13 -m venv .venv, then .venv\Scripts\activate
 pip install -r requirements.txt
-export OPENAI_API_KEY=...            # or any provider init_chat_model supports, see DELAYDESK_MODEL
-
-# 1. read one claim, then find its flight yourself
-cat data/claims/inbox/CLM-26-10583.json
-sqlite3 data/ops/corvia_ops.sqlite "select * from flights where flight_no='CVR 131' and dep_date_local='2026-12-01'"
-
-# 2. run the starter on one claim (it only has 2 tools, so it will struggle: that is your job)
-DELAYDESK_RUN=dev python -m starter.run_batch CLM-26-10583
-
-# 3. score a run
-python harness/score.py runs/dev
+export OPENAI_API_KEY=...                              # PowerShell: $env:OPENAI_API_KEY="..."
 ```
 
-Then read the [Claims Handbook](data/docs/company/claims_handbook_v5.md), decide three claims **by hand**, and turn every lookup you made into a tool.
+`.env` is not read automatically, so set the key in the terminal. `DELAYDESK_MODEL` selects another model; the default is `openai:gpt-4.1-mini`.
+
+**Run the batch.** One command decides every claim, answers the pauses with the officer bot, pays and sends the letters:
+
+```bash
+DELAYDESK_RUN=myrun python -m starter.run_batch
+```
+
+In PowerShell, first run `$env:DELAYDESK_RUN="myrun"`, then `python -m starter.run_batch`.
+
+- The results are in `runs/myrun/`. If the run stops, the same command continues it and pays nobody twice.
+- Use a new run name for every fresh run.
+- For other claims, also set `DELAYDESK_INBOX` and `DELAYDESK_ATTACHMENTS`.
+
+**Be the officer yourself.** Leave the pauses open, then list and review them:
+
+```bash
+DELAYDESK_RUN=myrun python -m starter.run_batch --wait
+DELAYDESK_RUN=myrun python -m starter.officer_console
+DELAYDESK_RUN=myrun python -m starter.officer_console CLM-26-10508
+```
+
+**Score a run.** The answer key is not in this repository, so give the scorer its path: `python harness/score.py runs/myrun <gold file>`.
+
+**Test.** `python -m pytest tests -q` needs no key and calls no model.
 
 <br>
 

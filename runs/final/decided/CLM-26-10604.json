@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:04:35Z",
+  "claim_id": "CLM-26-10604",
+  "decision": {
+    "claim_id": "CLM-26-10604",
+    "outcome": "DENY",
+    "reason": "NOT_ON_FLIGHT",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-11-29, claim received on 2026-12-04",
+      "Passenger 1 never checked in for CVR 281 2026-11-29"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10604",
+      "outcome": "DENY",
+      "reason": "NOT_ON_FLIGHT",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-29, claim received on 2026-12-04",
+        "Passenger 1 never checked in for CVR 281 2026-11-29"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "91fb671ac1fa1547e542eb86894283fc1c8f8a0c9077ec3a0505a61048522a8a"
+  },
+  "checksum": "3c984f1778f95d08b52b9708b3e7aa3f64a2f0516365a64ec241a747210ff3d5"
+}

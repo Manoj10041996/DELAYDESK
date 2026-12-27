@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10568",
+  "decision": "b1d346c34c177d1ef4d658ef04d4ec8b95735a5f2ed8cd81b9bff66f6e8fb48d",
+  "payout": "79854fb1500b58270dab573e13c700791abaea38b616dcc1966a649dfc4a48f0",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": "tomasz.ivanov@web.de",
+    "problem": null,
+    "template": "T3",
+    "subject": "Your claim CLM-26-10568: our decision",
+    "body": "Dear Tomasz Ivanov,\n\nFlight CVR 252 on 14 October 2026 was delayed because of the late arrival of the aircraft, whose earlier flight was itself affected by an extraordinary event. This is an extraordinary circumstance under Article 5(3) of Regulation (EC) No 261/2004 that could not have been avoided even with all reasonable measures, so compensation is not due.\n\nYour right to care still applies. If you paid for meals or a hotel while you waited, please send us the receipts.\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:02:49Z",
+  "checksum": "16ca8813c48e87ff66d094e49fb17003145f8a4381629a19c2f84cfdbcfcf759"
+}

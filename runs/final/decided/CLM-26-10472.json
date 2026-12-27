@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T15:58:09Z",
+  "claim_id": "CLM-26-10472",
+  "decision": {
+    "claim_id": "CLM-26-10472",
+    "outcome": "PAY",
+    "reason": "ELIGIBLE_CANCELLATION",
+    "passengers_compensated": 1,
+    "compensation_eur": 600.0,
+    "care_eur": 0.0,
+    "officer_reviewed": true,
+    "officer_action": "approve",
+    "evidence": [
+      "Flight on 2026-11-15, claim received on 2026-11-25",
+      "Replacement CVR 411 2026-11-18 left 4320 minutes after the original departure and arrived 4314 minutes late",
+      "Cancellation notice 1595 minutes (1.1 days) before departure",
+      "CVR 411 2026-11-15: station code 41",
+      "this cause is not extraordinary",
+      "VIE to BOM: 5958.9 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10472",
+      "outcome": "PAY",
+      "reason": "ELIGIBLE_CANCELLATION",
+      "passengers_compensated": 1,
+      "compensation_eur": 600.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-15, claim received on 2026-11-25",
+        "Replacement CVR 411 2026-11-18 left 4320 minutes after the original departure and arrived 4314 minutes late",
+        "Cancellation notice 1595 minutes (1.1 days) before departure",
+        "CVR 411 2026-11-15: station code 41",
+        "this cause is not extraordinary",
+        "VIE to BOM: 5958.9 km"
+      ],
+      "letter": null
+    },
+    "officer": {
+      "revision": "b6fd47cd8c2413d3b9742291370b53d7657c2412c5cf5b1808d52f5e27b43eeb",
+      "note": null,
+      "at": "2026-12-27T15:58:09Z",
+      "action": "approve",
+      "decision": {
+        "claim_id": "CLM-26-10472",
+        "outcome": "PAY",
+        "reason": "ELIGIBLE_CANCELLATION",
+        "passengers_compensated": 1,
+        "compensation_eur": 600.0,
+        "care_eur": 0.0,
+        "officer_reviewed": false,
+        "officer_action": null,
+        "evidence": [
+          "Flight on 2026-11-15, claim received on 2026-11-25",
+          "Replacement CVR 411 2026-11-18 left 4320 minutes after the original departure and arrived 4314 minutes late",
+          "Cancellation notice 1595 minutes (1.1 days) before departure",
+          "CVR 411 2026-11-15: station code 41",
+          "this cause is not extraordinary",
+          "VIE to BOM: 5958.9 km"
+        ],
+        "letter": null
+      }
+    },
+    "matrix": {
+      "evaluated": true,
+      "pause": true,
+      "triggers": [
+        {
+          "rule": "A1",
+          "detail": "The total payout is EUR 600.00",
+          "certain": true
+        }
+      ],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "b6fd47cd8c2413d3b9742291370b53d7657c2412c5cf5b1808d52f5e27b43eeb"
+  },
+  "checksum": "b0783e0b4fbaa856433ddba7535194e6b671181c59e35883aae845830985b4e4"
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10628",
+  "decision": "ce14c714e425d8f4251abc602948a9e7dbefaa49190c95485b2250be31f3033a",
+  "payout": "df83b2aa04842bd32d39db3ce73e70bcf3d20bc86fc9d2fb9d46b3424b924472",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": "sofia.virtanen@yahoo.com",
+    "problem": null,
+    "template": "T3",
+    "subject": "Your claim CLM-26-10628: our decision",
+    "body": "Dear Sofia Virtanen,\n\nFlight CVR 222 on 26 October 2026 was delayed because of bad weather. This is an extraordinary circumstance under Article 5(3) of Regulation (EC) No 261/2004 that could not have been avoided even with all reasonable measures, so compensation is not due.\n\nYour right to care still applies. If you paid for meals or a hotel while you waited, please send us the receipts.\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:05:49Z",
+  "checksum": "a763db99ebdd83e1760487435321a64f4bc7c5e8bf64126589c6f482065175f8"
+}

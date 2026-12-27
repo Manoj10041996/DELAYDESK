@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10454",
+  "decision": "51e8210c976301ef7f108a1a2c35574736d65082dfce7ff93eaf3357d3dc5ac1",
+  "payout": "242892b35f4e488df26af7d28909109dd3f539183d3301a5cd0d0469b1ce1d52",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": null,
+    "problem": "There is no address for a claimant who can't be matched to a booking: Booking 'ZFHZGA' doesn't exist",
+    "template": null,
+    "subject": null,
+    "body": null,
+    "state": null
+  },
+  "completed_at": "2026-12-27T15:57:48Z",
+  "checksum": "fafb3ebd0bd04bb01319490b988aa6305ad931bc43a953388e4d9036e1d4ed82"
+}

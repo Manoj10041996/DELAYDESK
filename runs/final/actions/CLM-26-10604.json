@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10604",
+  "decision": "3c984f1778f95d08b52b9708b3e7aa3f64a2f0516365a64ec241a747210ff3d5",
+  "payout": "3edbe1623194d99d06c6e6f0aebc3b7c4430a77841b8f82360564ba926043dd5",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": "james.walsh@gmail.com",
+    "problem": null,
+    "template": "T2",
+    "subject": "Your claim CLM-26-10604: our decision",
+    "body": "Dear James Walsh,\n\nThank you for your claim about flight CVR 281 on 29 November 2026.\n\nWe are sorry, but we cannot pay compensation, for this reason: Our records show that you did not check in for this flight. (Article 3(2) of Regulation (EC) No 261/2004.)\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:04:36Z",
+  "checksum": "6d2aaf1884b2d0b6ef4bed8f2b9efffd91a4577cc14cd0f47f47feabf2775392"
+}

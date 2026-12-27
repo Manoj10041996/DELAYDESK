@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:03:02Z",
+  "claim_id": "CLM-26-10574",
+  "decision": {
+    "claim_id": "CLM-26-10574",
+    "outcome": "PAY",
+    "reason": "ELIGIBLE_CANCELLATION",
+    "passengers_compensated": 1,
+    "compensation_eur": 400.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-12-05, claim received on 2026-12-10",
+      "Replacement CVR 172 2026-12-06 left 1817 minutes after the original departure and arrived 1811 minutes late",
+      "Cancellation notice 13115 minutes (9.1 days) before departure",
+      "VIE to LIS: 2305.0 km",
+      "Replacement CVR 172 2026-12-06 went to a different destination; its times would change nothing",
+      "CVR 171 2026-12-05: station code 96",
+      "this cause is not extraordinary"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10574",
+      "outcome": "PAY",
+      "reason": "ELIGIBLE_CANCELLATION",
+      "passengers_compensated": 1,
+      "compensation_eur": 400.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-12-05, claim received on 2026-12-10",
+        "Replacement CVR 172 2026-12-06 left 1817 minutes after the original departure and arrived 1811 minutes late",
+        "Cancellation notice 13115 minutes (9.1 days) before departure",
+        "VIE to LIS: 2305.0 km",
+        "Replacement CVR 172 2026-12-06 went to a different destination; its times would change nothing",
+        "CVR 171 2026-12-05: station code 96",
+        "this cause is not extraordinary"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "03d193fa4dba7a9e5eabf62edcf79c1442774cf80e26d0a00958a34394696af0"
+  },
+  "checksum": "bbb4bd626e1297bfa003a4f0c04f75f6646f5e583259e3d8c5e05e8e4e47cecd"
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10520",
+  "decision": "b831953b38612796d62c9ab83992effef9b0310d2d76908be1947b69897e952f",
+  "payout": "3805d0288788f3c028d8f5191bcc9d2b25f82aa01fc517b4a5a000a3ee9bb17e",
+  "payments": [
+    {
+      "key": "CLM-26-10520|QE4FL8|1|COMPENSATION",
+      "passenger": "Erik Johansson",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 400.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10520|QE4FL8|1|COMPENSATION"
+  ],
+  "letter": {
+    "to": "erik.johansson@gmx.at",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10520: compensation approved",
+    "body": "Dear Erik Johansson,\n\nThank you for your claim about flight CVR 202 / CVR 271 on 9 November 2026, Copenhagen to Sofia.\n\nWe have checked our operational records. You reached Sofia 23 hours and 58 minutes after the scheduled arrival. Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 400 per passenger (1 passenger, EUR 400 in total).\n\nWe will transfer EUR 400 to the account ending in 0724 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:00:14Z",
+  "checksum": "63a3986c17f0f85a10af7c501e295d701506a1d211d041464c59e2190c1545bc"
+}

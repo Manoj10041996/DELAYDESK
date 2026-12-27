@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:02:14Z",
+  "claim_id": "CLM-26-10553",
+  "decision": {
+    "claim_id": "CLM-26-10553",
+    "outcome": "PAY",
+    "reason": "REDUCED_50_REROUTE",
+    "passengers_compensated": 1,
+    "compensation_eur": 125.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-11-19, claim received on 2026-11-22",
+      "Replacement CVR 309 2026-11-19 left 125 minutes before the original departure and arrived 70 minutes late",
+      "Cancellation notice 3035 minutes (2.1 days) before departure",
+      "CVR 311 2026-11-19: station code 41",
+      "this cause is not extraordinary",
+      "VIE to ZRH: 603.4 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10553",
+      "outcome": "PAY",
+      "reason": "REDUCED_50_REROUTE",
+      "passengers_compensated": 1,
+      "compensation_eur": 125.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-19, claim received on 2026-11-22",
+        "Replacement CVR 309 2026-11-19 left 125 minutes before the original departure and arrived 70 minutes late",
+        "Cancellation notice 3035 minutes (2.1 days) before departure",
+        "CVR 311 2026-11-19: station code 41",
+        "this cause is not extraordinary",
+        "VIE to ZRH: 603.4 km"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "7c7f65af415798674fc8065c60f623dd843e9cdede2d7bdeca5b6e800022b22c"
+  },
+  "checksum": "4b5599090284b653a7656e5105b25681e4034538f4fef985652384a2ae5760a4"
+}

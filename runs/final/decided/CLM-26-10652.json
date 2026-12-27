@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:07:06Z",
+  "claim_id": "CLM-26-10652",
+  "decision": {
+    "claim_id": "CLM-26-10652",
+    "outcome": "CARE_ONLY",
+    "reason": "DELAY_UNDER_3H",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 12.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-10-27, claim received on 2026-11-01",
+      "Arrived 160 minutes after the original schedule at PRG",
+      "VIE to PRG: 277.9 km",
+      "Departure delay 150 minutes; care is owed from 120"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10652",
+      "outcome": "CARE_ONLY",
+      "reason": "DELAY_UNDER_3H",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 12.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-10-27, claim received on 2026-11-01",
+        "Arrived 160 minutes after the original schedule at PRG",
+        "VIE to PRG: 277.9 km",
+        "Departure delay 150 minutes; care is owed from 120"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [
+        "Coffee"
+      ],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "c0b6d467d04a373d93e84a9fe92837017fa8b5561ad8ac104bdabb6982226e46"
+  },
+  "checksum": "2cbc7b350d14aa64cdb882c32790888973534efeb18aeacc6b5bde81f002c7b5"
+}

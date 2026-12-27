@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10472",
+  "decision": "b0783e0b4fbaa856433ddba7535194e6b671181c59e35883aae845830985b4e4",
+  "payout": "eb1cd63f1de5307b624ad137e9d500518efd1d1776546293eb989a3c416d331c",
+  "payments": [
+    {
+      "key": "CLM-26-10472|4FU777|1|COMPENSATION",
+      "passenger": "Arjun Menon",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 600.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10472|4FU777|1|COMPENSATION"
+  ],
+  "letter": {
+    "to": "arjun.menon@yahoo.com",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10472: compensation approved",
+    "body": "Dear Arjun Menon,\n\nThank you for your claim about flight CVR 411 on 15 November 2026, Vienna to Mumbai.\n\nWe have checked our operational records. Your flight was cancelled. Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 600 per passenger (1 passenger, EUR 600 in total).\n\nWe will transfer EUR 600 to the account ending in 2718 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T15:58:12Z",
+  "checksum": "d2678318fc3a06275255b71c12ac57885ddf40faaa6d249fd3e4238876b700bf"
+}

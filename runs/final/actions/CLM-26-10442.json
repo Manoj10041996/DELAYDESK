@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10442",
+  "decision": "1c61692b3f52859944ed73ebd901916fcfc9b577c4d374cffd21cb1b7a80fc64",
+  "payout": "0ed6e487c13b7337fbc5033cce09555e8322030ba3c753b1c10b7904a4368f22",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": null,
+    "problem": "There is no address for a claimant who can't be matched to a booking: Booking 'Z2XA5C' doesn't exist",
+    "template": null,
+    "subject": null,
+    "body": null,
+    "state": null
+  },
+  "completed_at": "2026-12-27T15:57:31Z",
+  "checksum": "cfd3bd65f4ed27b127a9298af21d80dd36ca8e17ee5309c131103eaec4add538"
+}

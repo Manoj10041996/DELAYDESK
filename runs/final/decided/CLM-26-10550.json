@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:02:03Z",
+  "claim_id": "CLM-26-10550",
+  "decision": {
+    "claim_id": "CLM-26-10550",
+    "outcome": "PAY",
+    "reason": "ELIGIBLE_DELAY",
+    "passengers_compensated": 1,
+    "compensation_eur": 600.0,
+    "care_eur": 0.0,
+    "officer_reviewed": true,
+    "officer_action": "approve",
+    "evidence": [
+      "Flight on 2026-11-12, claim received on 2026-11-17",
+      "Missed the connection CVR 401 2026-11-12 after CVR 162 2026-11-12",
+      "Arrived 1436 minutes after the original schedule at DEL",
+      "CVR 162 2026-11-12: station code 41",
+      "this cause is not extraordinary",
+      "MAD to DEL: 7255.0 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10550",
+      "outcome": "PAY",
+      "reason": "ELIGIBLE_DELAY",
+      "passengers_compensated": 1,
+      "compensation_eur": 600.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-12, claim received on 2026-11-17",
+        "Missed the connection CVR 401 2026-11-12 after CVR 162 2026-11-12",
+        "Arrived 1436 minutes after the original schedule at DEL",
+        "CVR 162 2026-11-12: station code 41",
+        "this cause is not extraordinary",
+        "MAD to DEL: 7255.0 km"
+      ],
+      "letter": null
+    },
+    "officer": {
+      "revision": "31933c7a99e0e92f9a2d034494dd6922832c0b0ab2857e03be46cb38604dfc6b",
+      "note": null,
+      "at": "2026-12-27T16:02:02Z",
+      "action": "approve",
+      "decision": {
+        "claim_id": "CLM-26-10550",
+        "outcome": "PAY",
+        "reason": "ELIGIBLE_DELAY",
+        "passengers_compensated": 1,
+        "compensation_eur": 600.0,
+        "care_eur": 0.0,
+        "officer_reviewed": false,
+        "officer_action": null,
+        "evidence": [
+          "Flight on 2026-11-12, claim received on 2026-11-17",
+          "Missed the connection CVR 401 2026-11-12 after CVR 162 2026-11-12",
+          "Arrived 1436 minutes after the original schedule at DEL",
+          "CVR 162 2026-11-12: station code 41",
+          "this cause is not extraordinary",
+          "MAD to DEL: 7255.0 km"
+        ],
+        "letter": null
+      }
+    },
+    "matrix": {
+      "evaluated": true,
+      "pause": true,
+      "triggers": [
+        {
+          "rule": "A1",
+          "detail": "The total payout is EUR 600.00",
+          "certain": true
+        }
+      ],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "31933c7a99e0e92f9a2d034494dd6922832c0b0ab2857e03be46cb38604dfc6b"
+  },
+  "checksum": "ec226d97d98641557cb7ba237e5c1d5aa1fe7b1eb226911e1122293698c4e436"
+}

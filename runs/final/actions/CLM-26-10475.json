@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10475",
+  "decision": "2f173219fa6a113e86f6e6a89fe83029494198c1754b4867f807ec4243fb66ed",
+  "payout": "92534cc32ad8e48b7e18aa0ce02b633d4cd0fe390b2b558541e2270d325f8554",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": "diego.martnez@yahoo.com",
+    "problem": null,
+    "template": "T2",
+    "subject": "Your claim CLM-26-10475: our decision",
+    "body": "Dear Diego Martínez,\n\nThank you for your claim about flight CVR 151 on 9 October 2026.\n\nWe are sorry, but we cannot pay compensation, for this reason: You gave up your seat voluntarily in exchange for benefits. Those agreed benefits apply instead. (Article 4(1) of Regulation (EC) No 261/2004.)\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T15:58:22Z",
+  "checksum": "3514a0c099ad02c155877918b7bd50d2b4747dd606427897a5b592e248a71b62"
+}

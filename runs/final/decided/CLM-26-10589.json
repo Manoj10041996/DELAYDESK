@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:03:47Z",
+  "claim_id": "CLM-26-10589",
+  "decision": {
+    "claim_id": "CLM-26-10589",
+    "outcome": "PAY",
+    "reason": "ELIGIBLE_CANCELLATION",
+    "passengers_compensated": 1,
+    "compensation_eur": 250.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-11-10, claim received on 2026-11-20",
+      "Cancellation notice 4475 minutes (3.1 days) before departure",
+      "CVR 261 2026-11-10: station code 96",
+      "this cause is not extraordinary",
+      "VIE to OTP: 830.1 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10589",
+      "outcome": "PAY",
+      "reason": "ELIGIBLE_CANCELLATION",
+      "passengers_compensated": 1,
+      "compensation_eur": 250.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-10, claim received on 2026-11-20",
+        "Cancellation notice 4475 minutes (3.1 days) before departure",
+        "CVR 261 2026-11-10: station code 96",
+        "this cause is not extraordinary",
+        "VIE to OTP: 830.1 km"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "e75b5c92ec20d09f5b7ad3931428ce5c7c1b9b5610a88fe1cbe90ea4c90f6679"
+  },
+  "checksum": "f01b69e67c27e2a379abf41bf3da608c9c4bf93cf9b9dbfe0d1664ed26ca4395"
+}

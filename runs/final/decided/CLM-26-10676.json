@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:07:54Z",
+  "claim_id": "CLM-26-10676",
+  "decision": {
+    "claim_id": "CLM-26-10676",
+    "outcome": "PAY",
+    "reason": "ELIGIBLE_DELAY",
+    "passengers_compensated": 1,
+    "compensation_eur": 400.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-10-20, claim received on 2026-10-23",
+      "Arrived 222 minutes after the original schedule at LCA",
+      "CVR 291 2026-10-20: station code 93",
+      "previous sector CVR 312 2026-10-20: station code 41",
+      "extraordinary circumstances are not proven",
+      "VIE to LCA: 2036.4 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10676",
+      "outcome": "PAY",
+      "reason": "ELIGIBLE_DELAY",
+      "passengers_compensated": 1,
+      "compensation_eur": 400.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-10-20, claim received on 2026-10-23",
+        "Arrived 222 minutes after the original schedule at LCA",
+        "CVR 291 2026-10-20: station code 93",
+        "previous sector CVR 312 2026-10-20: station code 41",
+        "extraordinary circumstances are not proven",
+        "VIE to LCA: 2036.4 km"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "d35b047936cb71c0c413544bcd078b68d4a69f5cb0d89f5b2b9935b957a98a1e"
+  },
+  "checksum": "68415af29abf016f1d979f242ce676c32f2b70e14d266ac0fb7a065671384487"
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10574",
+  "decision": "bbb4bd626e1297bfa003a4f0c04f75f6646f5e583259e3d8c5e05e8e4e47cecd",
+  "payout": "039fb5e57af6d07b6f3450d8964435b854d4e52f825204f93072999f65346c3d",
+  "payments": [
+    {
+      "key": "CLM-26-10574|Y997S3|1|COMPENSATION",
+      "passenger": "Stefan Schmid",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 400.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10574|Y997S3|1|COMPENSATION"
+  ],
+  "letter": {
+    "to": "stefan.schmid@yahoo.com",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10574: compensation approved",
+    "body": "Dear Stefan Schmid,\n\nThank you for your claim about flight CVR 171 on 5 December 2026, Vienna to Lisbon.\n\nWe have checked our operational records. Your flight was cancelled. Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 400 per passenger (1 passenger, EUR 400 in total).\n\nWe will transfer EUR 400 to the account ending in 8367 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:03:05Z",
+  "checksum": "1d7a320db1978f7afba3463974fa48fda922046e7898d27ffc9e97f6454af909"
+}

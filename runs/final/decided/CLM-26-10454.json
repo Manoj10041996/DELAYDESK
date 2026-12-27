@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T15:57:47Z",
+  "claim_id": "CLM-26-10454",
+  "decision": {
+    "claim_id": "CLM-26-10454",
+    "outcome": "NEED_INFO",
+    "reason": "BOOKING_NOT_FOUND",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-10-22, claim received on 2026-10-29",
+      "Booking 'ZFHZGA' doesn't exist"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10454",
+      "outcome": "NEED_INFO",
+      "reason": "BOOKING_NOT_FOUND",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-10-22, claim received on 2026-10-29",
+        "Booking 'ZFHZGA' doesn't exist"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "f7691da12170a5f8cf81b019b7f966b96497b31558241f61a42458e51c1d1903"
+  },
+  "checksum": "51e8210c976301ef7f108a1a2c35574736d65082dfce7ff93eaf3357d3dc5ac1"
+}

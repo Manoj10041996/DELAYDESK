@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:07:45Z",
+  "claim_id": "CLM-26-10664",
+  "decision": {
+    "claim_id": "CLM-26-10664",
+    "outcome": "DENY",
+    "reason": "CANCELLATION_NOTICE_14D",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-11-28, claim received on 2026-12-06",
+      "Cancellation notice 30395 minutes (21.1 days) before departure"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10664",
+      "outcome": "DENY",
+      "reason": "CANCELLATION_NOTICE_14D",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-28, claim received on 2026-12-06",
+        "Cancellation notice 30395 minutes (21.1 days) before departure"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "c0411b5bd61b24acab745e34e2c3fd8b697adfc6f2e997664087ee3262677575"
+  },
+  "checksum": "3fd756f16b4a442884defbaf1e9400dd9d54cd36b78fcd91f6e8a74afe87209e"
+}

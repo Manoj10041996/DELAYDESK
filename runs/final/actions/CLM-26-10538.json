@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10538",
+  "decision": "5e195314164f52d718c0d4784bc7636b18cbeb06a0c23d6a37e90c16fa8c49ae",
+  "payout": "00c8438bfaf75667c4c2ea33467d8685401cdb2369d3c85b102b5ca5a5191456",
+  "payments": [
+    {
+      "key": "CLM-26-10538|97839W|1|COMPENSATION",
+      "passenger": "Michael Bennett",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 250.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10538|97839W|1|COMPENSATION"
+  ],
+  "letter": {
+    "to": "michael.bennett@web.de",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10538: compensation approved",
+    "body": "Dear Michael Bennett,\n\nThank you for your claim about flight CVR 341 on 6 October 2026, Vienna to London.\n\nWe have checked our operational records. You reached London 3 hours and 50 minutes after the scheduled arrival. Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 250 per passenger (1 passenger, EUR 250 in total).\n\nWe will transfer EUR 250 to the account ending in 6379 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:01:15Z",
+  "checksum": "eb335511a03dd8d73df55f84af2a98c37ce69953bdf8761fad1ebdbc2738df2d"
+}

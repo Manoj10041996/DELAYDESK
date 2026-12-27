@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T15:57:28Z",
+  "claim_id": "CLM-26-10442",
+  "decision": {
+    "claim_id": "CLM-26-10442",
+    "outcome": "DENY",
+    "reason": "TIME_LIMIT_EXPIRED",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2023-10-05, claim received on 2026-11-30"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10442",
+      "outcome": "DENY",
+      "reason": "TIME_LIMIT_EXPIRED",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2023-10-05, claim received on 2026-11-30"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "2b564f09e2b53cb92441d4517f0c4a89586c884ca0060d62dcc7e39fb27dbc8a"
+  },
+  "checksum": "1c61692b3f52859944ed73ebd901916fcfc9b577c4d374cffd21cb1b7a80fc64"
+}

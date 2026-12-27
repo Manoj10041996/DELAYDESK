@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10565",
+  "decision": "7b20ff10b17f2141ca561bce68f4c57306f9b113a9ac66b31e627ce301837a38",
+  "payout": "9f8241154b04b4f16b02c1597d68446f025a71eb9ac7d72802e0a42a5b7cf9f9",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": "carlos.lpez@gmail.com",
+    "problem": null,
+    "template": "T2",
+    "subject": "Your claim CLM-26-10565: our decision",
+    "body": "Dear Carlos López,\n\nWe can only write in German or English, so this letter is in English.\n\nThank you for your claim about flight CVR 161 on 28 October 2026.\n\nWe are sorry, but we cannot pay compensation, for this reason: You reached Madrid 2 hours and 48 minutes after the scheduled arrival. Compensation starts at a delay of 3 hours at arrival. (Articles 5 and 7 of Regulation (EC) No 261/2004, as interpreted by the Court of Justice in joined cases C-402/07 and C-432/07.)\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:02:39Z",
+  "checksum": "6af71e8d56859b87699c87d864b3c4e705251a37a87f2fe2407b9439578538a3"
+}

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:05:57Z",
+  "claim_id": "CLM-26-10631",
+  "decision": {
+    "claim_id": "CLM-26-10631",
+    "outcome": "DENY",
+    "reason": "NOT_PRESENTED",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-11-13, claim received on 2026-11-16",
+      "CVR 241 2026-11-13: Arrived at gate 08:08Z, gate closed 08:00Z"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10631",
+      "outcome": "DENY",
+      "reason": "NOT_PRESENTED",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-13, claim received on 2026-11-16",
+        "CVR 241 2026-11-13: Arrived at gate 08:08Z, gate closed 08:00Z"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "d55429e8b81da290398b23b9af3325d857a7b371e03cc4b7dd283532a0b75aa0"
+  },
+  "checksum": "82f4859f198c304dc9167173551702c8345be3de61a03141167e780f42161cee"
+}

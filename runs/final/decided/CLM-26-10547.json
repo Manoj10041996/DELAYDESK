@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:01:48Z",
+  "claim_id": "CLM-26-10547",
+  "decision": {
+    "claim_id": "CLM-26-10547",
+    "outcome": "PAY",
+    "reason": "ELIGIBLE_DELAY",
+    "passengers_compensated": 1,
+    "compensation_eur": 600.0,
+    "care_eur": 25.0,
+    "officer_reviewed": true,
+    "officer_action": "approve",
+    "evidence": [
+      "Flight on 2026-11-08, claim received on 2026-11-12",
+      "Arrived 300 minutes after the original schedule at ORD",
+      "CVR 461 2026-11-08: station code 41",
+      "this cause is not extraordinary",
+      "VIE to ORD: 7566.5 km",
+      "Departure delay 295 minutes; care is owed from 240"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10547",
+      "outcome": "PAY",
+      "reason": "ELIGIBLE_DELAY",
+      "passengers_compensated": 1,
+      "compensation_eur": 600.0,
+      "care_eur": 25.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-08, claim received on 2026-11-12",
+        "Arrived 300 minutes after the original schedule at ORD",
+        "CVR 461 2026-11-08: station code 41",
+        "this cause is not extraordinary",
+        "VIE to ORD: 7566.5 km",
+        "Departure delay 295 minutes; care is owed from 240"
+      ],
+      "letter": null
+    },
+    "officer": {
+      "revision": "d6654a55d10039ee265ecd676f8e5e84110ae2875a197c2e1a407005a9d589ed",
+      "note": null,
+      "at": "2026-12-27T16:01:47Z",
+      "action": "approve",
+      "decision": {
+        "claim_id": "CLM-26-10547",
+        "outcome": "PAY",
+        "reason": "ELIGIBLE_DELAY",
+        "passengers_compensated": 1,
+        "compensation_eur": 600.0,
+        "care_eur": 25.0,
+        "officer_reviewed": false,
+        "officer_action": null,
+        "evidence": [
+          "Flight on 2026-11-08, claim received on 2026-11-12",
+          "Arrived 300 minutes after the original schedule at ORD",
+          "CVR 461 2026-11-08: station code 41",
+          "this cause is not extraordinary",
+          "VIE to ORD: 7566.5 km",
+          "Departure delay 295 minutes; care is owed from 240"
+        ],
+        "letter": null
+      }
+    },
+    "matrix": {
+      "evaluated": true,
+      "pause": true,
+      "triggers": [
+        {
+          "rule": "A1",
+          "detail": "The total payout is EUR 625.00",
+          "certain": true
+        }
+      ],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "d6654a55d10039ee265ecd676f8e5e84110ae2875a197c2e1a407005a9d589ed"
+  },
+  "checksum": "d4c35964c4a650ec50b430c769cf8f13d7de4e0b9bf60507ad18592c2c601f7f"
+}

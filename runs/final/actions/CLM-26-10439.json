@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10439",
+  "decision": "15d026291217f794c25035e73c738545188defd16e3270170ee70da8c087bb8c",
+  "payout": "7cd4d2d68578852515cb20f7805d948b97447dc2c20db17243b5c801854f7a5a",
+  "payments": [
+    {
+      "key": "CLM-26-10439|8E4VSM|1|COMPENSATION",
+      "passenger": "Georgi Horváth",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 250.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10439|8E4VSM|1|COMPENSATION"
+  ],
+  "letter": {
+    "to": "georgi.horvth@yahoo.com",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10439: compensation approved",
+    "body": "Dear Georgi Horváth,\n\nThank you for your claim about flight CVR 101 on 30 November 2026, Vienna to Frankfurt am Main.\n\nWe have checked our operational records. You reached Frankfurt am Main 4 hours and 4 minutes after the scheduled arrival. Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 250 per passenger (1 passenger, EUR 250 in total).\n\nWe will transfer EUR 250 to the account ending in 2017 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T15:57:25Z",
+  "checksum": "1835637e80c4361ed5d93825f4a321bbf078b9c90ea5f57658e14d1404dd769c"
+}

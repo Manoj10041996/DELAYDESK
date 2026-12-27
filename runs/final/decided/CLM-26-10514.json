@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T15:59:59Z",
+  "claim_id": "CLM-26-10514",
+  "decision": {
+    "claim_id": "CLM-26-10514",
+    "outcome": "PAY",
+    "reason": "REDUCED_50_LONGHAUL_3_4H",
+    "passengers_compensated": 1,
+    "compensation_eur": 300.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-10-30, claim received on 2026-11-03",
+      "Arrived 196 minutes after the original schedule at DOH",
+      "CVR 441 2026-10-30: station code 41",
+      "this cause is not extraordinary",
+      "VIE to DOH: 3968.5 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10514",
+      "outcome": "PAY",
+      "reason": "REDUCED_50_LONGHAUL_3_4H",
+      "passengers_compensated": 1,
+      "compensation_eur": 300.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-10-30, claim received on 2026-11-03",
+        "Arrived 196 minutes after the original schedule at DOH",
+        "CVR 441 2026-10-30: station code 41",
+        "this cause is not extraordinary",
+        "VIE to DOH: 3968.5 km"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "5796d8bcbea6534953ddcbd206d5f40694fb0ee3ce859c4fef50eeead7f56f5f"
+  },
+  "checksum": "1f6024362383f91798d528ed375c7bb159d497850ecf0be3019fc4d6ce043baa"
+}

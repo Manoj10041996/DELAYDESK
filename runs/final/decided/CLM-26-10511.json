@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T15:59:49Z",
+  "claim_id": "CLM-26-10511",
+  "decision": {
+    "claim_id": "CLM-26-10511",
+    "outcome": "DENY",
+    "reason": "DELAY_UNDER_3H",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-11-01, claim received on 2026-11-06",
+      "Arrived 177 minutes after the original schedule at LHR",
+      "VIE to LHR: 1274.9 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10511",
+      "outcome": "DENY",
+      "reason": "DELAY_UNDER_3H",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-01, claim received on 2026-11-06",
+        "Arrived 177 minutes after the original schedule at LHR",
+        "VIE to LHR: 1274.9 km"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "792082fbd8b3348436b354262e0478378220588fb5c1f0ec8e669f37787e7efe"
+  },
+  "checksum": "cb801e0e2d2cd1f76f5589520863ae3316d796d8aed42881ca0f78fd4001fda2"
+}

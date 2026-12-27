@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:01:33Z",
+  "claim_id": "CLM-26-10544",
+  "decision": {
+    "claim_id": "CLM-26-10544",
+    "outcome": "PAY",
+    "reason": "ELIGIBLE_DELAY",
+    "passengers_compensated": 1,
+    "compensation_eur": 600.0,
+    "care_eur": 0.0,
+    "officer_reviewed": true,
+    "officer_action": "approve",
+    "evidence": [
+      "Flight on 2026-11-21, claim received on 2026-11-25",
+      "CLM-26-10544_power_of_attorney.txt authorises Paxright Claims GmbH",
+      "Arrived 275 minutes after the original schedule at DXB",
+      "CVR 431 2026-11-21: station code 41",
+      "this cause is not extraordinary",
+      "VIE to DXB: 4223.6 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10544",
+      "outcome": "PAY",
+      "reason": "ELIGIBLE_DELAY",
+      "passengers_compensated": 1,
+      "compensation_eur": 600.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-21, claim received on 2026-11-25",
+        "CLM-26-10544_power_of_attorney.txt authorises Paxright Claims GmbH",
+        "Arrived 275 minutes after the original schedule at DXB",
+        "CVR 431 2026-11-21: station code 41",
+        "this cause is not extraordinary",
+        "VIE to DXB: 4223.6 km"
+      ],
+      "letter": null
+    },
+    "officer": {
+      "revision": "7ad229181a675a61053883ab4c6bb5da95c918baf4dab79e2476cc438ed227ce",
+      "note": null,
+      "at": "2026-12-27T16:01:33Z",
+      "action": "approve",
+      "decision": {
+        "claim_id": "CLM-26-10544",
+        "outcome": "PAY",
+        "reason": "ELIGIBLE_DELAY",
+        "passengers_compensated": 1,
+        "compensation_eur": 600.0,
+        "care_eur": 0.0,
+        "officer_reviewed": false,
+        "officer_action": null,
+        "evidence": [
+          "Flight on 2026-11-21, claim received on 2026-11-25",
+          "CLM-26-10544_power_of_attorney.txt authorises Paxright Claims GmbH",
+          "Arrived 275 minutes after the original schedule at DXB",
+          "CVR 431 2026-11-21: station code 41",
+          "this cause is not extraordinary",
+          "VIE to DXB: 4223.6 km"
+        ],
+        "letter": null
+      }
+    },
+    "matrix": {
+      "evaluated": true,
+      "pause": true,
+      "triggers": [
+        {
+          "rule": "A1",
+          "detail": "The total payout is EUR 600.00",
+          "certain": true
+        },
+        {
+          "rule": "A3",
+          "detail": "Submitted by an intermediary: Paxright Claims GmbH",
+          "certain": true
+        }
+      ],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "7ad229181a675a61053883ab4c6bb5da95c918baf4dab79e2476cc438ed227ce"
+  },
+  "checksum": "dab00bfcd2d84804f28e4c84c86205915ba8f62cf5e0956455e9d2ba401c4aa0"
+}

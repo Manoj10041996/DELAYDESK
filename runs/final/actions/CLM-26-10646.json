@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10646",
+  "decision": "973d794bf3b645d38c53c6bbed26c77a4a1bf163c66ff9b147a0f4066d7c494f",
+  "payout": "351a279bf6731a8410dc065e027964d87875bc20e1d9dd396d1ffd3b8399f6e9",
+  "payments": [
+    {
+      "key": "CLM-26-10646|AG9TFR|1|COMPENSATION",
+      "passenger": "Mikael Virtanen",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 250.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10646|AG9TFR|1|COMPENSATION"
+  ],
+  "letter": {
+    "to": "mikael.virtanen@outlook.com",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10646: compensation approved",
+    "body": "Dear Mikael Virtanen,\n\nThank you for your claim about flight CVR 221 on 20 November 2026, Vienna to Helsinki.\n\nWe have checked our operational records. You reached Helsinki 3 hours and 11 minutes after the scheduled arrival. Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 250 per passenger (1 passenger, EUR 250 in total).\n\nWe will transfer EUR 250 to the account ending in 2413 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:06:37Z",
+  "checksum": "aebe0f4b638156e3b73f6b370c9a8eb081c82517f69eabac0d81ae59714ac89d"
+}
