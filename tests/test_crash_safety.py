@@ -61,7 +61,10 @@ class Run:
         result = subprocess.run([sys.executable, "-c", BATCH, str(self.root), BIG, crash, str(submits)], cwd=ROOT, capture_output=True, text=True, timeout=90,
                                 env={**os.environ, "DELAYDESK_RUN": "test", "OPENAI_API_KEY": "unused"})
         assert result.returncode in (0, 9), result.stderr
-        assert not (self.folder / "ledger.jsonl").exists() and not (self.folder / "outbox.jsonl").exists()
+        payments, letters = self.rows("ledger.jsonl"), self.rows("outbox.jsonl")
+        # Nothing is paid or sent before the decision is recorded and the claim is concluded; then everything is, once.
+        assert (len(payments), len(letters)) == ((4, 1) if self.recorded and result.returncode == 0 else (0, 0))
+        assert sum(p["amount_eur"] for p in payments) == (self.recorded["compensation_eur"] if payments else 0)
         self.authorized = "\nAUTHORIZED" in result.stdout
         return result.returncode == 9
 

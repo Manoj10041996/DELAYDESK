@@ -280,12 +280,13 @@ def _within_limits(notice: int, new: dict) -> bool:
 
 
 def passenger_result(case: Case, pax_no: int) -> dict:
-    """{"amount", "reason", "event", "care"}: what this passenger is owed. care says whether section 7 is worth checking."""
+    """{"amount", "reason", "event", "care", "late"}: what this passenger is owed. care says whether section 7 is worth checking.
+    late: minutes behind the original arrival, or None when it wasn't measured."""
     event = passenger_event(case, pax_no)
     kind, late = event["kind"], None
 
     def none(reason: str, care: bool = True) -> dict:
-        return {"amount": 0, "reason": reason, "event": event, "care": care}
+        return {"amount": 0, "reason": reason, "event": event, "care": care, "late": late}
 
     if kind == "refused":
         return none(event["reason"], care=False)
@@ -336,14 +337,15 @@ def passenger_result(case: Case, pax_no: int) -> dict:
         failed_defence = cause["reason"]
     band = _amount(case, kind, late)
     eligible = {"delay": "ELIGIBLE_DELAY", "cancellation": "ELIGIBLE_CANCELLATION", "denied_boarding": "ELIGIBLE_DENIED_BOARDING"}[kind]
-    return {"amount": band["amount_per_passenger_eur"], "event": event, "care": True,
+    return {"amount": band["amount_per_passenger_eur"], "event": event, "care": True, "late": late,
             "reason": failed_defence or band["reduction"] or eligible}  # BACKLOG.md, assumption 7
 
 
 def compensation(case: Case) -> dict:
     """Steps 1 to 10 in the handbook's order. The first check that decides the claim gives the reason."""
     def stop(outcome: str, reason: str) -> dict:
-        return {"outcome": outcome, "reason": reason, "compensation_eur": 0, "passengers_compensated": 0, "care_event": None, "extraordinary": False}
+        return {"outcome": outcome, "reason": reason, "compensation_eur": 0, "passengers_compensated": 0, "care_event": None, "extraordinary": False,
+                "passengers": []}
 
     if time_limit_passed(case):
         return stop("DENY", "TIME_LIMIT_EXPIRED")
@@ -377,7 +379,10 @@ def compensation(case: Case) -> dict:
     care = next((r["event"] for r in results if r["care"]), None)
     return {"outcome": "PAY" if total else "DENY", "reason": main["reason"], "compensation_eur": total,
             "passengers_compensated": sum(r["amount"] > 0 for r in results), "care_event": care,
-            "extraordinary": any(r.get("extraordinary") for r in results)}  # for A2: the main reason can hide one refused passenger
+            "extraordinary": any(r.get("extraordinary") for r in results),  # for A2: the main reason can hide one refused passenger
+            "passengers": [{"pax_no": n, "amount": r["amount"], "reason": r["reason"], "late": r.get("late"),
+                            "event": (r["event"] or {}).get("kind"), "flight": list((r["event"] or {}).get("cause_flight") or [])}
+                           for n, r in zip(who["pax_no"], results)]}  # who gets what, for the payments and the letter
 
 
 # ------------------------------------------------------------------ section 7: care
@@ -467,7 +472,7 @@ def evaluate_compensation_eligibility(claim_id: str, runtime: ToolRuntime = None
     Runs the checks in the handbook's order and stops at the first that decides the claim. compensation_eur is the total for all
     passengers. Care is separate: use evaluate_care_eligibility. needs_officer true means the records don't settle it."""
     def rule(case: Case) -> dict:
-        return {k: v for k, v in compensation(case).items() if k != "care_event"}
+        return {k: v for k, v in compensation(case).items() if k not in ("care_event", "passengers")}
 
     return _answer(claim_id, rule, runtime)
 

@@ -24,7 +24,7 @@ from starter.sources import load_claim
 
 
 # ------------------------------------------------------------------ deciding
-def _check_payout(case: Case) -> str | None:
+def payout_problem(case: Case) -> str | None:
     """Step 11, only for claims that pay. The problem with the bank details, or None."""
     payout = validate_payout_details.invoke({"claim_id": case.claim["claim_id"]})
     if payout["valid"] is None:
@@ -42,23 +42,24 @@ def _check_payout(case: Case) -> str | None:
     return None
 
 
-def _decide(case: Case, alcohol: tuple[str, ...]) -> tuple[Decision, bool]:
+def _decide(case: Case, alcohol: tuple[str, ...]) -> tuple[Decision, dict]:
     result = compensation(case)
     care_eur = care(case, result["care_event"], alcohol)["care_eur"]
     outcome, reason, compensation_eur, passengers = (result[k] for k in ("outcome", "reason", "compensation_eur", "passengers_compensated"))
     if compensation_eur or care_eur:
         outcome = "PAY" if compensation_eur else "CARE_ONLY"
-        if problem := _check_payout(case):
+        if problem := payout_problem(case):
             case.note(f"Would be payable, but: {problem}")
             outcome, reason, compensation_eur, care_eur, passengers = "NEED_INFO", "INVALID_BANK_DETAILS", 0, 0.0, 0
     return Decision(claim_id=case.claim["claim_id"], outcome=outcome, reason=reason, passengers_compensated=passengers,
-                    compensation_eur=compensation_eur, care_eur=care_eur, evidence=case.facts), result["extraordinary"]
+                    compensation_eur=compensation_eur, care_eur=care_eur, evidence=case.facts), result
 
 
 def review_claim(claim_id: str, alcohol: tuple[str, ...] = (), answers: dict[str, bool | str | None] | None = None) -> dict:
     """Decide a claim from the records, and from what an officer answered to earlier questions.
 
-    status "decided": decision is the proposal; extraordinary says whether section 6 refused or reduced any passenger's compensation.
+    status "decided": decision is the proposal; extraordinary says whether section 6 refused or reduced any passenger's compensation;
+    passengers says what each one is owed (empty when a check before step 7 decided the whole claim).
     status "needs_officer": decision is null, question says what to ask, and if_unanswered is the decision the handbook or BACKLOG.md
     supports when the officer has nothing to add. status "held": the officer was asked, and no rule or fallback settles the claim."""
     answers = answers or {}
@@ -67,8 +68,8 @@ def review_claim(claim_id: str, alcohol: tuple[str, ...] = (), answers: dict[str
         return {"claim_id": claim_id, "status": "error", "error": case.error, "decision": None}
     base = {"claim_id": case.claim["claim_id"]}
     try:
-        decision, extraordinary = _decide(case, alcohol)
-        return {**base, "status": "decided", "decision": decision.model_dump(), "extraordinary": extraordinary}
+        decision, result = _decide(case, alcohol)
+        return {**base, "status": "decided", "decision": decision.model_dump(), "extraordinary": result["extraordinary"], "passengers": result["passengers"]}
     except Unresolved as doubt:
         asked = doubt.question in answers
         fallback = review_claim(claim_id, alcohol, {**answers, doubt.question: None})["decision"] if doubt.has_fallback and not asked else None

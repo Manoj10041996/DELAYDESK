@@ -121,6 +121,16 @@ def test_a_broken_claim_file_does_not_stop_the_batch(batch, tmp_path, monkeypatc
     assert decided(batch) == [B]
 
 
-def test_nothing_is_paid(batch):
-    batch(A, turns=[submit(A), "Done."])
-    assert not (batch.folder / "ledger.jsonl").exists() and not (batch.folder / "outbox.jsonl").exists()
+def test_a_decided_claim_is_paid_and_answered_once_however_often_it_runs(batch):
+    batch(B, turns=[submit(B), "Done."])
+    model = batch(B, turns=[])
+    rows = {name: (batch.folder / name).read_text(encoding="utf-8").splitlines() for name in ("ledger.jsonl", "outbox.jsonl", "decisions.jsonl")}
+    assert {name: len(lines) for name, lines in rows.items()} == {"ledger.jsonl": 1, "outbox.jsonl": 1, "decisions.jsonl": 1} and model.used == []
+
+
+def test_a_decision_that_cannot_be_carried_out_is_reported_and_the_others_go_on(batch, capsys):
+    batch.folder.mkdir(parents=True)
+    (batch.folder / "outbox.jsonl").write_text(json.dumps({"claim_id": B, "to": "x", "subject": "x", "body": "x"}) + "\n", encoding="utf-8")
+    batch(B, C, turns=[submit(B), "Done.", submit(C), "Done."])
+    out = capsys.readouterr().out
+    assert decided(batch) == [B, C] and f"{B}: UNFINISHED" in out and "another letter" in out and "2 of 2 claims decided, 1 not carried out yet" in out
