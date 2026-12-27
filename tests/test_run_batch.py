@@ -8,6 +8,8 @@ from scripted import Scripted, call
 from corvia import services
 from starter import run_batch, sources
 from starter.agent import build_agent
+from starter.decision import REMINDERS
+from starter.recorder import holds
 
 A, B, C = "CLM-26-10439", "CLM-26-10484", "CLM-26-10622"
 
@@ -134,3 +136,20 @@ def test_a_decision_that_cannot_be_carried_out_is_reported_and_the_others_go_on(
     batch(B, C, turns=[submit(B), "Done.", submit(C), "Done."])
     out = capsys.readouterr().out
     assert decided(batch) == [B, C] and f"{B}: UNFINISHED" in out and "another letter" in out and "2 of 2 claims decided, 1 not carried out yet" in out
+
+
+def test_a_claim_that_stays_undecided_after_two_reminders_is_recorded_as_unresolved(batch, capsys):
+    model = batch(A, B, turns=["No."] * (1 + REMINDERS) + [submit(B), "Done."])
+    assert len(model.used) == 1 + REMINDERS + 2 and decided(batch) == [B]  # nothing is made up for the first claim
+    assert list(holds()) == [A] and "Unresolved" in holds()[A] and "1 of 2" in capsys.readouterr().out
+    assert {json.loads(x)["claim_id"] for x in (batch.folder / "ledger.jsonl").read_text(encoding="utf-8").splitlines()} == {B}
+    model = batch(A, B, turns=["No.", "Never used."])
+    assert len(model.used) == 1  # a rerun tries once more, without new reminders
+    batch(A, B, turns=[submit(A), "Done."])
+    assert sorted(decided(batch)) == [A, B] and holds() == {}
+
+
+def test_a_reminded_claim_is_paid_once(batch):
+    for turns in (["It is approved.", submit(B), "Done."], [], []):
+        batch(B, turns=turns)
+        assert decided(batch) == [B] and len((batch.folder / "ledger.jsonl").read_text(encoding="utf-8").splitlines()) == 1

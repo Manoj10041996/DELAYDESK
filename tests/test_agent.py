@@ -6,7 +6,7 @@ from scripted import Scripted, call
 from corvia import services
 from starter import agent as agent_module
 from starter.agent import MODEL_CALLS, RECURSION_LIMIT, SYSTEM_PROMPT, build_agent
-from starter.decision import recorded_decision
+from starter.decision import REMINDER, REMINDERS, recorded_decision
 from starter.rules import RULE_TOOLS
 from starter.tools import TOOLS
 
@@ -90,3 +90,35 @@ def test_the_call_limit_counts_across_an_officer_pause_and_a_restart():
     assert state.interrupts and state.values["validated"]["decision"]["compensation_eur"] == 1000
     restarted.invoke(Command(resume={"decisions": [{"type": "reject", "message": "Check again"}]}), config(BIG), version="v2")
     assert len(before.used) + len(after.used) == MODEL_CALLS
+
+
+# ------------------------------------------------------------------ a model that stops without a decision (Claims Handbook section 10)
+def reminders(agent, claim_id):
+    return sum(m.content == REMINDER for m in agent.get_state(config(claim_id)).values["messages"])
+
+
+@pytest.mark.parametrize("claim_id, outcome", [("CLM-26-10571", "NEED_INFO"), ("CLM-26-10535", "DENY"), ("CLM-26-10484", "PAY")])
+def test_an_answer_in_words_is_sent_back_until_the_decision_is_submitted(claim_id, outcome):
+    agent = build_agent(Scripted(turns=["Please send us more details.", [call("submit_decision", claim_id=claim_id, outcome="CARE_ONLY")]], used=[]))
+    result = start(agent, claim_id)
+    if result.interrupts:
+        agent.invoke(Command(resume={"decisions": [{"type": "approve"}]}), config(claim_id), version="v2")
+    assert recorded_decision(claim_id)["outcome"] == outcome and reminders(agent, claim_id) == 1
+
+
+def test_a_reminded_claim_still_waits_for_the_officer():
+    agent = build_agent(Scripted(turns=["Pay EUR 1,000.", [call("submit_decision", claim_id=BIG)]], used=[]))
+    assert "A1" in start(agent, BIG).interrupts[0].value["action_requests"][0]["description"] and recorded_decision(BIG) is None
+
+
+def test_a_decided_claim_is_not_reminded():
+    agent = build_agent(Scripted(turns=[[call("submit_decision", claim_id="CLM-26-10484")], "Done."], used=[]))
+    start(agent, "CLM-26-10484")
+    assert recorded_decision("CLM-26-10484") and reminders(agent, "CLM-26-10484") == 0
+
+
+def test_a_reminder_does_not_raise_the_model_call_limit():
+    model = Scripted(turns=[*[[call("get_claim", claim_id=BIG)]] * (MODEL_CALLS - 1), "I stop here.", [call("submit_decision", claim_id=BIG)]], used=[])
+    agent = build_agent(model)
+    assert not start(agent, BIG).interrupts and reminders(agent, BIG) == 1
+    assert len(model.used) == MODEL_CALLS and recorded_decision(BIG) is None
