@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10541",
+  "decision": "9304970762bf89eebccc71d99ca82d16afbd66bc6f9276d28ff2aa01113617ed",
+  "payout": "7b2429538c40056f7cb7b35fa337a4348c40e0f3cd44486e0ab5b4a9db51c97f",
+  "payments": [
+    {
+      "key": "CLM-26-10541|DEPEFJ|1|COMPENSATION",
+      "passenger": "Matteo Rossi",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 250.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10541|DEPEFJ|1|COMPENSATION"
+  ],
+  "letter": {
+    "to": "matteo.rossi@gmx.at",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10541: compensation approved",
+    "body": "Dear Matteo Rossi,\n\nWe can only write in German or English, so this letter is in English.\n\nThank you for your claim about flight CVR 183 on 25 November 2026, Vienna to Milan.\n\nWe have checked our operational records. You reached Milan 3 hours and 12 minutes after the scheduled arrival. Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 250 per passenger (1 passenger, EUR 250 in total).\n\nWe will transfer EUR 250 to the account ending in 1779 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:01:24Z",
+  "checksum": "8c3f4d38c2f3090abe8293c1bea0f2496031dbc618ca7105f699b8abdc840546"
+}

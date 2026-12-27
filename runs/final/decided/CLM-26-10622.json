@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:05:35Z",
+  "claim_id": "CLM-26-10622",
+  "decision": {
+    "claim_id": "CLM-26-10622",
+    "outcome": "PAY",
+    "reason": "NOT_EXTRAORDINARY_TECHNICAL",
+    "passengers_compensated": 1,
+    "compensation_eur": 250.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-11-24, claim received on 2026-12-03",
+      "Arrived 214 minutes after the original schedule at SOF",
+      "CVR 271 2026-11-24: station code 71, but the OCC says the actual cause was technical",
+      "this cause is not extraordinary",
+      "VIE to SOF: 804.5 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10622",
+      "outcome": "PAY",
+      "reason": "NOT_EXTRAORDINARY_TECHNICAL",
+      "passengers_compensated": 1,
+      "compensation_eur": 250.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-24, claim received on 2026-12-03",
+        "Arrived 214 minutes after the original schedule at SOF",
+        "CVR 271 2026-11-24: station code 71, but the OCC says the actual cause was technical",
+        "this cause is not extraordinary",
+        "VIE to SOF: 804.5 km"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "faf8e6db268e12929fc2273bd486d82b1d061077086bf3ec910ceb2afcf81257"
+  },
+  "checksum": "ed651798a65aaf540311a18012947c76e1ad1220955b9bb8f0b405246c86c4f9"
+}

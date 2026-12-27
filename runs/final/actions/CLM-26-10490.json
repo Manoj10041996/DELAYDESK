@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10490",
+  "decision": "22bb9723a2fd6a3e1c2dde0d9ecf3855d7fff9464c0c65b7a9a3d4645a7e4720",
+  "payout": "732d8912a30fbe295caf2d8a1f44c0b4d4aa4f6e090a55cfd1aeed717d76c2ea",
+  "payments": [
+    {
+      "key": "CLM-26-10490|BS8TJB|1|CARE",
+      "passenger": "Luca Greco",
+      "pax_no": 1,
+      "kind": "CARE",
+      "amount_eur": 185.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10490|BS8TJB|1|CARE"
+  ],
+  "letter": {
+    "to": "luca.greco@gmail.com",
+    "problem": null,
+    "template": "T3",
+    "subject": "Your claim CLM-26-10490: our decision",
+    "body": "Dear Luca Greco,\n\nFlight CVR 181 on 1 December 2026 was cancelled because of bad weather. This is an extraordinary circumstance under Article 5(3) of Regulation (EC) No 261/2004 that could not have been avoided even with all reasonable measures, so compensation is not due.\n\nYour right to care still applies. We will reimburse EUR 185 of your meal and accommodation costs.\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T15:59:08Z",
+  "checksum": "3b85f66d23e751cb8bd98ea64dd1705e900b26ca2314cbb9507c728ab7c76c93"
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10664",
+  "decision": "3fd756f16b4a442884defbaf1e9400dd9d54cd36b78fcd91f6e8a74afe87209e",
+  "payout": "48320b842d87363d208ac82c3ed036b647ac9c09cbeafb7a20f57f277341371c",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": "bence.popescu@yahoo.com",
+    "problem": null,
+    "template": "T2",
+    "subject": "Your claim CLM-26-10664: our decision",
+    "body": "Dear Bence Popescu,\n\nThank you for your claim about flight CVR 251 on 28 November 2026.\n\nWe are sorry, but we cannot pay compensation, for this reason: We told you about the cancellation at least 14 days before the scheduled departure. (Article 5(1)(c)(i) of Regulation (EC) No 261/2004.)\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:07:46Z",
+  "checksum": "e9e5083082856bb8e31646e0c7d728b5b7bf9a41a6fef0e8bb3ca1ca7b054efd"
+}

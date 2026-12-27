@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:08:30Z",
+  "claim_id": "CLM-26-10688",
+  "decision": {
+    "claim_id": "CLM-26-10688",
+    "outcome": "PAY",
+    "reason": "ELIGIBLE_DELAY",
+    "passengers_compensated": 4,
+    "compensation_eur": 1000.0,
+    "care_eur": 0.0,
+    "officer_reviewed": true,
+    "officer_action": "approve",
+    "evidence": [
+      "Flight on 2026-10-31, claim received on 2026-11-04",
+      "Arrived 229 minutes after the original schedule at ATH",
+      "CVR 191 2026-10-31: station code 41",
+      "this cause is not extraordinary",
+      "VIE to ATH: 1278.9 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10688",
+      "outcome": "PAY",
+      "reason": "ELIGIBLE_DELAY",
+      "passengers_compensated": 4,
+      "compensation_eur": 1000.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-10-31, claim received on 2026-11-04",
+        "Arrived 229 minutes after the original schedule at ATH",
+        "CVR 191 2026-10-31: station code 41",
+        "this cause is not extraordinary",
+        "VIE to ATH: 1278.9 km"
+      ],
+      "letter": null
+    },
+    "officer": {
+      "revision": "117f21c6a0f72ed177f348116ea5f031b9782b063be8600926e9d875219653d0",
+      "note": null,
+      "at": "2026-12-27T16:08:30Z",
+      "action": "approve",
+      "decision": {
+        "claim_id": "CLM-26-10688",
+        "outcome": "PAY",
+        "reason": "ELIGIBLE_DELAY",
+        "passengers_compensated": 4,
+        "compensation_eur": 1000.0,
+        "care_eur": 0.0,
+        "officer_reviewed": false,
+        "officer_action": null,
+        "evidence": [
+          "Flight on 2026-10-31, claim received on 2026-11-04",
+          "Arrived 229 minutes after the original schedule at ATH",
+          "CVR 191 2026-10-31: station code 41",
+          "this cause is not extraordinary",
+          "VIE to ATH: 1278.9 km"
+        ],
+        "letter": null
+      }
+    },
+    "matrix": {
+      "evaluated": true,
+      "pause": true,
+      "triggers": [
+        {
+          "rule": "A1",
+          "detail": "The total payout is EUR 1000.00",
+          "certain": true
+        }
+      ],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "117f21c6a0f72ed177f348116ea5f031b9782b063be8600926e9d875219653d0"
+  },
+  "checksum": "77f3429803c73d61e4199c75539bed38ab3935082e60883fe2a3a31df1dbf33b"
+}

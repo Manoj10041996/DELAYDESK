@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T15:58:19Z",
+  "claim_id": "CLM-26-10475",
+  "decision": {
+    "claim_id": "CLM-26-10475",
+    "outcome": "DENY",
+    "reason": "VOLUNTARY_DENIED_BOARDING",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-10-09, claim received on 2026-10-16"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10475",
+      "outcome": "DENY",
+      "reason": "VOLUNTARY_DENIED_BOARDING",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-10-09, claim received on 2026-10-16"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "e4d67fe1fe270cbf3524d5f66eeebfec5cd5f04990f1294f1ba482a5d4bd6720"
+  },
+  "checksum": "2f173219fa6a113e86f6e6a89fe83029494198c1754b4867f807ec4243fb66ed"
+}

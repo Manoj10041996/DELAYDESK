@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10544",
+  "decision": "dab00bfcd2d84804f28e4c84c86205915ba8f62cf5e0956455e9d2ba401c4aa0",
+  "payout": "4c746fbce8ab9b25db77d1eb8e3b7d8a9c7c6ed49ef7e66a26f31b111b53a125",
+  "payments": [
+    {
+      "key": "CLM-26-10544|U9N6PV|1|COMPENSATION",
+      "passenger": "Chloe Reid",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 600.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10544|U9N6PV|1|COMPENSATION"
+  ],
+  "letter": {
+    "to": null,
+    "problem": "The claim came from an intermediary, and there is no address for it",
+    "template": null,
+    "subject": null,
+    "body": null,
+    "state": null
+  },
+  "completed_at": "2026-12-27T16:01:37Z",
+  "checksum": "ec870e3e30a48de10a97130ec03e81496a906d5eac2da13ff1872d3a0b55f349"
+}

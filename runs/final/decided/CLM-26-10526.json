@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:00:35Z",
+  "claim_id": "CLM-26-10526",
+  "decision": {
+    "claim_id": "CLM-26-10526",
+    "outcome": "DENY",
+    "reason": "SEPARATE_BOOKINGS",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-11-17, claim received on 2026-11-19",
+      "Arrived 115 minutes after the original schedule at VIE",
+      "MUC to VIE: 355.3 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10526",
+      "outcome": "DENY",
+      "reason": "SEPARATE_BOOKINGS",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-17, claim received on 2026-11-19",
+        "Arrived 115 minutes after the original schedule at VIE",
+        "MUC to VIE: 355.3 km"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "8fdb4911bbe555f874c161760d0f7ceef4254a13931a989be4b1f3a22c6fc0c2"
+  },
+  "checksum": "ac7194c60e64de3788342615853cfdca8948e40a713e34157faa2a6ee46ebd8c"
+}

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:05:07Z",
+  "claim_id": "CLM-26-10610",
+  "decision": {
+    "claim_id": "CLM-26-10610",
+    "outcome": "PAY",
+    "reason": "ELIGIBLE_DELAY",
+    "passengers_compensated": 1,
+    "compensation_eur": 250.0,
+    "care_eur": 11.7,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-11-02, claim received on 2026-11-05",
+      "Arrived 270 minutes after the original schedule at BCN",
+      "CVR 151 2026-11-02: station code 41",
+      "this cause is not extraordinary",
+      "VIE to BCN: 1369.7 km",
+      "Departure delay 260 minutes; care is owed from 120"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10610",
+      "outcome": "PAY",
+      "reason": "ELIGIBLE_DELAY",
+      "passengers_compensated": 1,
+      "compensation_eur": 250.0,
+      "care_eur": 11.7,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-02, claim received on 2026-11-05",
+        "Arrived 270 minutes after the original schedule at BCN",
+        "CVR 151 2026-11-02: station code 41",
+        "this cause is not extraordinary",
+        "VIE to BCN: 1369.7 km",
+        "Departure delay 260 minutes; care is owed from 120"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [
+        "Beer 0.5l"
+      ],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "ab30e3d102d79d196bc8110d2ffc24e3ff0226f38e36a0a4d2a3a870fc8acc9a"
+  },
+  "checksum": "9afa49febcdad81b0721c83ce72d5acc8134c9f0145598475d4130871dabe5ee"
+}

@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:03:21Z",
+  "claim_id": "CLM-26-10583",
+  "decision": {
+    "claim_id": "CLM-26-10583",
+    "outcome": "DENY",
+    "reason": "EXTRAORDINARY_WEATHER",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 0.0,
+    "officer_reviewed": true,
+    "officer_action": "approve",
+    "evidence": [
+      "Flight on 2026-12-01, claim received on 2026-12-10",
+      "Arrived 290 minutes after the original schedule at AMS",
+      "CVR 131 2026-12-01: station code 71",
+      "ATFM regulation LOWW01A (W) at LOWW; METAR LOWW shows FG",
+      "VIE to AMS: 959.5 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10583",
+      "outcome": "DENY",
+      "reason": "EXTRAORDINARY_WEATHER",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-12-01, claim received on 2026-12-10",
+        "Arrived 290 minutes after the original schedule at AMS",
+        "CVR 131 2026-12-01: station code 71",
+        "ATFM regulation LOWW01A (W) at LOWW; METAR LOWW shows FG",
+        "VIE to AMS: 959.5 km"
+      ],
+      "letter": null
+    },
+    "officer": {
+      "revision": "12390f19aef221c7c9a133f5471f41ddd2e758eb7f9992d0d81745d85b7778bd",
+      "note": null,
+      "at": "2026-12-27T16:03:21Z",
+      "action": "approve",
+      "decision": {
+        "claim_id": "CLM-26-10583",
+        "outcome": "DENY",
+        "reason": "EXTRAORDINARY_WEATHER",
+        "passengers_compensated": 0,
+        "compensation_eur": 0.0,
+        "care_eur": 0.0,
+        "officer_reviewed": false,
+        "officer_action": null,
+        "evidence": [
+          "Flight on 2026-12-01, claim received on 2026-12-10",
+          "Arrived 290 minutes after the original schedule at AMS",
+          "CVR 131 2026-12-01: station code 71",
+          "ATFM regulation LOWW01A (W) at LOWW; METAR LOWW shows FG",
+          "VIE to AMS: 959.5 km"
+        ],
+        "letter": null
+      }
+    },
+    "matrix": {
+      "evaluated": true,
+      "pause": true,
+      "triggers": [
+        {
+          "rule": "A2",
+          "detail": "Compensation is refused or reduced because of extraordinary circumstances",
+          "certain": true
+        }
+      ],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "12390f19aef221c7c9a133f5471f41ddd2e758eb7f9992d0d81745d85b7778bd"
+  },
+  "checksum": "57ec62891c537be7dd2831a6ac70ea3b0749edae8ace166fd187b82b6078fde4"
+}

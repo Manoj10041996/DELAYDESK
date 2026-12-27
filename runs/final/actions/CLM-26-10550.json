@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10550",
+  "decision": "ec226d97d98641557cb7ba237e5c1d5aa1fe7b1eb226911e1122293698c4e436",
+  "payout": "7beb1b1c216867be4e253b8b65c2d5ebc48ec6bdb62d380daae2ab96436432b9",
+  "payments": [
+    {
+      "key": "CLM-26-10550|M6NWG2|1|COMPENSATION",
+      "passenger": "Pablo López",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 600.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10550|M6NWG2|1|COMPENSATION"
+  ],
+  "letter": {
+    "to": "pablo.lpez@gmx.at",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10550: compensation approved",
+    "body": "Dear Pablo López,\n\nThank you for your claim about flight CVR 162 / CVR 401 on 12 November 2026, Madrid to New Delhi.\n\nWe have checked our operational records. You reached New Delhi 23 hours and 56 minutes after the scheduled arrival. Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 600 per passenger (1 passenger, EUR 600 in total).\n\nWe will transfer EUR 600 to the account ending in 0083 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:02:05Z",
+  "checksum": "a0e05b87bbad42b520c326197adb8179674426d54eefa85a7b67ee84a6274f6b"
+}

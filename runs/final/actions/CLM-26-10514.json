@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10514",
+  "decision": "1f6024362383f91798d528ed375c7bb159d497850ecf0be3019fc4d6ce043baa",
+  "payout": "3b6ebc55975c5fd22aef3bdd19ed2b69fad6bc8f670b59b77524ea8e465dbf57",
+  "payments": [
+    {
+      "key": "CLM-26-10514|TH473R|1|COMPENSATION",
+      "passenger": "Marija Novák",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 300.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10514|TH473R|1|COMPENSATION"
+  ],
+  "letter": {
+    "to": "marija.novk@outlook.com",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10514: compensation approved",
+    "body": "Dear Marija Novák,\n\nThank you for your claim about flight CVR 441 on 30 October 2026, Vienna to Doha.\n\nWe have checked our operational records. You reached Doha 3 hours and 16 minutes after the scheduled arrival. Because the delay was under 4 hours on a journey of more than 3,500 km, the amount is reduced by half (Article 7(2)(c)). Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 300 per passenger (1 passenger, EUR 300 in total).\n\nWe will transfer EUR 300 to the account ending in 4275 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:00:01Z",
+  "checksum": "7a841eeeae10cf71e3960e5112e0932faab086a55058fb3c2970a2dd16d79f60"
+}

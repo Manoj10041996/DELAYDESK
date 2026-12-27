@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T15:57:59Z",
+  "claim_id": "CLM-26-10457",
+  "decision": {
+    "claim_id": "CLM-26-10457",
+    "outcome": "DENY",
+    "reason": "STAFF_TICKET",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-11-25, claim received on 2026-12-04"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10457",
+      "outcome": "DENY",
+      "reason": "STAFF_TICKET",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-25, claim received on 2026-12-04"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "ca0ea9dbf6abe4277ab13aeea2c282fbcf0c58cac7869886565d3ffbf90a2581"
+  },
+  "checksum": "b65dcc9fa5fd1f90cae394e00982ea06e44735d6b26dd802dd87c807f515ce8c"
+}

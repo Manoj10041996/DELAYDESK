@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10481",
+  "decision": "29bab12342c33a227446fcb2ed751d20bbe786492c2f6840b714456b1f92411c",
+  "payout": "3a97d181829eb272862dce8d12d479ce3149a24ee73b90b8a2669a56eb87dfec",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": "aisha.menon@gmail.com",
+    "problem": null,
+    "template": "T5",
+    "subject": "Your claim CLM-26-10481",
+    "body": "Dear Aisha Menon,\n\nFlight CVR 7402 on 13 October 2026 was sold by Corvia Airways but operated by Tejaswi Airlines. Under Article 3(5) of Regulation (EC) No 261/2004, the operating airline is responsible for compensation. Please send your claim to Tejaswi Airlines: customer.relations@tejaswi-air.example.\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T15:58:34Z",
+  "checksum": "dbb51f0bf7f7376795a54b1e752ec6edd002287e62c2fc941043cffcdd46c180"
+}

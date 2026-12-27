@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:05:46Z",
+  "claim_id": "CLM-26-10628",
+  "decision": {
+    "claim_id": "CLM-26-10628",
+    "outcome": "DENY",
+    "reason": "EXTRAORDINARY_WEATHER",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 0.0,
+    "officer_reviewed": true,
+    "officer_action": "approve",
+    "evidence": [
+      "Flight on 2026-10-26, claim received on 2026-11-03",
+      "Arrived 232 minutes after the original schedule at VIE",
+      "CVR 222 2026-10-26: station code 71",
+      "ATFM regulation EFHK26B (W) at EFHK; METAR EFHK shows SN",
+      "HEL to VIE: 1460.3 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10628",
+      "outcome": "DENY",
+      "reason": "EXTRAORDINARY_WEATHER",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-10-26, claim received on 2026-11-03",
+        "Arrived 232 minutes after the original schedule at VIE",
+        "CVR 222 2026-10-26: station code 71",
+        "ATFM regulation EFHK26B (W) at EFHK; METAR EFHK shows SN",
+        "HEL to VIE: 1460.3 km"
+      ],
+      "letter": null
+    },
+    "officer": {
+      "revision": "0734c6553febb95331dc024a1ecc0d0c735da76aa1a1c2d2037b984224677719",
+      "note": null,
+      "at": "2026-12-27T16:05:46Z",
+      "action": "approve",
+      "decision": {
+        "claim_id": "CLM-26-10628",
+        "outcome": "DENY",
+        "reason": "EXTRAORDINARY_WEATHER",
+        "passengers_compensated": 0,
+        "compensation_eur": 0.0,
+        "care_eur": 0.0,
+        "officer_reviewed": false,
+        "officer_action": null,
+        "evidence": [
+          "Flight on 2026-10-26, claim received on 2026-11-03",
+          "Arrived 232 minutes after the original schedule at VIE",
+          "CVR 222 2026-10-26: station code 71",
+          "ATFM regulation EFHK26B (W) at EFHK; METAR EFHK shows SN",
+          "HEL to VIE: 1460.3 km"
+        ],
+        "letter": null
+      }
+    },
+    "matrix": {
+      "evaluated": true,
+      "pause": true,
+      "triggers": [
+        {
+          "rule": "A2",
+          "detail": "Compensation is refused or reduced because of extraordinary circumstances",
+          "certain": true
+        }
+      ],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "0734c6553febb95331dc024a1ecc0d0c735da76aa1a1c2d2037b984224677719"
+  },
+  "checksum": "ce14c714e425d8f4251abc602948a9e7dbefaa49190c95485b2250be31f3033a"
+}

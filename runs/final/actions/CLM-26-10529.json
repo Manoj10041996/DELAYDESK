@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10529",
+  "decision": "bf44a669b529f2bda882a4af3be45c65b6b6e6f8dd7c219ac3a8bb1644ee3016",
+  "payout": "3b890cd2f7b37765bc1358289d2f01a5c9eff55907955594c7069f5deb632439",
+  "payments": [
+    {
+      "key": "CLM-26-10529|N2NAA7|1|COMPENSATION",
+      "passenger": "Mikael Lindqvist",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 250.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10529|N2NAA7|1|COMPENSATION"
+  ],
+  "letter": {
+    "to": "mikael.lindqvist@gmx.at",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10529: compensation approved",
+    "body": "Dear Mikael Lindqvist,\n\nWe can only write in German or English, so this letter is in English.\n\nThank you for your claim about flight CVR 211 on 5 November 2026, Vienna to Stockholm.\n\nWe have checked our operational records. You reached Stockholm 3 hours and 27 minutes after the scheduled arrival. Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 250 per passenger (1 passenger, EUR 250 in total).\n\nWe will transfer EUR 250 to the account ending in 4925 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:00:52Z",
+  "checksum": "7fb653d425bd78f8f6f037441791058aadacc69d42119e6c56c0b710d4284e86"
+}

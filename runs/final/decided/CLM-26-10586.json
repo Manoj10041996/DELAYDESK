@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:03:35Z",
+  "claim_id": "CLM-26-10586",
+  "decision": {
+    "claim_id": "CLM-26-10586",
+    "outcome": "PAY",
+    "reason": "ELIGIBLE_CANCELLATION",
+    "passengers_compensated": 1,
+    "compensation_eur": 400.0,
+    "care_eur": 198.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-11-13, claim received on 2026-11-20",
+      "Replacement CVR 172 2026-11-14 left 1444 minutes after the original departure and arrived 1438 minutes late",
+      "Cancellation notice 125 minutes (0.1 days) before departure",
+      "CVR 172 2026-11-13: station code 41",
+      "this cause is not extraordinary",
+      "LIS to VIE: 2305.0 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10586",
+      "outcome": "PAY",
+      "reason": "ELIGIBLE_CANCELLATION",
+      "passengers_compensated": 1,
+      "compensation_eur": 400.0,
+      "care_eur": 198.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-13, claim received on 2026-11-20",
+        "Replacement CVR 172 2026-11-14 left 1444 minutes after the original departure and arrived 1438 minutes late",
+        "Cancellation notice 125 minutes (0.1 days) before departure",
+        "CVR 172 2026-11-13: station code 41",
+        "this cause is not extraordinary",
+        "LIS to VIE: 2305.0 km"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "e493af46b74e8945b779ebce17ae72afcda8f6c158d8c9f6fb5c1e338553282a"
+  },
+  "checksum": "ea8f520447dd53cbc9fc107261cc26c7bdbeda4f6473b3ef469a1dc9dd6139d8"
+}

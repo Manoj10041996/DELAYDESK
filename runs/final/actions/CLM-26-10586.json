@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10586",
+  "decision": "ea8f520447dd53cbc9fc107261cc26c7bdbeda4f6473b3ef469a1dc9dd6139d8",
+  "payout": "d226b82c9146948066b720a7d43e18ec833ae2bdf27f963bf5e53da7955c9963",
+  "payments": [
+    {
+      "key": "CLM-26-10586|6VA754|1|COMPENSATION",
+      "passenger": "Ryan Clarke",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 400.0
+    },
+    {
+      "key": "CLM-26-10586|6VA754|1|CARE",
+      "passenger": "Ryan Clarke",
+      "pax_no": 1,
+      "kind": "CARE",
+      "amount_eur": 198.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10586|6VA754|1|COMPENSATION",
+    "CLM-26-10586|6VA754|1|CARE"
+  ],
+  "letter": {
+    "to": "ryan.clarke@gmx.at",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10586: compensation approved",
+    "body": "Dear Ryan Clarke,\n\nThank you for your claim about flight CVR 172 on 13 November 2026, Lisbon to Vienna.\n\nWe have checked our operational records. Your flight was cancelled. Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 400 per passenger (1 passenger, EUR 400 in total). We will also reimburse EUR 198 of your expenses, as set out below.\n\nCompensation: EUR 400\nExpenses: EUR 198\nTotal: EUR 598\n\nWe will transfer EUR 598 to the account ending in 8408 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:03:38Z",
+  "checksum": "db7c40de018f8609759a32eda4056473cf53d2e51d1b6c69720b7774e6c1a0aa"
+}

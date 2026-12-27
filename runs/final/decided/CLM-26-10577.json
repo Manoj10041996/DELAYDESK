@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:03:12Z",
+  "claim_id": "CLM-26-10577",
+  "decision": {
+    "claim_id": "CLM-26-10577",
+    "outcome": "DENY",
+    "reason": "REROUTE_WITHIN_LIMITS",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-10-12, claim received on 2026-10-20",
+      "Replacement CVR 143 2026-10-12 left 45 minutes after the original departure and arrived 95 minutes late",
+      "Cancellation notice 125 minutes (0.1 days) before departure"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10577",
+      "outcome": "DENY",
+      "reason": "REROUTE_WITHIN_LIMITS",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-10-12, claim received on 2026-10-20",
+        "Replacement CVR 143 2026-10-12 left 45 minutes after the original departure and arrived 95 minutes late",
+        "Cancellation notice 125 minutes (0.1 days) before departure"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "d7cb26a485f062adff53dca0558fec95e2d4fff9408d02362eef451f37ca3136"
+  },
+  "checksum": "153d13cb9de8c554b5111b0871ad428a7f27dcbd6227fc50535577c61d98fea0"
+}

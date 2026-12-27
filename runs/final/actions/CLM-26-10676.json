@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10676",
+  "decision": "68415af29abf016f1d979f242ce676c32f2b70e14d266ac0fb7a065671384487",
+  "payout": "09c52e13541476f0c8087d2268ab9ad68e7e40110159eebe2253d1cdb8b8b112",
+  "payments": [
+    {
+      "key": "CLM-26-10676|P4GUVN|1|COMPENSATION",
+      "passenger": "Chloe Thompson",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 400.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10676|P4GUVN|1|COMPENSATION"
+  ],
+  "letter": {
+    "to": "chloe.thompson@gmail.com",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10676: compensation approved",
+    "body": "Dear Chloe Thompson,\n\nThank you for your claim about flight CVR 291 on 20 October 2026, Vienna to Larnaca.\n\nWe have checked our operational records. You reached Larnaca 3 hours and 42 minutes after the scheduled arrival. Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 400 per passenger (1 passenger, EUR 400 in total).\n\nWe will transfer EUR 400 to the account ending in 5991 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:07:57Z",
+  "checksum": "f1d258a9d69d853d1fee0053ea749810b865e19d9e418e6bb6ceb4eab4d48ea8"
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10484",
+  "decision": "9da9af91a798b264038e489bf553725d0d57af6a84aee1611aa08375bcacf819",
+  "payout": "558c823211b1c90be1c2e77835e7234d872a2dc276b76182cf9339d4119dab74",
+  "payments": [
+    {
+      "key": "CLM-26-10484|CAMNH3|1|COMPENSATION",
+      "passenger": "Julien Laurent",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 250.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10484|CAMNH3|1|COMPENSATION"
+  ],
+  "letter": {
+    "to": "julien.laurent@web.de",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10484: compensation approved",
+    "body": "Dear Julien Laurent,\n\nThank you for your claim about flight CVR 121 on 3 November 2026, Vienna to Paris.\n\nWe have checked our operational records. You reached Paris 3 hours and 25 minutes after the scheduled arrival. Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 250 per passenger (1 passenger, EUR 250 in total).\n\nWe will transfer EUR 250 to the account ending in 6345 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T15:58:46Z",
+  "checksum": "0e68b3644807a71708712fdf3522d491857079f7215ffa455d4b99b65f2dc50c"
+}

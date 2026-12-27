@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:01:22Z",
+  "claim_id": "CLM-26-10541",
+  "decision": {
+    "claim_id": "CLM-26-10541",
+    "outcome": "PAY",
+    "reason": "ELIGIBLE_DELAY",
+    "passengers_compensated": 1,
+    "compensation_eur": 250.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-11-25, claim received on 2026-12-01",
+      "Arrived 192 minutes after the original schedule at MXP",
+      "CVR 183 2026-11-25: station code 41",
+      "this cause is not extraordinary",
+      "VIE to MXP: 656.4 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10541",
+      "outcome": "PAY",
+      "reason": "ELIGIBLE_DELAY",
+      "passengers_compensated": 1,
+      "compensation_eur": 250.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-25, claim received on 2026-12-01",
+        "Arrived 192 minutes after the original schedule at MXP",
+        "CVR 183 2026-11-25: station code 41",
+        "this cause is not extraordinary",
+        "VIE to MXP: 656.4 km"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "5e4f099513225342e6169b52238251c5ae0f9f93c61ccb0c9212580277a75758"
+  },
+  "checksum": "9304970762bf89eebccc71d99ca82d16afbd66bc6f9276d28ff2aa01113617ed"
+}

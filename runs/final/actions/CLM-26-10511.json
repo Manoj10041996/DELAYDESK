@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10511",
+  "decision": "cb801e0e2d2cd1f76f5589520863ae3316d796d8aed42881ca0f78fd4001fda2",
+  "payout": "d3642bcbd9209df2040934d09c80b61d87a951bdd877be8e92cf564550aabf7d",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": "megan.thompson@outlook.com",
+    "problem": null,
+    "template": "T2",
+    "subject": "Your claim CLM-26-10511: our decision",
+    "body": "Dear Megan Thompson,\n\nThank you for your claim about flight CVR 343 on 1 November 2026.\n\nWe are sorry, but we cannot pay compensation, for this reason: You reached London 2 hours and 57 minutes after the scheduled arrival. Compensation starts at a delay of 3 hours at arrival. (Articles 5 and 7 of Regulation (EC) No 261/2004, as interpreted by the Court of Justice in joined cases C-402/07 and C-432/07.)\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T15:59:50Z",
+  "checksum": "cee108bb5eaea2b3576fa528fc9cf5c77cbf6de02c6b325b25b8713f033e215f"
+}

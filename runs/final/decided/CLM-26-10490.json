@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T15:59:04Z",
+  "claim_id": "CLM-26-10490",
+  "decision": {
+    "claim_id": "CLM-26-10490",
+    "outcome": "CARE_ONLY",
+    "reason": "EXTRAORDINARY_WEATHER",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 185.0,
+    "officer_reviewed": true,
+    "officer_action": "approve",
+    "evidence": [
+      "Flight on 2026-12-01, claim received on 2026-12-05",
+      "Replacement CVR 181 2026-12-02 left 1440 minutes after the original departure and arrived 1434 minutes late",
+      "Cancellation notice 125 minutes (0.1 days) before departure",
+      "CVR 181 2026-12-01: station code 71",
+      "ATFM regulation LOWW01A (W) at LOWW; METAR LOWW shows FG"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10490",
+      "outcome": "CARE_ONLY",
+      "reason": "EXTRAORDINARY_WEATHER",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 185.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-12-01, claim received on 2026-12-05",
+        "Replacement CVR 181 2026-12-02 left 1440 minutes after the original departure and arrived 1434 minutes late",
+        "Cancellation notice 125 minutes (0.1 days) before departure",
+        "CVR 181 2026-12-01: station code 71",
+        "ATFM regulation LOWW01A (W) at LOWW; METAR LOWW shows FG"
+      ],
+      "letter": null
+    },
+    "officer": {
+      "revision": "871807e66ed6abbcceeb37a4c32c4f0ad49463d2f92d9bc0c908b1cf6dbe6052",
+      "note": null,
+      "at": "2026-12-27T15:59:04Z",
+      "action": "approve",
+      "decision": {
+        "claim_id": "CLM-26-10490",
+        "outcome": "CARE_ONLY",
+        "reason": "EXTRAORDINARY_WEATHER",
+        "passengers_compensated": 0,
+        "compensation_eur": 0.0,
+        "care_eur": 185.0,
+        "officer_reviewed": false,
+        "officer_action": null,
+        "evidence": [
+          "Flight on 2026-12-01, claim received on 2026-12-05",
+          "Replacement CVR 181 2026-12-02 left 1440 minutes after the original departure and arrived 1434 minutes late",
+          "Cancellation notice 125 minutes (0.1 days) before departure",
+          "CVR 181 2026-12-01: station code 71",
+          "ATFM regulation LOWW01A (W) at LOWW; METAR LOWW shows FG"
+        ],
+        "letter": null
+      }
+    },
+    "matrix": {
+      "evaluated": true,
+      "pause": true,
+      "triggers": [
+        {
+          "rule": "A2",
+          "detail": "Compensation is refused or reduced because of extraordinary circumstances",
+          "certain": true
+        }
+      ],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "871807e66ed6abbcceeb37a4c32c4f0ad49463d2f92d9bc0c908b1cf6dbe6052"
+  },
+  "checksum": "22bb9723a2fd6a3e1c2dde0d9ecf3855d7fff9464c0c65b7a9a3d4645a7e4720"
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10607",
+  "decision": "a1457c3b297b35438db56814fd1ca7a3441ec8897f93732d17c951a96282fe26",
+  "payout": "60a7baec44535b76faef5c817ca33b24d84c858905c053067825972026dab565",
+  "payments": [
+    {
+      "key": "CLM-26-10607|ZE5DR7|1|CARE",
+      "passenger": "Ananya Reddy",
+      "pax_no": 1,
+      "kind": "CARE",
+      "amount_eur": 19.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10607|ZE5DR7|1|CARE"
+  ],
+  "letter": {
+    "to": "ananya.reddy@yahoo.com",
+    "problem": null,
+    "template": "T3",
+    "subject": "Your claim CLM-26-10607: our decision",
+    "body": "Dear Ananya Reddy,\n\nWe can only write in German or English, so this letter is in English.\n\nFlight CVR 402 on 3 December 2026 was delayed because of bad weather. This is an extraordinary circumstance under Article 5(3) of Regulation (EC) No 261/2004 that could not have been avoided even with all reasonable measures, so compensation is not due.\n\nYour right to care still applies. We will reimburse EUR 19 of your meal and accommodation costs.\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:04:55Z",
+  "checksum": "b72fc257c59b2e6ceb15f515d217b14fe08f18d59e345d9a37055b4f902f0406"
+}

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:03:56Z",
+  "claim_id": "CLM-26-10592",
+  "decision": {
+    "claim_id": "CLM-26-10592",
+    "outcome": "PAY",
+    "reason": "ELIGIBLE_DELAY",
+    "passengers_compensated": 1,
+    "compensation_eur": 400.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-11-07, claim received on 2026-11-16",
+      "Arrived 230 minutes after the original schedule at TFS",
+      "CVR 301 2026-11-07: station code 41",
+      "this cause is not extraordinary",
+      "VIE to TFS: 3613.4 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10592",
+      "outcome": "PAY",
+      "reason": "ELIGIBLE_DELAY",
+      "passengers_compensated": 1,
+      "compensation_eur": 400.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-07, claim received on 2026-11-16",
+        "Arrived 230 minutes after the original schedule at TFS",
+        "CVR 301 2026-11-07: station code 41",
+        "this cause is not extraordinary",
+        "VIE to TFS: 3613.4 km"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "c8364e57cecad4c201398e892e4f8375e5a79a5f1dfddde868b5967016fa78c0"
+  },
+  "checksum": "963d836fff7235231723d067d7d2486eb0fdfd8cb4039c873d65b167e3c61c96"
+}

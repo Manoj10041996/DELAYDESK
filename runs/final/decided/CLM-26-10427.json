@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T15:56:56Z",
+  "claim_id": "CLM-26-10427",
+  "decision": {
+    "claim_id": "CLM-26-10427",
+    "outcome": "NEED_INFO",
+    "reason": "INVALID_BANK_DETAILS",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-12-02, claim received on 2026-12-10",
+      "Arrived 215 minutes after the original schedule at TLV",
+      "CVR 361 2026-12-02: station code 41",
+      "this cause is not extraordinary",
+      "VIE to TLV: 2361.3 km",
+      "Would be payable, but: The IBAN fails its checksum"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10427",
+      "outcome": "NEED_INFO",
+      "reason": "INVALID_BANK_DETAILS",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-12-02, claim received on 2026-12-10",
+        "Arrived 215 minutes after the original schedule at TLV",
+        "CVR 361 2026-12-02: station code 41",
+        "this cause is not extraordinary",
+        "VIE to TLV: 2361.3 km",
+        "Would be payable, but: The IBAN fails its checksum"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "9b37a5b5447a997b11afca76935fe86e78773783939eae5d3b48dbb8a2a1c592"
+  },
+  "checksum": "e7fa12c2e7124efd874ed35dce6f492bdd54bb86a7a5a02f18efebe616778bb9"
+}

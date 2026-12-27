@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:06:10Z",
+  "claim_id": "CLM-26-10640",
+  "decision": {
+    "claim_id": "CLM-26-10640",
+    "outcome": "PAY",
+    "reason": "ELIGIBLE_DENIED_BOARDING",
+    "passengers_compensated": 1,
+    "compensation_eur": 250.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-10-23, claim received on 2026-10-31",
+      "Replacement CVR 181 2026-10-24 left 1443 minutes after the original departure and arrived 1437 minutes late",
+      "VIE to FCO: 778.8 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10640",
+      "outcome": "PAY",
+      "reason": "ELIGIBLE_DENIED_BOARDING",
+      "passengers_compensated": 1,
+      "compensation_eur": 250.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-10-23, claim received on 2026-10-31",
+        "Replacement CVR 181 2026-10-24 left 1443 minutes after the original departure and arrived 1437 minutes late",
+        "VIE to FCO: 778.8 km"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "df840d8787694fac85b291326398903887f9f0f31d470cec3164b251b2069ddd"
+  },
+  "checksum": "4b45fce0ad5961f84ab61c063fbb94e240ccec5c36357393a774f6af9444d2bc"
+}

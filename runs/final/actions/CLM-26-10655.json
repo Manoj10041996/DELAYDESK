@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10655",
+  "decision": "da38849309df444f410abd67c578aa4fa997a6f31f061a39610f58e6d3474af2",
+  "payout": "4f6a40d320a16892f53a97c11b741b5addff1dda2dbbd71f5838e01a1fde5fa2",
+  "payments": [
+    {
+      "key": "CLM-26-10655|JXVQ6D|1|COMPENSATION",
+      "passenger": "Aisha Gupta",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 300.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10655|JXVQ6D|1|COMPENSATION"
+  ],
+  "letter": {
+    "to": "aisha.gupta@gmail.com",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10655: compensation approved",
+    "body": "Dear Aisha Gupta,\n\nThank you for your claim about flight CVR 401 on 11 November 2026, Vienna to New Delhi.\n\nWe have checked our operational records. You reached New Delhi 3 hours and 32 minutes after the scheduled arrival. Because the delay was under 4 hours on a journey of more than 3,500 km, the amount is reduced by half (Article 7(2)(c)). Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 300 per passenger (1 passenger, EUR 300 in total).\n\nWe will transfer EUR 300 to the account ending in 8489 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:07:20Z",
+  "checksum": "c4fa5e1b1ded21c5c4cb7ab2d05aeffa6c0432fe823b69e7fbdf3968358e3d08"
+}

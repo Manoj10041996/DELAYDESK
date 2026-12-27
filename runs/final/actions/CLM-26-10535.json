@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10535",
+  "decision": "d35bf9a885049775fdbc96ab2aac82d030ceae2ebdfd4f8570594b4d0b532176",
+  "payout": "1fe001efffe9b106155d0c8271c3db4cd22d8c4b0bf62ecf3461dfc2092756d8",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": "andrei.kowalski@outlook.com",
+    "problem": null,
+    "template": "T2",
+    "subject": "Your claim CLM-26-10535: our decision",
+    "body": "Dear Andrei Kowalski,\n\nThank you for your claim about flight CVR 103 on 4 November 2026.\n\nWe are sorry, but we cannot pay compensation, for this reason: You reached Frankfurt am Main 2 hours and 59 minutes after the scheduled arrival. Compensation starts at a delay of 3 hours at arrival. (Articles 5 and 7 of Regulation (EC) No 261/2004, as interpreted by the Court of Justice in joined cases C-402/07 and C-432/07.)\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:01:05Z",
+  "checksum": "1993b07fe757bb15c63bdae5f65d089cfd3a78f679641bd69958040b8df4ab70"
+}

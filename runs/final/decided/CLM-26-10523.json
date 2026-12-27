@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:00:22Z",
+  "claim_id": "CLM-26-10523",
+  "decision": {
+    "claim_id": "CLM-26-10523",
+    "outcome": "DENY",
+    "reason": "EXTRAORDINARY_ATC",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 0.0,
+    "officer_reviewed": true,
+    "officer_action": "approve",
+    "evidence": [
+      "Flight on 2026-09-18, claim received on 2026-10-01",
+      "Arrived 248 minutes after the original schedule at MAD",
+      "CVR 161 2026-09-18: station code 82",
+      "ATFM regulation LFMM18G (I) at LFMM",
+      "VIE to MAD: 1805.3 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10523",
+      "outcome": "DENY",
+      "reason": "EXTRAORDINARY_ATC",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-09-18, claim received on 2026-10-01",
+        "Arrived 248 minutes after the original schedule at MAD",
+        "CVR 161 2026-09-18: station code 82",
+        "ATFM regulation LFMM18G (I) at LFMM",
+        "VIE to MAD: 1805.3 km"
+      ],
+      "letter": null
+    },
+    "officer": {
+      "revision": "236068e36f8d6dac534e1373c628905396de067f6130da9a4aef53b9bfa7e5f1",
+      "note": null,
+      "at": "2026-12-27T16:00:22Z",
+      "action": "approve",
+      "decision": {
+        "claim_id": "CLM-26-10523",
+        "outcome": "DENY",
+        "reason": "EXTRAORDINARY_ATC",
+        "passengers_compensated": 0,
+        "compensation_eur": 0.0,
+        "care_eur": 0.0,
+        "officer_reviewed": false,
+        "officer_action": null,
+        "evidence": [
+          "Flight on 2026-09-18, claim received on 2026-10-01",
+          "Arrived 248 minutes after the original schedule at MAD",
+          "CVR 161 2026-09-18: station code 82",
+          "ATFM regulation LFMM18G (I) at LFMM",
+          "VIE to MAD: 1805.3 km"
+        ],
+        "letter": null
+      }
+    },
+    "matrix": {
+      "evaluated": true,
+      "pause": true,
+      "triggers": [
+        {
+          "rule": "A2",
+          "detail": "Compensation is refused or reduced because of extraordinary circumstances",
+          "certain": true
+        }
+      ],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "236068e36f8d6dac534e1373c628905396de067f6130da9a4aef53b9bfa7e5f1"
+  },
+  "checksum": "ac8a1651df4d83f9493753d492740cdfd49debf093857e323fb92a691be9c394"
+}

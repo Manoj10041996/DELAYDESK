@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10619",
+  "decision": "02415af1aa5c19a6268591b09777c853817b10b0960262819facb0f14652e9b7",
+  "payout": "900e6507f3bd4402bec69e5ee6cf3803547f6b1669cd06483965779c7c5feb88",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": "emily.bennett@yahoo.com",
+    "problem": null,
+    "template": "T3",
+    "subject": "Your claim CLM-26-10619: our decision",
+    "body": "Dear Emily Bennett,\n\nFlight CVR 292 on 3 November 2026 was delayed because of a security incident. This is an extraordinary circumstance under Article 5(3) of Regulation (EC) No 261/2004 that could not have been avoided even with all reasonable measures, so compensation is not due.\n\nYour right to care still applies. If you paid for meals or a hotel while you waited, please send us the receipts.\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:05:21Z",
+  "checksum": "b061123493aecb146693ca1db8af698889317ba431f48e71d319753a5840f767"
+}

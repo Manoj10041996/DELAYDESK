@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10508",
+  "decision": "b0d2e7bb22cda4993872e47e0d8ad577ea85c0c740d6cf5aeea954477ea1b8ab",
+  "payout": "e2b28cc39a6724ff301b5b5ab61f624c704409273c4de9e73088bd4c84c41443",
+  "payments": [
+    {
+      "key": "CLM-26-10508|G36HMG|1|COMPENSATION",
+      "passenger": "Ryan Clarke",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 600.0
+    },
+    {
+      "key": "CLM-26-10508|G36HMG|2|COMPENSATION",
+      "passenger": "Emily Clarke",
+      "pax_no": 2,
+      "kind": "COMPENSATION",
+      "amount_eur": 600.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10508|G36HMG|1|COMPENSATION",
+    "CLM-26-10508|G36HMG|2|COMPENSATION"
+  ],
+  "letter": {
+    "to": "ryan.clarke@gmx.at",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10508: compensation approved",
+    "body": "Dear Ryan Clarke,\n\nThank you for your claim about flight CVR 451 on 26 September 2026, Vienna to New York.\n\nWe have checked our operational records. You reached New York 4 hours and 22 minutes after the scheduled arrival. Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 600 per passenger (2 passengers, EUR 1200 in total).\n\nWe will transfer EUR 1200 to the account ending in 3940 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T15:59:42Z",
+  "checksum": "909e3f59d83db807e8d7756fb5e27ca918be614fe9148b46c8111af3ceb1bed7"
+}

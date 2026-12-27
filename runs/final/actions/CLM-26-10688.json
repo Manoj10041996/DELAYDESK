@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10688",
+  "decision": "77f3429803c73d61e4199c75539bed38ab3935082e60883fe2a3a31df1dbf33b",
+  "payout": "e9ba809b9cde23c841eef9e0ffe3e7c403bde78d8e3207dc0c39338c3a9f6e69",
+  "payments": [
+    {
+      "key": "CLM-26-10688|DGL52T|1|COMPENSATION",
+      "passenger": "Liam Hughes",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 250.0
+    },
+    {
+      "key": "CLM-26-10688|DGL52T|2|COMPENSATION",
+      "passenger": "James Hughes",
+      "pax_no": 2,
+      "kind": "COMPENSATION",
+      "amount_eur": 250.0
+    },
+    {
+      "key": "CLM-26-10688|DGL52T|3|COMPENSATION",
+      "passenger": "Emily Hughes",
+      "pax_no": 3,
+      "kind": "COMPENSATION",
+      "amount_eur": 250.0
+    },
+    {
+      "key": "CLM-26-10688|DGL52T|4|COMPENSATION",
+      "passenger": "Oliver Hughes",
+      "pax_no": 4,
+      "kind": "COMPENSATION",
+      "amount_eur": 250.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10688|DGL52T|1|COMPENSATION",
+    "CLM-26-10688|DGL52T|2|COMPENSATION",
+    "CLM-26-10688|DGL52T|3|COMPENSATION",
+    "CLM-26-10688|DGL52T|4|COMPENSATION"
+  ],
+  "letter": {
+    "to": "liam.hughes@gmx.at",
+    "problem": null,
+    "template": "T1",
+    "subject": "Your claim CLM-26-10688: compensation approved",
+    "body": "Dear Liam Hughes,\n\nThank you for your claim about flight CVR 191 on 31 October 2026, Vienna to Athens.\n\nWe have checked our operational records. You reached Athens 3 hours and 49 minutes after the scheduled arrival. Under Regulation (EC) No 261/2004, Article 7, you are entitled to compensation of EUR 250 per passenger (4 passengers, EUR 1000 in total).\n\nWe will transfer EUR 1000 to the account ending in 1911 within 7 working days.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:08:35Z",
+  "checksum": "6fbfc364dee160873b8890710277dd6edec17ce823f3ada355d7d94c2c9c62e8"
+}

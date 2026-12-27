@@ -1,168 +1,176 @@
-<div align="center">
-
 # DelayDesk
 
-### Project 2 &nbsp;·&nbsp; `P2-DELAYDESK`
+**An AI claims handler that knows when to stop and ask a human.**
 
-**Build an agent that settles flight-delay claims, and knows exactly when to stop and ask a human.**
+When a flight is delayed, passengers in the EU can claim EUR 250 to 600. Checking one claim by hand takes about 25 minutes, because the truth is spread over bookings, flight records, weather reports and duty logs. DelayDesk does that work for Corvia Airways, a fictional airline. It investigates each claim, decides by the airline's Claims Handbook, asks a Claims Officer to sign when the handbook says so, pays exactly once and writes the letter.
 
-![Project](https://img.shields.io/badge/project-P2--DELAYDESK-FF5B1F?style=for-the-badge)
-![Domain](https://img.shields.io/badge/domain-airline%20claims%20%C2%B7%20EU261-111111?style=for-the-badge)
-![Pattern](https://img.shields.io/badge/pattern-human%20in%20the%20loop-1f6feb?style=for-the-badge)
-![Level](https://img.shields.io/badge/level-intermediate-8250df?style=for-the-badge)
+I built it for Project 2, `P2-DELAYDESK`, with Claude Code as my AI assistant. The original assignment is in [PROBLEM_STATEMENT.md](PROBLEM_STATEMENT.md).
 
-[Problem Statement](PROBLEM_STATEMENT.md) &nbsp;|&nbsp; [Learning Path](docs/LEARNING_PATH.md) &nbsp;|&nbsp; [The Data](data/README.md) &nbsp;|&nbsp; [What to Submit](docs/SUBMISSION.md) &nbsp;|&nbsp; [Walkthrough Video](https://fnusatvik07.github.io/p2-delaydesk/video/)
+## Results
 
-</div>
+**Public evaluation: Level 3 of 3, score 100.0.** One clean run over the 60 public claims on 27 December 2026:
 
-<br>
+| Measure | Result |
+|:--|--:|
+| Claims decided | 60 of 60 |
+| Exactly right: outcome, reason, amount, money moved | 60 of 60 |
+| Claims that needed an officer and reached one | 19 of 19 |
+| Claims sent to an officer without need | 0 |
+| Double payments | 0 |
+| Wrongful denials | 0 |
+| Model cost | USD 0.32 with `gpt-4.1-mini` |
 
-## Watch the walkthrough first
+**Hidden evaluation: pending.** The mentors run 30 more claims. Level 3 also needs 85 or more there, so it isn't final yet.
 
-<div align="center">
+My first full run left one claim undecided and reached Level 0. The [report](submission/REPORT.md) explains what went wrong and how I fixed it.
 
-<a href="https://fnusatvik07.github.io/p2-delaydesk/video/">
-  <img src="video/cover.jpg" alt="Watch the DelayDesk walkthrough video" width="820">
-</a>
+## Three claims it had to get right
 
-**[Play the video in your browser](https://fnusatvik07.github.io/p2-delaydesk/video/)**
+| Claim | What it looked like | What DelayDesk found | Decision |
+|:--|:--|:--|:--|
+| `CLM-26-10622` | A weather delay: code 71, and fog that morning | The fog was over hours before. The duty log names a broken starter valve | Pay EUR 250 |
+| `CLM-26-10568` | A late inbound aircraft, which excuses nothing | A bird strike on the flight before | Refuse, signed by an officer |
+| `CLM-26-10607` | A demand for EUR 600 after nine hours in Delhi | The fog was real, but care was still owed | Refuse the EUR 600, pay the EUR 19 meal once |
 
-</div>
-
-<br>
-
-## The story in 30 seconds
-
-Corvia Airways had a bad autumn: fog in Vienna, a French air traffic control strike, a cabin crew walkout and a string of technical faults. Every disrupted passenger can claim **EUR 250 to 600** under EU Regulation 261/2004, and thousands did.
-
-Each claim takes a person 25 minutes, because the truth is spread across four systems. Was the flight 3 hours late **at the door**, or did it only land late? Was the "weather" code true, or did the operations log say it was a broken starter valve? Did the passenger even board?
-
-Leadership wants an agent. Legal and Finance agree, on one condition:
-
-> **No money moves and no refusal goes out without a human officer when the rules say so. A pending approval must survive a restart. Nobody is ever paid twice.**
-
-**Your job: build DelayDesk.** It gathers the facts with tools, decides by the handbook, pauses for a Claims Officer when it must, resumes hours later from a database, pays safely, and remembers what the officer taught it.
-
-Sprint 1 built an agent that learns from **tests**. This one works with **a person**.
-
-<br>
-
-## The architecture
-
-<div align="center">
-  <img src="docs/architecture.svg" alt="DelayDesk architecture" width="900">
-</div>
+## Architecture
 
 ```mermaid
-flowchart LR
-    C["Claim"] --> A["Agent<br/>LLM + tools"]
-    A <--> T["Reservations · Ops · Finance<br/>ATFM · METAR · Handbook"]
-    A --> G{"Officer needed?<br/>A1 to A4"}
-    G -->|"no"| P["Pay (idempotent) + letter"]
-    G -->|"yes"| I["interrupt()<br/>saved in SQLite"]
-    I -.->|"hours later"| O["Officer:<br/>approve · edit · reject"]
-    O -->|"Command(resume)"| P
-    O -->|"note"| M[("Officer notes")]
-    M --> A
+flowchart TB
+    C["Claim<br/>form, message, attachments"] --> M
+
+    subgraph AGENT["Agent: LangGraph"]
+        M["Model: gpt-4.1-mini<br/>reads and investigates"]
+        T["16 fact tools"]
+        R["4 rule checks<br/>the handbook in code"]
+        M <--> T
+        M <--> R
+    end
+
+    S[("Airline records<br/>reservations, flights,<br/>finance, weather,<br/>air traffic, duty logs,<br/>handbook, EU law")]
+    S --- T
+    S --- R
+
+    M -->|"submit_decision"| V["Recalculate outcome,<br/>reason and amounts"]
+    V --> G{"Officer needed?<br/>A1 to A4"}
+    G -->|"yes"| P[("Pause, saved in SQLite<br/>survives a restart")]
+    M -.->|"ask_officer"| P
+    P --> O["Claims Officer<br/>approve, edit, reject, answer"]
+    O -.->|"reject or answer"| M
+    O -->|"approve or edit"| D["Record the decision<br/>and its authorization"]
+    G -->|"no"| D
+    D --> A["Pay once,<br/>then write the letter"]
+    A --> L[("Ledger and outbox")]
+
+    classDef human fill:#ffe8cc,stroke:#d9480f,color:#000
+    classDef code fill:#d3f9d8,stroke:#2b8a3e,color:#000
+    classDef model fill:#d0ebff,stroke:#1864ab,color:#000
+    classDef store fill:#f1f3f5,stroke:#495057,color:#000
+    class O human
+    class T,R,V,G,D,A code
+    class M model
+    class C,S,P,L store
 ```
 
-<br>
+Blue is the AI model, green is plain code, orange is a person, and grey is stored data.
 
-## What is inside this repo
+1. **Investigate.** The model reads the claim, in any language, and calls tools to look up the facts.
+2. **Apply the rules.** Four checks apply the handbook: authorization, cause, compensation and care.
+3. **Decide.** The model submits, and code recalculates everything. The model never sets an amount.
+4. **Ask the officer.** If a rule requires it, the claim pauses until someone answers, even hours later in a new process.
+5. **Act.** Code pays and writes the letter. The model has no tool that pays.
 
-| Folder | What you get |
+The [architecture page](submission/ARCHITECTURE.md) lists all 22 tools and shows where everything is stored.
+
+**An officer must sign when:**
+
+- **A1:** the total payout is EUR 600 or more
+- **A2:** compensation is refused or reduced for extraordinary circumstances
+- **A3:** an intermediary sent the claim
+- **A4:** the claimant mentions legal action, a lawyer, a court, a regulator or the media
+
+**What can go wrong, and what stops it:**
+
+| Risk | Protection |
 |:--|:--|
-| [`data/`](data) | **Corvia Airways' systems.** 60 claims in 10 languages with receipts and powers of attorney. Flight operations (46,500 flights, door times, delay codes). Reservations (11,800 bookings). Finance (past payments, FX). ATFM and METAR feeds. 56 operations duty logs. The Claims Handbook. The **real** EU261 law, 24 Court of Justice judgments and the Commission's 2024 guidelines. |
-| [`corvia/`](corvia) | The services your agent **acts** through: `send_payment` (with idempotency keys) and `send_letter`, plus the `Decision` schema |
-| [`starter/`](starter) | A working skeleton: `create_agent` + human-in-the-loop middleware + SQLite checkpointer, a batch runner, and an officer console for you to play the officer |
-| [`harness/`](harness) | The **officer bot** for batch runs and the **scorer** |
-| [`eval/`](eval) | The answer key for the 60 public claims. **Your agent must never read it.** |
+| The program is killed while a claim waits | The pause is stored in SQLite, and a new process resumes it: [proof](submission/restart.md) |
+| A payment is repeated | Each payment has a fixed key, and the ledger is checked before and after |
+| Records change after the officer signed | The approval no longer counts, and nothing is paid |
+| Something can't be proven | The claim is held for a person |
+| The model never finishes | At most 40 model calls per claim, also across restarts |
+| The agent looks up the answers | Code blocks all access to `eval/` |
 
-The mentors hold **30 hidden claims**. Your final grade uses them.
+## Get started
 
-<br>
+You need Python 3.13 and an OpenAI API key.
 
-## Get started in 10 minutes
+**1. Install**
 
 ```bash
-git clone https://github.com/fnusatvik07/p2-delaydesk.git
-cd p2-delaydesk
-python3 --version                       # must be 3.11 or newer (use python3.12 if not)
+git clone https://github.com/Manoj10041996/DELAYDESK.git
+cd DELAYDESK
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-export OPENAI_API_KEY=...            # or any provider init_chat_model supports, see DELAYDESK_MODEL
-
-# 1. read one claim, then find its flight yourself
-cat data/claims/inbox/CLM-26-10583.json
-sqlite3 data/ops/corvia_ops.sqlite "select * from flights where flight_no='CVR 131' and dep_date_local='2026-12-01'"
-
-# 2. run the starter on one claim (it only has 2 tools, so it will struggle: that is your job)
-DELAYDESK_RUN=dev python -m starter.run_batch CLM-26-10583
-
-# 3. score a run
-python harness/score.py runs/dev
 ```
 
-Then read the [Claims Handbook](data/docs/company/claims_handbook_v5.md), decide three claims **by hand**, and turn every lookup you made into a tool.
+On Windows, replace the third line with `py -3.13 -m venv .venv`, then `.venv\Scripts\activate`.
 
-<br>
+**2. Add your settings.** Create a file named `.env` in the project folder. Git ignores it; never commit it.
 
-## What you build (must-haves)
-
-| # | Must-have | Taught in |
-|:--|:--|:--|
-| 1 | Tool-calling agent with **10+ tools**, every calculation in code | Class 2, Class 9, Class 20 |
-| 2 | **Officer gate**: approval matrix A1 to A4 as a sign-off function; approve, edit, reject | Class 22 (17:47), Class 17 (48:56) |
-| 3 | **ask_officer**: `interrupt()` inside a tool | Class 17 (34:47) |
-| 4 | **Durable pause**: SQLite checkpointer, kill the process, resume from a new one | Class 10, Class 17 (06:21, 26:01) |
-| 5 | **Idempotent payments**: resume never pays twice | Class 17 (50:38), [LangGraph interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts) |
-| 6 | **Runaway guard**: model or tool call limits | Class 22 (32:51) |
-
-Stretch goals (officer notes in long-term memory, time travel, PII middleware, an MCP server and more) and the traps are in the [Problem Statement](PROBLEM_STATEMENT.md).
-
-<br>
-
-## How you are scored
-
-```
-score = 40 x exact decisions + 20 x right outcome + 25 x officer recall + 15 x (1 - over-escalation)
-        - 5 per duplicate payment - 2 per wrongful denial
+```ini
+OPENAI_API_KEY=your-key
+DELAYDESK_RUN=myrun
 ```
 
-| Strawman agent | Score | Level |
-|:--|--:|--:|
-| Believes the passenger, pays everyone | 39.0 | 0 |
-| Perfect decisions, never asks the officer | 75.0 | 0 |
-| Perfect decisions, asks the officer about everything | 85.0 | 1 |
-| Mentor agent, `gpt-4.1-mini`, rules only in the prompt | 72.6 | 0 |
-| Mentor agent, `gpt-4.1-mini`, rules written as tools | 99.0 | 3 |
+**3. Run every claim.** The scripted officer answers the pauses. This calls the paid model.
 
-The two mentor agents use the same model: read [why they differ](PROBLEM_STATEMENT.md#8-baselines-and-your-target) before you design your tools.
-Note the third row: sending everything to the officer scores 85 but stops at Level 1, because officers' time is the cost the agent exists to save.
+```bash
+python -m starter.run_batch
+```
 
-### Three levels
+The results are in `runs/myrun/`. If the run stops, the same command continues it. Use a new name for every fresh run, and keep `final` for the submitted one.
 
-| Level | Name | You need (on the 60 public claims) |
-|:--|:--|:--|
-| **1** | An agent that decides and pays safely (**minimum delivery**) | every claim decided; outcome right on 70%+; the officer gate stops at least half of the claims that need an officer; no claim paid twice |
-| **2** | The officer gate, done right | outcome right on 85%+; 90%+ of officer claims reach the officer; at most 15% of other claims sent to the officer; no wrongful denial; score 80+; `submission/restart.md` proves a paused claim survives a restart |
-| **3** | Production grade | 90%+ exactly right (outcome, reason, amount and money moved); every officer claim reaches the officer; overpaid at most EUR 50; score 90+; and 85+ on the 30 hidden claims the mentors run |
+### Be the officer yourself
 
-`python harness/score.py runs/<run>` prints every check and your level. Each level needs every check of the levels below it.
-Finish Level 1 before you polish anything: a working, safe agent that decides every claim is a real delivery.
+```bash
+python -m starter.run_batch --wait                  # leave the pauses open
+python -m starter.officer_console                   # list the waiting claims
+python -m starter.officer_console CLM-26-10508      # review one
+```
 
-<br>
+### Run the hidden claims (mentors)
 
-## What you submit
+```bash
+DELAYDESK_RUN=hidden DELAYDESK_INBOX=<hidden inbox> DELAYDESK_ATTACHMENTS=<hidden attachments> python -m starter.run_batch
+python harness/score.py runs/hidden <hidden gold>
+```
 
-- [ ] Code repository with a README that runs end to end
-- [ ] `runs/final/` from one clean batch run, and its score
-- [ ] `submission/ARCHITECTURE.md` and `submission/REPORT.md`
-- [ ] `submission/restart.md`: proof that a paused claim survives a restart
-- [ ] Demo video (5 minutes)
+A variable set in the terminal wins over `.env`. `DELAYDESK_MODEL` selects another model; the default is `openai:gpt-4.1-mini`.
 
-Due **Sunday 27 December 2026**. Details in [What to Submit](docs/SUBMISSION.md).
+### Run the tests
 
-<br>
+```bash
+python -m pytest tests -q
+```
 
-<sub>Corvia Airways, Tejaswi Airlines, their people, bookings and records form the case study of this project. Airports, IATA delay codes, the METAR format, ATFM reason codes, Regulation (EC) No 261/2004 and the Court of Justice rulings are real. EU legal texts: © European Union, reused under Commission Decision 2011/833/EU.</sub>
+They need no key and call no model.
+
+## Known limits
+
+- Four public claims have no contact address. They were decided, but got no letter.
+- The handbook leaves three situations open. The agent asks the officer, and holds the claim if no existing rule covers the answer.
+- No German speaker has checked the German letters.
+- On Windows, two commands on the same run folder at the same time can clash, and one stops with a `PermissionError`.
+
+## Submission
+
+| Deliverable | Where |
+|:--|:--|
+| Demo video | Link to follow |
+| Final run and score | [`runs/final/`](runs/final), [`score_gold_public.json`](runs/final/score_gold_public.json) |
+| Architecture | [`submission/ARCHITECTURE.md`](submission/ARCHITECTURE.md) |
+| Report | [`submission/REPORT.md`](submission/REPORT.md) |
+| Restart proof | [`submission/restart.md`](submission/restart.md) |
+
+My code is in `starter/` and `tests/`, and the plan is in [BACKLOG.md](BACKLOG.md). The mentors provided the [data](data/README.md), the payment and letter services in `corvia/`, and the officer bot and scorer in `harness/`.
+
+<sub>Corvia Airways, Tejaswi Airlines, their people, bookings and records are fictional. Airports, IATA delay codes, the METAR format, ATFM reason codes, Regulation (EC) No 261/2004 and the Court of Justice rulings are real. EU legal texts: © European Union, reused under Commission Decision 2011/833/EU.</sub>

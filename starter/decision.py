@@ -8,9 +8,9 @@ from __future__ import annotations
 import json
 from typing import Annotated, Any, NotRequired, Optional
 
-from langchain.agents.middleware import AgentMiddleware, AgentState
+from langchain.agents.middleware import AgentMiddleware, AgentState, hook_config
 from langchain.tools import ToolRuntime, tool
-from langchain_core.messages import AIMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.types import Command, interrupt
 from pydantic import BaseModel, Field
 
@@ -255,13 +255,28 @@ class ClaimState(AgentState):
     held: NotRequired[Optional[str]]  # why a person must take over; the agent can't decide this claim any more
 
 
+REMINDERS = 2  # for the whole claim: they are counted in its saved messages, so a rerun doesn't allow more
+REMINDER = ("This claim is not decided yet: only submit_decision records a decision, and refusals and missing information need one too. "
+            "Finish the steps that are left, then call submit_decision.")
+
+
+def _reminders(values: dict) -> int:
+    return sum(m.content == REMINDER for m in values.get("messages") or [])
+
+
 class ValidatedDecision(AgentMiddleware):
     """Work out the decision when the model submits. List it after the officer gate: after_model hooks run last to first."""
     state_schema = ClaimState
 
+    @hook_config(can_jump_to=["model"])
     def after_model(self, state: ClaimState, runtime: Any) -> dict | None:
         last = state["messages"][-1]
         calls = getattr(last, "tool_calls", [])
+        if not calls:  # the model wants to stop. Without a decision it is only reminded: nothing is ever submitted for it
+            claim_id = state.get("claim_id")
+            if not claim_id or recorded_decision(claim_id) or hold_reason(state) or _reminders(state) >= REMINDERS:
+                return None
+            return {"messages": [HumanMessage(REMINDER)], "jump_to": "model"}
         submissions = [c for c in calls if c["name"] == "submit_decision"]
         questions = [c for c in calls if c["name"] == "ask_officer"]
         if not submissions:  # two questions at once would pause twice for the same thing
@@ -304,6 +319,10 @@ def conclude(agent, config: dict, claim_id: str) -> tuple[str, dict | str]:
             return "waiting", request["question"]
         return "waiting", f"sign-off ({', '.join(t['rule'] for t in state.values['validated']['matrix']['triggers']) or 'revision'})"
     if reason := hold_reason(state.values):
+        hold(claim_id, reason)
+        return "held", reason
+    if _reminders(state.values) >= REMINDERS:
+        reason = f"Unresolved: the agent never completed submit_decision, also after {REMINDERS} reminders"
         hold(claim_id, reason)
         return "held", reason
     validated = state.values.get("validated") or {}

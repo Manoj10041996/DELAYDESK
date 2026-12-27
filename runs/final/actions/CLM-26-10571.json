@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10571",
+  "decision": "5dfdf71209cf9adb9f201462f09d508bb51e319fef98a2a67ad8e120e539b8ed",
+  "payout": "f2f7c583d9af046db4636d40d3f9256246819768ba167940b7fdaaab3993dcb8",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": null,
+    "problem": "The claim came from an intermediary, and there is no address for it",
+    "template": null,
+    "subject": null,
+    "body": null,
+    "state": null
+  },
+  "completed_at": "2026-12-27T16:02:53Z",
+  "checksum": "c4c6ee6a577abfdd11ff8d3ebe725812a97bb4ad69d9b6707c055609a01ae634"
+}

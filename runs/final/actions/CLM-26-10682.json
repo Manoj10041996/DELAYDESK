@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10682",
+  "decision": "30ff713f4141dc92867dd47efd4655001664206be3150514dfb5890177378ac0",
+  "payout": "d304a0179779df6159434299a4fb21ece57b568b82edb426af2f4e8d1923e4b8",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": "ingrid.virtanen@yahoo.com",
+    "problem": null,
+    "template": "T2",
+    "subject": "Your claim CLM-26-10682: our decision",
+    "body": "Dear Ingrid Virtanen,\n\nThank you for your claim about flight CVR 201 on 23 November 2026.\n\nWe are sorry, but we cannot pay compensation, for this reason: Your flight was cancelled, but the replacement flight we offered left and arrived within the time limits set by law. (Article 5(1)(c) of Regulation (EC) No 261/2004.)\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:08:19Z",
+  "checksum": "6a5cce1b5c0f34d562a6c6808ce2775a7671423d902d8cca3fd9ac8d6ce4663f"
+}

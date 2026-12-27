@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10583",
+  "decision": "57ec62891c537be7dd2831a6ac70ea3b0749edae8ace166fd187b82b6078fde4",
+  "payout": "5771d1c0757fc1fe41b41f284146250edcd1785aa8bc82ccaa92ac6986d3fe66",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": "sophie.schmid@yahoo.com",
+    "problem": null,
+    "template": "T3",
+    "subject": "Your claim CLM-26-10583: our decision",
+    "body": "Dear Sophie Schmid,\n\nFlight CVR 131 on 1 December 2026 was delayed because of bad weather. This is an extraordinary circumstance under Article 5(3) of Regulation (EC) No 261/2004 that could not have been avoided even with all reasonable measures, so compensation is not due.\n\nYour right to care still applies. If you paid for meals or a hotel while you waited, please send us the receipts.\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:03:24Z",
+  "checksum": "16015e94fa92f73f77752a59152ed990de5e47c1faebbb1f961af8623e083f6c"
+}

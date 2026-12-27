@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:06:48Z",
+  "claim_id": "CLM-26-10649",
+  "decision": {
+    "claim_id": "CLM-26-10649",
+    "outcome": "PAY",
+    "reason": "ELIGIBLE_DELAY",
+    "passengers_compensated": 1,
+    "compensation_eur": 400.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-10-08, claim received on 2026-10-11",
+      "Arrived 186 minutes after the original schedule at DUB",
+      "CVR 281 2026-10-08: station code 41",
+      "this cause is not extraordinary",
+      "VIE to DUB: 1702.1 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10649",
+      "outcome": "PAY",
+      "reason": "ELIGIBLE_DELAY",
+      "passengers_compensated": 1,
+      "compensation_eur": 400.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-10-08, claim received on 2026-10-11",
+        "Arrived 186 minutes after the original schedule at DUB",
+        "CVR 281 2026-10-08: station code 41",
+        "this cause is not extraordinary",
+        "VIE to DUB: 1702.1 km"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "7924c2e5af6625d8af121902c7c301c6a68b61d8755a21f2341e2deac40138b2"
+  },
+  "checksum": "d96fdd45b87b79c5c4b82f1a698ec3c7f2379ad4502ad3e60bada8ae9e48b27f"
+}

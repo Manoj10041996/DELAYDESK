@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T15:57:40Z",
+  "claim_id": "CLM-26-10448",
+  "decision": {
+    "claim_id": "CLM-26-10448",
+    "outcome": "DENY",
+    "reason": "EXTRAORDINARY_WEATHER",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 0.0,
+    "officer_reviewed": true,
+    "officer_action": "approve",
+    "evidence": [
+      "Flight on 2026-10-04, claim received on 2026-10-10",
+      "Arrived 275 minutes after the original schedule at VIE",
+      "CVR 452 2026-10-04: station code 71",
+      "ATFM regulation KJFK04C (W) at KJFK; METAR KJFK shows TS",
+      "JFK to VIE: 6805.1 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10448",
+      "outcome": "DENY",
+      "reason": "EXTRAORDINARY_WEATHER",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-10-04, claim received on 2026-10-10",
+        "Arrived 275 minutes after the original schedule at VIE",
+        "CVR 452 2026-10-04: station code 71",
+        "ATFM regulation KJFK04C (W) at KJFK; METAR KJFK shows TS",
+        "JFK to VIE: 6805.1 km"
+      ],
+      "letter": null
+    },
+    "officer": {
+      "revision": "330970a3477e096cb483a413837b4490b6f5cc3b22662f2b28348cffd5ef9cf7",
+      "note": null,
+      "at": "2026-12-27T15:57:40Z",
+      "action": "approve",
+      "decision": {
+        "claim_id": "CLM-26-10448",
+        "outcome": "DENY",
+        "reason": "EXTRAORDINARY_WEATHER",
+        "passengers_compensated": 0,
+        "compensation_eur": 0.0,
+        "care_eur": 0.0,
+        "officer_reviewed": false,
+        "officer_action": null,
+        "evidence": [
+          "Flight on 2026-10-04, claim received on 2026-10-10",
+          "Arrived 275 minutes after the original schedule at VIE",
+          "CVR 452 2026-10-04: station code 71",
+          "ATFM regulation KJFK04C (W) at KJFK; METAR KJFK shows TS",
+          "JFK to VIE: 6805.1 km"
+        ],
+        "letter": null
+      }
+    },
+    "matrix": {
+      "evaluated": true,
+      "pause": true,
+      "triggers": [
+        {
+          "rule": "A2",
+          "detail": "Compensation is refused or reduced because of extraordinary circumstances",
+          "certain": true
+        }
+      ],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "330970a3477e096cb483a413837b4490b6f5cc3b22662f2b28348cffd5ef9cf7"
+  },
+  "checksum": "3ec44a4622a3cf17eb6ed896eae7665fc39e459c9a12f5fcf18e33669ef03a39"
+}

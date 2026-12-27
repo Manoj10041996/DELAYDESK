@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T15:58:31Z",
+  "claim_id": "CLM-26-10481",
+  "decision": {
+    "claim_id": "CLM-26-10481",
+    "outcome": "DENY",
+    "reason": "OPERATED_BY_PARTNER",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-10-13, claim received on 2026-10-20",
+      "Operated by TJW, not by Corvia"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10481",
+      "outcome": "DENY",
+      "reason": "OPERATED_BY_PARTNER",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-10-13, claim received on 2026-10-20",
+        "Operated by TJW, not by Corvia"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "c195c34b86e46eb1b92d289f97cf444d5d149f99a8c46f302338c03aaeec3132"
+  },
+  "checksum": "29bab12342c33a227446fcb2ed751d20bbe786492c2f6840b714456b1f92411c"
+}

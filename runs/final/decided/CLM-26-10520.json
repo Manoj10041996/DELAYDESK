@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:00:12Z",
+  "claim_id": "CLM-26-10520",
+  "decision": {
+    "claim_id": "CLM-26-10520",
+    "outcome": "PAY",
+    "reason": "ELIGIBLE_DELAY",
+    "passengers_compensated": 1,
+    "compensation_eur": 400.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-11-09, claim received on 2026-11-18",
+      "Missed the connection CVR 271 2026-11-09 after CVR 202 2026-11-09",
+      "Arrived 1438 minutes after the original schedule at SOF",
+      "CVR 202 2026-11-09: station code 41",
+      "this cause is not extraordinary",
+      "CPH to SOF: 1631.8 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10520",
+      "outcome": "PAY",
+      "reason": "ELIGIBLE_DELAY",
+      "passengers_compensated": 1,
+      "compensation_eur": 400.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-09, claim received on 2026-11-18",
+        "Missed the connection CVR 271 2026-11-09 after CVR 202 2026-11-09",
+        "Arrived 1438 minutes after the original schedule at SOF",
+        "CVR 202 2026-11-09: station code 41",
+        "this cause is not extraordinary",
+        "CPH to SOF: 1631.8 km"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "20ad009d9148edb8c5a55472bcb6d9dfb6a21d7061fc020f2db4eab027ebeb31"
+  },
+  "checksum": "b831953b38612796d62c9ab83992effef9b0310d2d76908be1947b69897e952f"
+}

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:07:18Z",
+  "claim_id": "CLM-26-10655",
+  "decision": {
+    "claim_id": "CLM-26-10655",
+    "outcome": "PAY",
+    "reason": "REDUCED_50_LONGHAUL_3_4H",
+    "passengers_compensated": 1,
+    "compensation_eur": 300.0,
+    "care_eur": 0.0,
+    "officer_reviewed": false,
+    "officer_action": null,
+    "evidence": [
+      "Flight on 2026-11-11, claim received on 2026-11-19",
+      "Arrived 212 minutes after the original schedule at DEL",
+      "CVR 401 2026-11-11: station code 41",
+      "this cause is not extraordinary",
+      "VIE to DEL: 5546.2 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10655",
+      "outcome": "PAY",
+      "reason": "REDUCED_50_LONGHAUL_3_4H",
+      "passengers_compensated": 1,
+      "compensation_eur": 300.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-11, claim received on 2026-11-19",
+        "Arrived 212 minutes after the original schedule at DEL",
+        "CVR 401 2026-11-11: station code 41",
+        "this cause is not extraordinary",
+        "VIE to DEL: 5546.2 km"
+      ],
+      "letter": null
+    },
+    "officer": null,
+    "matrix": {
+      "evaluated": true,
+      "pause": false,
+      "triggers": [],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "34694a2ce83c9da0fa25f0f9548122c9bb0e2b4d15449daba98268fa4f07e307"
+  },
+  "checksum": "da38849309df444f410abd67c578aa4fa997a6f31f061a39610f58e6d3474af2"
+}

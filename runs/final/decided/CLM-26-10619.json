@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:05:19Z",
+  "claim_id": "CLM-26-10619",
+  "decision": {
+    "claim_id": "CLM-26-10619",
+    "outcome": "DENY",
+    "reason": "EXTRAORDINARY_SECURITY",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 0.0,
+    "officer_reviewed": true,
+    "officer_action": "approve",
+    "evidence": [
+      "Flight on 2026-11-03, claim received on 2026-11-11",
+      "Arrived 225 minutes after the original schedule at VIE",
+      "CVR 292 2026-11-03: station code 85",
+      "OCC: LCA terminal evacuated 0930-1240 LT, unattended bag, all departures held.",
+      "LCA to VIE: 2036.4 km"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10619",
+      "outcome": "DENY",
+      "reason": "EXTRAORDINARY_SECURITY",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-03, claim received on 2026-11-11",
+        "Arrived 225 minutes after the original schedule at VIE",
+        "CVR 292 2026-11-03: station code 85",
+        "OCC: LCA terminal evacuated 0930-1240 LT, unattended bag, all departures held.",
+        "LCA to VIE: 2036.4 km"
+      ],
+      "letter": null
+    },
+    "officer": {
+      "revision": "053560880a0d96dee4147fcdf18f4eae700f9ecdd0e56254d8653f5a14a0fe2a",
+      "note": null,
+      "at": "2026-12-27T16:05:19Z",
+      "action": "approve",
+      "decision": {
+        "claim_id": "CLM-26-10619",
+        "outcome": "DENY",
+        "reason": "EXTRAORDINARY_SECURITY",
+        "passengers_compensated": 0,
+        "compensation_eur": 0.0,
+        "care_eur": 0.0,
+        "officer_reviewed": false,
+        "officer_action": null,
+        "evidence": [
+          "Flight on 2026-11-03, claim received on 2026-11-11",
+          "Arrived 225 minutes after the original schedule at VIE",
+          "CVR 292 2026-11-03: station code 85",
+          "OCC: LCA terminal evacuated 0930-1240 LT, unattended bag, all departures held.",
+          "LCA to VIE: 2036.4 km"
+        ],
+        "letter": null
+      }
+    },
+    "matrix": {
+      "evaluated": true,
+      "pause": true,
+      "triggers": [
+        {
+          "rule": "A2",
+          "detail": "Compensation is refused or reduced because of extraordinary circumstances",
+          "certain": true
+        }
+      ],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "053560880a0d96dee4147fcdf18f4eae700f9ecdd0e56254d8653f5a14a0fe2a"
+  },
+  "checksum": "02415af1aa5c19a6268591b09777c853817b10b0960262819facb0f14652e9b7"
+}

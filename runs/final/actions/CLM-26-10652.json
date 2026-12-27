@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10652",
+  "decision": "2cbc7b350d14aa64cdb882c32790888973534efeb18aeacc6b5bde81f002c7b5",
+  "payout": "176ec485368325bf06d1a8e01e3dc0a03f3307ac2fba78b2525b1dc69679fc50",
+  "payments": [
+    {
+      "key": "CLM-26-10652|2R5UPR|1|CARE",
+      "passenger": "Bence Novák",
+      "pax_no": 1,
+      "kind": "CARE",
+      "amount_eur": 12.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10652|2R5UPR|1|CARE"
+  ],
+  "letter": {
+    "to": "bence.novk@outlook.com",
+    "problem": null,
+    "template": "T2",
+    "subject": "Your claim CLM-26-10652: our decision",
+    "body": "Dear Bence Novák,\n\nThank you for your claim about flight CVR 241 on 27 October 2026.\n\nWe are sorry, but we cannot pay compensation, for this reason: You reached Prague 2 hours and 40 minutes after the scheduled arrival. Compensation starts at a delay of 3 hours at arrival. (Articles 5 and 7 of Regulation (EC) No 261/2004, as interpreted by the Court of Justice in joined cases C-402/07 and C-432/07.)\n\nWe will reimburse EUR 12 of your meal and accommodation costs.\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:07:10Z",
+  "checksum": "666bbcb8115fff95a39c8d257118e81d278c0434a75dcf6cceb9cb85d99a88c0"
+}

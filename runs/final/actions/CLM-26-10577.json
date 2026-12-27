@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10577",
+  "decision": "153d13cb9de8c554b5111b0871ad428a7f27dcbd6227fc50535577c61d98fea0",
+  "payout": "c95d58c024280ddb7a4d32ab44f941c072e7e17fe79c96cd6adb24de99bf4ee2",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": "manon.dubois@outlook.com",
+    "problem": null,
+    "template": "T2",
+    "subject": "Your claim CLM-26-10577: our decision",
+    "body": "Dear Manon Dubois,\n\nThank you for your claim about flight CVR 141 on 12 October 2026.\n\nWe are sorry, but we cannot pay compensation, for this reason: Your flight was cancelled, but the replacement flight we offered left and arrived within the time limits set by law. (Article 5(1)(c) of Regulation (EC) No 261/2004.)\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:03:14Z",
+  "checksum": "6a6ba461b521aa15fa3e2818a3963b82b49c3edb5436d38cfe3bcc2dcc72e9dd"
+}

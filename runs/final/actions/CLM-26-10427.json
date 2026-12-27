@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10427",
+  "decision": "e7fa12c2e7124efd874ed35dce6f492bdd54bb86a7a5a02f18efebe616778bb9",
+  "payout": "ad4a9af952997507490877b7b1950aa247a93328d99b44cd297551a5bab899cc",
+  "payments": [],
+  "confirmed": [],
+  "letter": {
+    "to": "liam.clarke@gmx.at",
+    "problem": null,
+    "template": "T4",
+    "subject": "Your claim CLM-26-10427: we need one more thing",
+    "body": "Dear Liam Clarke,\n\nTo decide your claim we need: a valid IBAN; the one you gave does not pass the bank check.\n\nPlease reply to this email. We will decide within 14 days of receiving it.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T15:56:58Z",
+  "checksum": "0521dd1d2da3e34616c181a69a4e48e55c2d484ce0cc60a361efce4096781816"
+}

@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "recorded_at": "2026-12-27T16:02:52Z",
+  "claim_id": "CLM-26-10571",
+  "decision": {
+    "claim_id": "CLM-26-10571",
+    "outcome": "NEED_INFO",
+    "reason": "MISSING_POA",
+    "passengers_compensated": 0,
+    "compensation_eur": 0.0,
+    "care_eur": 0.0,
+    "officer_reviewed": true,
+    "officer_action": "approve",
+    "evidence": [
+      "Flight on 2026-11-14, claim received on 2026-11-23",
+      "Delayfix B.V. sent no power of attorney"
+    ],
+    "letter": null
+  },
+  "authorization": {
+    "proposal": {
+      "claim_id": "CLM-26-10571",
+      "outcome": "NEED_INFO",
+      "reason": "MISSING_POA",
+      "passengers_compensated": 0,
+      "compensation_eur": 0.0,
+      "care_eur": 0.0,
+      "officer_reviewed": false,
+      "officer_action": null,
+      "evidence": [
+        "Flight on 2026-11-14, claim received on 2026-11-23",
+        "Delayfix B.V. sent no power of attorney"
+      ],
+      "letter": null
+    },
+    "officer": {
+      "revision": "d330d81158ad9bbe4c0b32a17c26c2f3c84292a68562736cfdc937393a7e6520",
+      "note": null,
+      "at": "2026-12-27T16:02:52Z",
+      "action": "approve",
+      "decision": {
+        "claim_id": "CLM-26-10571",
+        "outcome": "NEED_INFO",
+        "reason": "MISSING_POA",
+        "passengers_compensated": 0,
+        "compensation_eur": 0.0,
+        "care_eur": 0.0,
+        "officer_reviewed": false,
+        "officer_action": null,
+        "evidence": [
+          "Flight on 2026-11-14, claim received on 2026-11-23",
+          "Delayfix B.V. sent no power of attorney"
+        ],
+        "letter": null
+      }
+    },
+    "matrix": {
+      "evaluated": true,
+      "pause": true,
+      "triggers": [
+        {
+          "rule": "A3",
+          "detail": "Submitted by an intermediary: Delayfix B.V.",
+          "certain": true
+        }
+      ],
+      "flags": [],
+      "ignored": []
+    },
+    "inputs": {
+      "alcohol": [],
+      "quotes": [],
+      "conflict": null,
+      "answers": {}
+    },
+    "rejections": 0,
+    "revision": "d330d81158ad9bbe4c0b32a17c26c2f3c84292a68562736cfdc937393a7e6520"
+  },
+  "checksum": "5dfdf71209cf9adb9f201462f09d508bb51e319fef98a2a67ad8e120e539b8ed"
+}

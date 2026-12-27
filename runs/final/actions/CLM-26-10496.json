@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10496",
+  "decision": "c0841b70f44934712f11911bebbbcb115d7612ad47fff146cbdc115c73c5428b",
+  "payout": "f883b5bb1c0f2be0e7dd34ec2897250eb660f10b0240f0f50629460fbc1cab36",
+  "payments": [
+    {
+      "key": "CLM-26-10496|NYBJ2A|1|CARE",
+      "passenger": "Lucía Romero",
+      "pax_no": 1,
+      "kind": "CARE",
+      "amount_eur": 140.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10496|NYBJ2A|1|CARE"
+  ],
+  "letter": {
+    "to": "luca.romero@web.de",
+    "problem": null,
+    "template": "T3",
+    "subject": "Your claim CLM-26-10496: our decision",
+    "body": "Dear Lucía Romero,\n\nFlight CVR 151 on 8 December 2026 was cancelled because of bad weather. This is an extraordinary circumstance under Article 5(3) of Regulation (EC) No 261/2004 that could not have been avoided even with all reasonable measures, so compensation is not due.\n\nYour right to care still applies. We will reimburse EUR 140 of your meal and accommodation costs.\n\nIf you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, www.apf.gv.at), the Austrian body that handles complaints about Austrian airlines.\n\nKind regards,\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T15:59:20Z",
+  "checksum": "e939c1c2e25bef356c2a793b493d8935e8832816ba51a28bc641b86c63e235d3"
+}

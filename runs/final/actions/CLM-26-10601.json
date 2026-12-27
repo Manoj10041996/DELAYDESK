@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "claim_id": "CLM-26-10601",
+  "decision": "acbf151fe10137e833b274128b2df442ece0c5f9ae93b8cb55843868e4f097c2",
+  "payout": "d7668cdedb2465bf941a13cc3b3cd105cb7aee3714b851f79a7d909d945e620f",
+  "payments": [
+    {
+      "key": "CLM-26-10601|RSWXSZ|1|COMPENSATION",
+      "passenger": "Lena Gruber",
+      "pax_no": 1,
+      "kind": "COMPENSATION",
+      "amount_eur": 250.0
+    }
+  ],
+  "confirmed": [
+    "CLM-26-10601|RSWXSZ|1|COMPENSATION"
+  ],
+  "letter": {
+    "to": "lena.gruber@gmail.com",
+    "problem": null,
+    "template": "T1",
+    "subject": "Ihr Antrag CLM-26-10601: Ausgleichszahlung genehmigt",
+    "body": "Guten Tag Lena Gruber,\n\nvielen Dank für Ihren Antrag zu Flug CVR 104 am 15. Oktober 2026 von Frankfurt am Main nach Wien.\n\nWir haben unsere Betriebsaufzeichnungen geprüft. Sie sind 3 Stunden und 7 Minuten nach der geplanten Ankunftszeit in Wien angekommen. Nach Artikel 7 der Verordnung (EG) Nr. 261/2004 steht Ihnen eine Ausgleichszahlung von EUR 250 pro Fluggast zu (1 Fluggast, insgesamt EUR 250).\n\nWir überweisen EUR 250 innerhalb von 7 Werktagen auf das Konto mit den Endziffern 0931.\n\nMit freundlichen Grüßen\nPassenger Claims Unit, Corvia Airways",
+    "state": "sent"
+  },
+  "completed_at": "2026-12-27T16:04:25Z",
+  "checksum": "619058c0a500872d7bed86f35ccf1c6904bd48b2f0f90e5c8bdfbf47e360b4c8"
+}
