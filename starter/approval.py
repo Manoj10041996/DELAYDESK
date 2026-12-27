@@ -1,13 +1,21 @@
-"""The officer sign-off of Claims Handbook section 8: the A1 to A4 approval matrix.
+"""The officer sign-off of Claims Handbook section 8: the A1 to A4 approval matrix and the pause that waits for the officer.
 
 Code evaluates the matrix from the claim and the validated decision. The model can add a reason to pause, by quoting the claimant or
 the law word for word, but it can never remove one. If the matrix can't be evaluated, the claim goes to an officer."""
 from __future__ import annotations
 
+import math
+
+from langchain.agents.middleware import HumanInTheLoopMiddleware
+from langchain.agents.middleware.human_in_the_loop import _EDITED_TOOL_CALLS_KEY  # where the installed version keeps an officer's edit
+from langchain_core.messages import ToolMessage
+
+from corvia.schema import Decision
 from starter.case import plain
 from starter.mentions import a4_mentions
 from starter.policy import sections
-from starter.sources import load_attachment
+from starter.recorder import now
+from starter.sources import load_attachment, load_claim
 
 A1_EUR = 600
 
@@ -76,3 +84,103 @@ def approval_matrix(claim: dict, review: dict, quotes=(), conflict: dict | None 
     except Exception as e:  # never authorize a claim that couldn't be checked
         detail = f"The approval rules could not be evaluated ({type(e).__name__})"
         return {"evaluated": False, "pause": True, "triggers": [{"rule": "UNKNOWN", "detail": detail, "certain": False}], "flags": [], "ignored": []}
+
+
+# ------------------------------------------------------------------ the officer's answer
+NEED_INFO_REASONS = {"MISSING_POA", "BOOKING_NOT_FOUND", "INVALID_BANK_DETAILS"}  # section 2
+EDITABLE = ("outcome", "reason", "passengers_compensated", "compensation_eur", "care_eur")
+
+
+def _pays(reason: str) -> bool:
+    return reason.startswith(("ELIGIBLE_", "REDUCED_", "NOT_EXTRAORDINARY_"))
+
+
+def check_edit(args: dict, proposal: dict, passengers: int) -> tuple[dict | None, str | None]:
+    """(the officer's decision, None), or (None, what doesn't fit together). Section 8: the officer may change the amount or reason."""
+    if args.get("claim_id") != proposal["claim_id"]:
+        return None, "The claim can't be changed"
+    try:
+        edited = Decision(**{**proposal, **{k: args[k] for k in EDITABLE if k in args}}).model_dump()
+    except ValueError as e:
+        return None, "; ".join(f"{'.'.join(map(str, p['loc']))}: {p['msg']}" for p in e.errors())
+    outcome, reason, compensation, care = (edited[k] for k in ("outcome", "reason", "compensation_eur", "care_eur"))
+    if not all(math.isfinite(a) and round(a, 2) == a for a in (compensation, care)):
+        return None, "Amounts must be in euros and cents"
+    if compensation < 0 or care < 0:
+        return None, "Amounts can't be negative"
+    if (outcome == "PAY") != (compensation > 0):
+        return None, "PAY needs compensation above 0, and any other outcome needs compensation 0"
+    if (outcome == "CARE_ONLY" and not care) or (outcome in ("DENY", "NEED_INFO") and care):
+        return None, "CARE_ONLY needs a care amount, and DENY and NEED_INFO pay nothing"
+    if (outcome == "PAY") != _pays(reason) or (outcome == "NEED_INFO") != (reason in NEED_INFO_REASONS):
+        return None, f"The reason {reason} doesn't belong to the outcome {outcome} (section 10)"
+    if not compensation:
+        edited["passengers_compensated"] = 0
+    elif not 1 <= edited["passengers_compensated"] <= passengers:
+        return None, f"The number of compensated passengers must be between 1 and {passengers}"
+    return edited, None
+
+
+def needs_signoff(request) -> bool:
+    """True pauses for a Claims Officer before submit_decision runs. Reads only saved state, so the answer is the same after a restart."""
+    validated = request.state.get("validated") or {}
+    return validated.get("status") == "decided" and not validated.get("recorded") and not request.state.get("held") and validated.get("must_sign", True)
+
+
+def _describe(tool_call, state, runtime) -> str:
+    """What the officer reads."""
+    v = state["validated"]
+    lines = [f"Claim {v['claim_id']} needs a Claims Officer (Claims Handbook section 8)."]
+    if problem := state.get("edit_problem"):
+        lines.append(f"Your last edit was not accepted: {problem}. Please answer again.")
+    if v.get("rejections"):
+        lines.append("You rejected the first proposal. This is the only revision: rejecting it again puts the claim on hold.")
+    lines += [f"{t['rule']}{'' if t['certain'] else ' (uncertain)'}: {t['detail']}" for t in v["matrix"]["triggers"] + v["matrix"]["flags"]]
+    if note := v.get("agent_note"):
+        lines.append(f"The agent's note: {note}")
+    lines += [f"Fact: {fact}" for fact in v["decision"]["evidence"]]
+    return "\n".join(lines)
+
+
+class OfficerGate(HumanInTheLoopMiddleware):
+    """Pause submit_decision when section 8 asks for it, and save the officer's answer in the same step that receives it.
+
+    LangChain's middleware leaves no mark on an approved call, so without this a crash would lose the approval. The saved answer names
+    the revision it belongs to: it can't authorize any other proposal."""
+
+    def __init__(self):
+        super().__init__(interrupt_on={"submit_decision": {"allowed_decisions": ["approve", "edit", "reject"], "when": lambda r: needs_signoff(r),
+                                                           "description": _describe}})
+
+    def after_model(self, state, runtime) -> dict | None:
+        call = next((c for c in getattr(state["messages"][-1], "tool_calls", []) if c["name"] == "submit_decision"), None)
+        problem = None
+        while True:  # an edit that contradicts itself is asked again, in a new pause
+            result = super().after_model({**state, "edit_problem": problem}, runtime)
+            if call is None:
+                return result
+            if not result or "messages" not in result:
+                return {**(result or {}), "signoff": None}  # no pause, so nobody signed
+            validated = state["validated"]
+            proposal, signoff = validated["decision"], {"revision": validated["revision"], "note": None, "at": now()}
+            if edit := result[_EDITED_TOOL_CALLS_KEY].get(call["id"]):
+                edited, problem = check_edit(edit["args"], proposal, len(load_claim(validated["claim_id"]).get("passengers") or []))
+                if problem:
+                    continue
+                note = edit["args"].get("officer_note")
+                return {**result, "signoff": {**signoff, "action": "edit", "decision": edited, "note": str(note) if note else None}}
+            refusal = next((m for m in result["messages"] if isinstance(m, ToolMessage) and m.tool_call_id == call["id"]), None)
+            if refusal is None:
+                return {**result, "signoff": {**signoff, "action": "approve", "decision": proposal}}
+            return {**result, **self._reject(refusal, state)}
+
+    @staticmethod
+    def _reject(refusal: ToolMessage, state) -> dict:
+        reason, rejections = refusal.content.partition("with reason: ")[2] or "no reason given", (state.get("rejections") or 0) + 1
+        update = {"signoff": None, "rejections": rejections}
+        if rejections > 1:
+            refusal.content = f"The officer rejected the revision too: {reason}. The claim is on hold for a person. Stop here."
+            return {**update, "held": f"The officer rejected the decision twice. Last reason: {reason}"}
+        refusal.content = (f"The officer rejected this decision: {reason}. You have one revision. Check again for evidence you overlooked or a mistake "
+                           "in your reasoning, then call submit_decision once more and say in note what you checked. The officer will review it again.")
+        return update

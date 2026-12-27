@@ -13,11 +13,12 @@ import os
 import sqlite3
 
 from langchain.agents import create_agent
-from langchain.agents.middleware import HumanInTheLoopMiddleware, ModelCallLimitMiddleware
+from langchain.agents.middleware import ModelCallLimitMiddleware
 from langchain.chat_models import init_chat_model
 from langgraph.checkpoint.sqlite import SqliteSaver
 
 from corvia.services import run_dir
+from starter.approval import OfficerGate
 from starter.decision import ValidatedDecision, submit_decision
 from starter.isolation import block_eval
 from starter.rules import RULE_TOOLS
@@ -46,15 +47,6 @@ MODEL_CALLS = 40  # for the whole claim: this count is saved with the checkpoint
 RECURSION_LIMIT = MODEL_CALLS * 6 + 20
 
 
-def needs_officer(request) -> bool:
-    """True pauses for a Claims Officer before submit_decision runs. Reads the validated decision, never the model's arguments.
-
-    Claims Handbook section 8. Only A1 is here; A2 (refused or reduced for extraordinary circumstances), A3 (intermediary) and
-    A4 (legal action, regulator or media) belong to Epic 4."""
-    decision = (request.state.get("validated") or {}).get("decision")
-    return bool(decision) and decision["compensation_eur"] + decision["care_eur"] >= 600
-
-
 def build_agent(model=None, db_path: str | None = None):
     block_eval()
     model = model or init_chat_model(os.environ.get("DELAYDESK_MODEL", "openai:gpt-4.1-mini"), temperature=0)
@@ -65,9 +57,7 @@ def build_agent(model=None, db_path: str | None = None):
         tools=[*TOOLS, *RULE_TOOLS, submit_decision],
         system_prompt=SYSTEM_PROMPT,
         middleware=[
-            HumanInTheLoopMiddleware(interrupt_on={
-                "submit_decision": {"allowed_decisions": ["approve", "edit", "reject"], "when": needs_officer},
-            }),
+            OfficerGate(),
             ValidatedDecision(),  # after-model hooks run last to first, so the gate sees the validated decision
             ModelCallLimitMiddleware(thread_limit=MODEL_CALLS, exit_behavior="end"),
         ],

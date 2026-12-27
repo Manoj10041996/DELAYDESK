@@ -69,8 +69,16 @@ def test_a_half_written_last_line_is_repaired(batch):
 def test_names_with_accents_survive_a_rerun(batch):
     batch(C, turns=[submit(C), "Done."])
     path = batch.folder / "decisions.jsonl"
-    path.write_text(json.dumps({"claim_id": C, "note": "Bence Novák “ő”"}, ensure_ascii=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps({"claim_id": "OLD", "note": "Bence Novák “ő”"}, ensure_ascii=False) + "\n", encoding="utf-8")
     assert batch(C, turns=[]).used == [] and decided(batch) == [C]
+    assert "Novák “ő”" in (batch.folder / "decisions.unproven.jsonl").read_text(encoding="utf-8")
+
+
+def test_a_damaged_record_is_reported_and_the_others_go_on(batch, capsys):
+    batch(A, B, turns=[submit(A), "Done.", submit(B), "Done."])
+    (batch.folder / f"decided/{A}.json").write_text("{", encoding="utf-8")
+    batch(A, B, C, turns=[submit(C), "Done."])
+    assert decided(batch) == [B, C] and f"{A}: UNDECIDED" in capsys.readouterr().out
 
 
 def test_a_claim_waiting_for_an_answer_is_reported_not_decided(batch, monkeypatch, capsys):

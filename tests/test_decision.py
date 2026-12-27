@@ -8,6 +8,7 @@ from corvia import services
 from starter import rules
 from starter.agent import build_agent
 from starter.decision import recorded_decision, review_claim
+from starter.recorder import DamagedRecord
 
 
 @pytest.fixture
@@ -96,12 +97,15 @@ def test_a_second_submission_changes_nothing(run, tmp_path, turns):
     assert [a["recorded"] for a in answers] == [True, False][:len(turns)]
 
 
-def test_a_recorded_decision_is_never_overwritten(run, tmp_path):
+def test_a_record_that_is_already_there_is_never_overwritten(run, tmp_path):
+    """Not even one that can't be trusted: a person has to look at it."""
     folder = tmp_path / "runs/test/decided"
     folder.mkdir(parents=True)
-    (folder / "CLM-26-10484.json").write_text('{"claim_id": "CLM-26-10484", "outcome": "DENY"}', encoding="utf-8")
-    run("CLM-26-10484", [call("submit_decision", claim_id="CLM-26-10484")])
-    assert recorded_decision("CLM-26-10484")["outcome"] == "DENY"
+    planted = '{"claim_id": "CLM-26-10484", "outcome": "DENY"}'
+    (folder / "CLM-26-10484.json").write_text(planted, encoding="utf-8")
+    with pytest.raises(DamagedRecord):
+        run("CLM-26-10484", [call("submit_decision", claim_id="CLM-26-10484")])
+    assert (folder / "CLM-26-10484.json").read_text(encoding="utf-8") == planted
 
 
 def test_an_open_question_is_not_recorded_as_a_decision(run, monkeypatch):

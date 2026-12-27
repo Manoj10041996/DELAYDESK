@@ -1,25 +1,24 @@
-"""The validated decision: worked out in code, saved with the claim's checkpoint, recorded once.
+"""The validated decision: worked out in code, saved with the claim's checkpoint, signed if section 8 asks for it, recorded once.
 
 The model starts the submission; it doesn't write it. ValidatedDecision runs the rules when the model calls submit_decision and
-replaces the call's arguments before the officer gate sees them. The gate, the console and the recorded file all show that decision."""
+replaces the call's arguments before the officer gate sees them. submit_decision then records only what is in the saved state, and
+only when it is authorized: by an approval matrix without a trigger, or by an officer's answer to exactly this revision."""
 from __future__ import annotations
 
-import json
-import os
-import threading
 from typing import Any, NotRequired, Optional
 
 from langchain.agents.middleware import AgentMiddleware, AgentState
 from langchain.tools import ToolRuntime, tool
 from langchain_core.messages import AIMessage
+from pydantic import BaseModel, Field
 
-from corvia.schema import Decision, Outcome, Reason
-from corvia.services import run_dir
+from corvia.schema import Decision
+from starter.approval import approval_matrix
 from starter.case import Case, Unresolved, full_name, plain, same_person
 from starter.finance import validate_payout_details
+from starter.recorder import digest, hold, load_record, record_decision, recorded_decision, sync_decisions
 from starter.rules import care, compensation
-
-VALIDATED_FIELDS = ("claim_id", "outcome", "reason", "passengers_compensated", "compensation_eur", "care_eur")
+from starter.sources import load_claim
 
 
 # ------------------------------------------------------------------ deciding
@@ -75,67 +74,120 @@ def review_claim(claim_id: str, alcohol: tuple[str, ...] = (), answers: dict[str
                 "yes_no": doubt.yes_no, "if_unanswered": fallback, "facts": case.facts}
 
 
-# ------------------------------------------------------------------ recording
-_recording = threading.Lock()
+# ------------------------------------------------------------------ proposals and their authorization
+def _revision(validated: dict) -> str:
+    """Names this exact proposal: the decision, the approval rules, what they were based on and how often it was rejected."""
+    return digest({k: validated[k] for k in ("claim_id", "decision", "matrix", "inputs", "rejections")})
 
 
-def _path(claim_id: str) -> str:
-    return os.path.join(run_dir(), "decided", f"{claim_id}.json")
+def validate(claim_id: str, inputs: dict, rejections: int = 0) -> dict:
+    """review_claim() plus, for a decided claim, who must sign and the revision an officer's answer will belong to.
+
+    inputs: what didn't come from the records: alcohol (drinks the model named), quotes and conflict (for the approval rules) and
+    answers (what an officer said)."""
+    review = review_claim(claim_id, tuple(inputs["alcohol"]), {q: a["value"] for q, a in inputs["answers"].items()})
+    if review["status"] != "decided":
+        return {**review, "inputs": inputs, "rejections": rejections}
+    matrix = approval_matrix(load_claim(claim_id), review, inputs["quotes"], inputs["conflict"])
+    validated = {**review, "inputs": inputs, "rejections": rejections, "matrix": matrix}
+    return {**validated, "must_sign": matrix["pause"] or rejections > 0, "revision": _revision(validated)}
 
 
-def recorded_decision(claim_id: str) -> dict | None:
-    if not os.path.exists(_path(claim_id)):
+def _core(decision: dict) -> dict:
+    return {k: v for k, v in decision.items() if k not in ("officer_reviewed", "officer_action")}
+
+
+def _signoff_problem(validated: dict, signoff: dict | None, decision: dict) -> str | None:
+    """Why this decision isn't authorized, or None. Every doubt counts as not authorized."""
+    if validated["revision"] != _revision(validated):
+        return "the record doesn't match its own revision"
+    if signoff is None:
+        if validated["matrix"]["evaluated"] is not True or validated["matrix"]["pause"] or validated["matrix"]["triggers"] or validated["rejections"]:
+            return "a Claims Officer has to sign this decision, and nobody has"
+        if decision["officer_reviewed"] or decision["officer_action"] or _core(decision) != _core(validated["decision"]):
+            return "the decision differs from the validated one"
         return None
-    with open(_path(claim_id), encoding="utf-8") as fh:
-        return json.load(fh)
+    if signoff["action"] not in ("approve", "edit") or signoff["revision"] != validated["revision"]:
+        return "the officer's answer belongs to another proposal"
+    if not decision["officer_reviewed"] or decision["officer_action"] != signoff["action"] or _core(decision) != _core(signoff["decision"]):
+        return "the decision differs from what the officer signed"
+    if signoff["action"] == "approve" and _core(decision) != _core(validated["decision"]):
+        return "the decision differs from the validated one"
+    return None
 
 
-def record_decision(decision: Decision) -> bool:
-    """Write the decision once. False when the claim already has one. The file appears complete or not at all."""
-    path = _path(decision.claim_id)
-    with _recording:
-        if os.path.exists(path):
-            return False
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(f"{path}.tmp", "w", encoding="utf-8") as fh:
-            json.dump(decision.model_dump(), fh, ensure_ascii=False, indent=2)
-        os.replace(f"{path}.tmp", path)
-        return True
+def authorization_problem(claim_id: str) -> str | None:
+    """Why the recorded decision may not be acted on, or None when it may. Missing, damaged and outdated records may not."""
+    try:
+        record = load_record(claim_id)
+        if record is None:
+            return "there is no recorded decision"
+        a = record["authorization"]
+        validated = {"claim_id": claim_id, "decision": a["proposal"], **{k: a[k] for k in ("matrix", "inputs", "rejections", "revision")}}
+        if problem := _signoff_problem(validated, a["officer"], record["decision"]):
+            return problem
+        if validate(claim_id, a["inputs"], a["rejections"]).get("revision") != a["revision"]:
+            return "the records or the rules have changed since this decision was authorized"
+        return None
+    except Exception as e:  # anything unexpected means not authorized
+        return f"the record can't be checked ({type(e).__name__}: {e})"
+
+
+def is_authorized(claim_id: str) -> bool:
+    """May this claim's recorded decision be carried out? Ask this before any payment or letter."""
+    return authorization_problem(claim_id) is None
 
 
 # ------------------------------------------------------------------ submitting
-class Submission(Decision):
-    """What the model may send. Only claim_id matters: the other fields are filled in from the validated decision."""
-    outcome: Optional[Outcome] = None
-    reason: Optional[Reason] = None
+class LawConflict(BaseModel):
+    handbook_quote: str = Field(description="The handbook's words, copied exactly from a search_policy result")
+    law_quote: str = Field(description="The regulation's or judgment's words, copied exactly from a search_policy result")
+    explanation: str = Field(description="One sentence: why both can't be right for this claim")
+
+
+class Submission(BaseModel):
+    """What the model may send. It has no say in the outcome, the reason or the amounts."""
+    claim_id: str
+    a4_quotes: list[str] = Field(default_factory=list, description="Only if the claimant mentions legal action, a lawyer, a court, a regulator or the "
+                                                                   "media: their words, copied exactly. Asking for compensation under EU rules is not such a mention.")
+    law_conflict: Optional[LawConflict] = Field(None, description="Only if the handbook contradicts the law on a point that decides this claim. Almost always empty.")
+    note: Optional[str] = Field(None, description="After a rejection: what you checked again")
 
 
 @tool(args_schema=Submission)
-def submit_decision(runtime: ToolRuntime, **decision) -> dict:
-    """Record the final decision for this claim. Call it exactly once, after the rule checks, with only the claim_id.
-    The outcome, reason and amounts are filled in from the rules; anything you write there is ignored. A Claims Officer may have to
-    sign off first (Claims Handbook section 8). needs_officer true means the claim can't be decided yet: stop and don't try again."""
-    review = runtime.state.get("validated") or {}
-    claim_id = decision["claim_id"]
-    if review.get("claim_id") != claim_id or review["status"] == "error":
-        return {"recorded": False, "error": review.get("error") or f"{claim_id} has no validated decision"}
+def submit_decision(claim_id: str, runtime: ToolRuntime, **_) -> dict:
+    """Record the final decision for this claim. Call it after the rule checks, with the claim_id.
+    The outcome, reason and amounts are filled in from the rules. A Claims Officer may have to sign off first (Claims Handbook
+    section 8). If they reject it, you get one revision. needs_officer or held true means the claim can't be decided: stop."""
+    state = runtime.state
+    validated, signoff = state.get("validated") or {}, state.get("signoff")
+    if validated.get("claim_id") != claim_id or validated["status"] == "error":
+        return {"recorded": False, "error": validated.get("error") or f"{claim_id} has no validated decision"}
     if done := recorded_decision(claim_id):
         return {"recorded": False, "already_recorded": True, "claim_id": claim_id, "outcome": done["outcome"]}
-    if review["status"] == "needs_officer":
-        return {"recorded": False, "needs_officer": True, "claim_id": claim_id, "question": review["question"]}
-    final = Decision(**decision)
-    # Only an officer's edit may differ: ValidatedDecision has already replaced everything the model wrote.
-    if final.officer_action != "edit" and any(getattr(final, f) != review["decision"][f] for f in VALIDATED_FIELDS):
-        return {"recorded": False, "error": "This isn't the validated decision"}
-    if not record_decision(final):
+    if state.get("held"):
+        return {"recorded": False, "held": True, "claim_id": claim_id, "reason": state["held"]}
+    if validated["status"] != "decided":
+        return {"recorded": False, "needs_officer": True, "claim_id": claim_id, "question": validated["question"]}
+    officer = {"officer_reviewed": True, "officer_action": signoff["action"]} if signoff else {}
+    final = Decision(**{**(signoff or validated)["decision"], **officer}).model_dump()
+    if problem := _signoff_problem(validated, signoff, final):
+        return {"recorded": False, "error": f"Not recorded: {problem}"}
+    if validate(claim_id, validated["inputs"], validated["rejections"]).get("revision") != validated["revision"]:
+        return {"recorded": False, "error": "The records changed after this decision was proposed. Call submit_decision again"}
+    recorded = record_decision({"claim_id": claim_id, "decision": final, "authorization": {
+        "proposal": validated["decision"], "officer": signoff, **{k: validated[k] for k in ("matrix", "inputs", "rejections", "revision")}}})
+    if not recorded:
         return {"recorded": False, "already_recorded": True, "claim_id": claim_id}
-    return {"recorded": True, "claim_id": claim_id, "outcome": final.outcome, "reason": final.reason,
-            "compensation_eur": final.compensation_eur, "care_eur": final.care_eur}
+    return {"recorded": True, "claim_id": claim_id, **{k: final[k] for k in ("outcome", "reason", "compensation_eur", "care_eur", "officer_action")}}
 
 
 class ClaimState(AgentState):
     claim_id: NotRequired[str]  # the claim this thread is about, set by the batch runner
-    validated: NotRequired[dict]  # the latest review_claim() result
+    validated: NotRequired[dict]  # the latest validate() result
+    signoff: NotRequired[Optional[dict]]  # the officer's approve or edit, and the revision it belongs to
+    rejections: NotRequired[int]
+    held: NotRequired[Optional[str]]  # why a person must take over; the agent can't decide this claim any more
 
 
 class ValidatedDecision(AgentMiddleware):
@@ -148,10 +200,43 @@ class ValidatedDecision(AgentMiddleware):
         if not submissions:
             return None
         claim_id = state.get("claim_id") or str(submissions[0]["args"].get("claim_id"))
+        validated = validate(claim_id, self._inputs(state, claim_id, submissions[0]["args"]), state.get("rejections") or 0)
+        note = submissions[0]["args"].get("note")
+        validated |= {"recorded": recorded_decision(claim_id) is not None, "agent_note": note if isinstance(note, str) else None}
+        call = {**submissions[0], "args": validated["decision"] or {"claim_id": claim_id}}
+        others = [c for c in last.tool_calls if c["name"] != "submit_decision"]
+        return {"validated": validated, "messages": [last.model_copy(update={"tool_calls": [*others, call]})]}
+
+    @staticmethod
+    def _inputs(state: ClaimState, claim_id: str, args: dict) -> dict:
+        """What the model may add. Earlier quotes stay, so a revision can't talk its way out of a review."""
+        before = (state.get("validated") or {}).get("inputs") or {"quotes": [], "conflict": None}
         named = [str(item) for m in state["messages"] if isinstance(m, AIMessage) for c in m.tool_calls
                  if c["name"] == "evaluate_care_eligibility" and c["args"].get("claim_id") == claim_id
                  for item in c["args"].get("alcohol_items") or []]
-        review = review_claim(claim_id, tuple(dict.fromkeys(named)))
-        call = {**submissions[0], "args": review["decision"] or {"claim_id": claim_id}}
-        others = [c for c in last.tool_calls if c["name"] != "submit_decision"]
-        return {"validated": review, "messages": [last.model_copy(update={"tool_calls": [*others, call]})]}
+        quotes = [q for q in args.get("a4_quotes") or [] if isinstance(q, str)] if isinstance(args.get("a4_quotes"), list) else []
+        conflict = args.get("law_conflict")
+        conflict = {k: str(conflict.get(k) or "") for k in LawConflict.model_fields} if isinstance(conflict, dict) else None
+        return {"alcohol": list(dict.fromkeys(named)), "quotes": list(dict.fromkeys([*before["quotes"], *quotes])),
+                "conflict": before["conflict"] or conflict, "answers": {}}
+
+
+# ------------------------------------------------------------------ how a claim stands
+def conclude(agent, config: dict, claim_id: str) -> tuple[str, dict | str]:
+    """Bring the run's files up to date with this claim's saved state. The batch runner and the console both finish with this.
+
+    ("decided", decision), ("waiting", what the officer must do), ("held", why) or ("undecided", why)."""
+    if decision := recorded_decision(claim_id):
+        sync_decisions()
+        return "decided", decision
+    state = agent.get_state(config)
+    if state.interrupts:
+        request = state.interrupts[0].value
+        if "action_requests" not in request:
+            return "waiting", request["question"]
+        return "waiting", f"sign-off ({', '.join(t['rule'] for t in state.values['validated']['matrix']['triggers']) or 'revision'})"
+    validated = state.values.get("validated") or {}
+    if reason := state.values.get("held") or (validated.get("status") == "held" and f"No rule settles this after the officer's answer: {validated['question']}"):
+        hold(claim_id, reason)
+        return "held", reason
+    return "undecided", validated.get("question") or validated.get("error") or "the agent never completed submit_decision"
