@@ -1,7 +1,7 @@
 # DelayDesk: Approved Backlog
 
 **Status:** approved 25 December 2026. Planning review closed.
-**Scope:** 42 stories in six epics. The dashboard generates IDs for stories that don't have one.
+**Scope:** 35 stories in six epics. Epic 6 went from ten stories to three on 27 December 2026, to match the Jira board; no required deliverable was dropped. The dashboard generates IDs for stories that don't have one.
 **Target:** Level 1 is primary; Level 2 is secondary.
 **Deadline:** Sunday 27 December 2026.
 
@@ -94,20 +94,15 @@ Known MK-3 updates: `commit_decision` becomes `submit_decision`, and overlapping
 
 ## Epic 6: Report, score and demo
 
-*Listed in execution order.*
+*Listed in execution order. Level 1 comes first. The deliverables are the seven in `docs/SUBMISSION.md`.*
 
 | Story | Done when |
 |:--|:--|
-| First scored batch | All 60 public claims processed in a fresh folder; real scorer output saved; experiment log started |
-| Time-boxed fixes | Each fix cites a general rule and has a regression test |
-| Restart proof | `submission/restart.md` shows pause, kill and resume |
-| Fresh-clone rehearsal | The mentor's exact command works with another inbox |
-| Final clean run and score | All 60 claims processed into `runs/final/`; `score_gold_public.json` and level saved |
-| `ARCHITECTURE.md` | Authoritative version complete; historical documents kept |
-| `REPORT.md` | All seven sections complete |
-| Demo video | Isolated run shows an edited payment and a restart, within five minutes |
-| README | Setup, one run command and video link |
-| Submission check | No secrets; `runs/final/` committed and pushed |
+|Final batch run | `submission/restart.md` shows real terminal output: a claim pauses, the process is killed, a new process lists it and resumes it. All 60 public claims are processed into `runs/final/` with the mentor's command and an inbox outside the repository. `score_gold_public.json` shows Level 1 or higher |
+|Write the report | `submission/REPORT.md` has its seven sections. `submission/ARCHITECTURE.md` has a diagram, the tool list, the officer gate rules and where state lives. The README has setup and one run command |
+|Record the demo | The video, about five minutes, shows the four points in `docs/SUBMISSION.md`, including an edited payment and a restart. The README links it and states the level. No secrets or answer key are tracked; everything is pushed and the mentors can open it |
+
+**Run rule.** The first full batch goes straight into `runs/final/`. If it reaches Level 1, it is the final run and there is no second one. If it stops early, the same command continues it. Only a result below Level 1 allows a fix. The fix must cite a general handbook rule and have a regression test. Then keep the failed run under another name and run one new batch.
 
 ## Provisional assumptions
 
