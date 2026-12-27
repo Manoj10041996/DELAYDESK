@@ -5,18 +5,20 @@ replaces the call's arguments before the officer gate sees them. submit_decision
 only when it is authorized: by an approval matrix without a trigger, or by an officer's answer to exactly this revision."""
 from __future__ import annotations
 
-from typing import Any, NotRequired, Optional
+import json
+from typing import Annotated, Any, NotRequired, Optional
 
 from langchain.agents.middleware import AgentMiddleware, AgentState
 from langchain.tools import ToolRuntime, tool
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, ToolMessage
+from langgraph.types import Command, interrupt
 from pydantic import BaseModel, Field
 
 from corvia.schema import Decision
 from starter.approval import approval_matrix
 from starter.case import Case, Unresolved, full_name, plain, same_person
 from starter.finance import validate_payout_details
-from starter.recorder import digest, hold, load_record, record_decision, recorded_decision, sync_decisions
+from starter.recorder import digest, hold, load_record, now, record_decision, recorded_decision, sync_decisions
 from starter.rules import care, compensation
 from starter.sources import load_claim
 
@@ -138,6 +140,57 @@ def is_authorized(claim_id: str) -> bool:
     return authorization_problem(claim_id) is None
 
 
+def _inputs(state: dict, claim_id: str, args: dict | None = None) -> dict:
+    """What the model may add. Earlier quotes stay, so a revision can't talk its way out of a review."""
+    args = args or {}
+    before = (state.get("validated") or {}).get("inputs") or {"quotes": [], "conflict": None}
+    named = [str(item) for m in state["messages"] if isinstance(m, AIMessage) for c in m.tool_calls
+             if c["name"] == "evaluate_care_eligibility" and c["args"].get("claim_id") == claim_id
+             for item in c["args"].get("alcohol_items") or []]
+    quotes = [q for q in args.get("a4_quotes") or [] if isinstance(q, str)] if isinstance(args.get("a4_quotes"), list) else []
+    conflict = args.get("law_conflict")
+    conflict = {k: str(conflict.get(k) or "") for k in LawConflict.model_fields} if isinstance(conflict, dict) else None
+    return {"alcohol": list(dict.fromkeys(named)), "quotes": list(dict.fromkeys([*before["quotes"], *quotes])),
+            "conflict": before["conflict"] or conflict, "answers": dict(state.get("answers") or {})}
+
+
+# ------------------------------------------------------------------ asking the officer
+def yes_or_no(answer) -> bool | None:
+    """True or False for a plain yes or no. Anything longer needs a person to interpret it, so it settles nothing."""
+    word = answer.strip(" .!").casefold() if isinstance(answer, str) else None
+    return {"yes": True, "y": True, "no": False, "n": False}.get(word)
+
+
+@tool
+def ask_officer(claim_id: str, runtime: ToolRuntime) -> Any:
+    """Ask the Claims Officer the question that a rule check left open (needs_officer true). The question is taken from the rules, so
+    send only the claim_id. The claim pauses until the officer answers; the rule checks then use the answer. Afterwards call
+    submit_decision. Nothing is asked when no question is open or it was asked before. held true means: stop, a person takes over."""
+    state = runtime.state
+    claim_id = state.get("claim_id") or claim_id
+    inputs = _inputs(state, claim_id)
+    review = validate(claim_id, inputs, state.get("rejections") or 0)
+    if review["status"] == "needs_officer":
+        # Nothing before this line has a side effect: after the pause this function starts again from the top.
+        reply = interrupt({"type": "question", "claim_id": claim_id, "topic": review["topic"], "question": review["question"],
+                           "yes_no": review["yes_no"], "facts": review["facts"]})
+        said = reply.get("answer") if isinstance(reply, dict) else reply  # the bot's "approved" is about proposals, not about the question
+        answers = {review["question"]: {"answer": said if isinstance(said, str) else str(said), "value": yes_or_no(said), "at": now()}}
+        review = validate(claim_id, {**inputs, "answers": {**inputs["answers"], **answers}}, state.get("rejections") or 0)
+        result = {"officer": answers, **_next_step(review)}
+        return Command(update={"answers": answers, "validated": {**review, "recorded": False, "agent_note": None},
+                               "messages": [ToolMessage(json.dumps(result, ensure_ascii=False), name="ask_officer", tool_call_id=runtime.tool_call_id)]})
+    return {"question": None, **_next_step(review)}
+
+
+def _next_step(review: dict) -> dict:
+    if review["status"] == "decided":
+        return {"next": "No question is open. Call submit_decision"}
+    if review["status"] == "needs_officer":
+        return {"next": "Another question is open. Call ask_officer again"}
+    return {"held": True, "next": f"The claim is on hold for a person: {review.get('question') or review.get('error')}. Stop here"}
+
+
 # ------------------------------------------------------------------ submitting
 class LawConflict(BaseModel):
     handbook_quote: str = Field(description="The handbook's words, copied exactly from a search_policy result")
@@ -186,6 +239,7 @@ class ClaimState(AgentState):
     claim_id: NotRequired[str]  # the claim this thread is about, set by the batch runner
     validated: NotRequired[dict]  # the latest validate() result
     signoff: NotRequired[Optional[dict]]  # the officer's approve or edit, and the revision it belongs to
+    answers: NotRequired[Annotated[dict, lambda old, new: {**(old or {}), **(new or {})}]]  # what the officer said, by question
     rejections: NotRequired[int]
     held: NotRequired[Optional[str]]  # why a person must take over; the agent can't decide this claim any more
 
@@ -196,32 +250,35 @@ class ValidatedDecision(AgentMiddleware):
 
     def after_model(self, state: ClaimState, runtime: Any) -> dict | None:
         last = state["messages"][-1]
-        submissions = [c for c in getattr(last, "tool_calls", []) if c["name"] == "submit_decision"]
-        if not submissions:
-            return None
+        calls = getattr(last, "tool_calls", [])
+        submissions = [c for c in calls if c["name"] == "submit_decision"]
+        questions = [c for c in calls if c["name"] == "ask_officer"]
+        if not submissions:  # two questions at once would pause twice for the same thing
+            kept = [c for c in calls if c not in questions[1:]]
+            return {"messages": [last.model_copy(update={"tool_calls": kept})]} if len(questions) > 1 else None
         claim_id = state.get("claim_id") or str(submissions[0]["args"].get("claim_id"))
-        validated = validate(claim_id, self._inputs(state, claim_id, submissions[0]["args"]), state.get("rejections") or 0)
+        validated = validate(claim_id, _inputs(state, claim_id, submissions[0]["args"]), state.get("rejections") or 0)
         note = submissions[0]["args"].get("note")
         validated |= {"recorded": recorded_decision(claim_id) is not None, "agent_note": note if isinstance(note, str) else None}
         call = {**submissions[0], "args": validated["decision"] or {"claim_id": claim_id}}
-        others = [c for c in last.tool_calls if c["name"] != "submit_decision"]
+        if validated["status"] == "needs_officer" and not validated["recorded"]:
+            call["name"] = "ask_officer"  # the open question comes first, even when the model forgets it
+        others = [c for c in calls if c["name"] not in ("submit_decision", "ask_officer")]
         return {"validated": validated, "messages": [last.model_copy(update={"tool_calls": [*others, call]})]}
-
-    @staticmethod
-    def _inputs(state: ClaimState, claim_id: str, args: dict) -> dict:
-        """What the model may add. Earlier quotes stay, so a revision can't talk its way out of a review."""
-        before = (state.get("validated") or {}).get("inputs") or {"quotes": [], "conflict": None}
-        named = [str(item) for m in state["messages"] if isinstance(m, AIMessage) for c in m.tool_calls
-                 if c["name"] == "evaluate_care_eligibility" and c["args"].get("claim_id") == claim_id
-                 for item in c["args"].get("alcohol_items") or []]
-        quotes = [q for q in args.get("a4_quotes") or [] if isinstance(q, str)] if isinstance(args.get("a4_quotes"), list) else []
-        conflict = args.get("law_conflict")
-        conflict = {k: str(conflict.get(k) or "") for k in LawConflict.model_fields} if isinstance(conflict, dict) else None
-        return {"alcohol": list(dict.fromkeys(named)), "quotes": list(dict.fromkeys([*before["quotes"], *quotes])),
-                "conflict": before["conflict"] or conflict, "answers": {}}
 
 
 # ------------------------------------------------------------------ how a claim stands
+def hold_reason(values: dict) -> str | None:
+    """Why the agent can't decide this claim any more, from its saved state, or None."""
+    if values.get("held"):
+        return values["held"]
+    validated = values.get("validated") or {}
+    if validated.get("status") != "held":
+        return None
+    said = validated["inputs"]["answers"][validated["question"]]["answer"]
+    return f"No rule settles this question: {validated['question']} The officer answered: {said}"
+
+
 def conclude(agent, config: dict, claim_id: str) -> tuple[str, dict | str]:
     """Bring the run's files up to date with this claim's saved state. The batch runner and the console both finish with this.
 
@@ -235,8 +292,8 @@ def conclude(agent, config: dict, claim_id: str) -> tuple[str, dict | str]:
         if "action_requests" not in request:
             return "waiting", request["question"]
         return "waiting", f"sign-off ({', '.join(t['rule'] for t in state.values['validated']['matrix']['triggers']) or 'revision'})"
-    validated = state.values.get("validated") or {}
-    if reason := state.values.get("held") or (validated.get("status") == "held" and f"No rule settles this after the officer's answer: {validated['question']}"):
+    if reason := hold_reason(state.values):
         hold(claim_id, reason)
         return "held", reason
+    validated = state.values.get("validated") or {}
     return "undecided", validated.get("question") or validated.get("error") or "the agent never completed submit_decision"

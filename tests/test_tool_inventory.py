@@ -1,10 +1,10 @@
-"""The agent has exactly the approved tools: 16 facts tools (Epic 2), four rule checks and submit_decision (Epic 3)."""
+"""The agent has exactly the approved tools: 16 facts tools (Epic 2), four rule checks and submit_decision (Epic 3), ask_officer (Epic 4)."""
 from pathlib import Path
 
 import pytest
 from langchain_core.utils.function_calling import convert_to_openai_tool
 
-from starter.decision import submit_decision
+from starter.decision import ask_officer, submit_decision
 from starter.rules import RULE_TOOLS
 from starter.tools import TOOLS
 
@@ -29,10 +29,10 @@ def test_the_four_rule_checks_are_registered():
 
 def test_every_tool_is_in_the_approved_inventory():
     page = DIAGRAM.read_text(encoding="utf-8")
-    assert [name for name in EPIC_2 | EPIC_3 | {"submit_decision"} if f"{name}()" not in page] == []
+    assert [name for name in EPIC_2 | EPIC_3 | {"submit_decision", "ask_officer"} if f"{name}()" not in page] == []
 
 
-@pytest.mark.parametrize("tool", [*TOOLS, *RULE_TOOLS, submit_decision], ids=lambda t: t.name)
+@pytest.mark.parametrize("tool", [*TOOLS, *RULE_TOOLS, submit_decision, ask_officer], ids=lambda t: t.name)
 def test_every_tool_can_be_described_to_the_model(tool):
     schema = convert_to_openai_tool(tool)["function"]
     assert schema["description"] and len(schema["description"]) <= 1024

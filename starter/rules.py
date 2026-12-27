@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 from contextlib import closing
 
-from langchain.tools import tool
+from langchain.tools import ToolRuntime, tool
 
 from starter.case import Case, Unresolved, full_name, plain, same_person
 from starter.cause import disruption_cause
@@ -15,15 +15,18 @@ from starter.sources import is_date, load_attachment, minutes_between, open_db
 from starter.tools import calculate_delay_minutes
 
 
-def _answer(claim_id: str, rule) -> dict:
-    """Run one rule for the model: its result, a question for the officer, or an error."""
-    case = Case(claim_id)
+def _answer(claim_id: str, rule, runtime: ToolRuntime | None = None) -> dict:
+    """Run one rule for the model: its result, a question for the officer, or an error. Uses what the officer said about this claim."""
+    state = runtime.state if runtime else {}
+    answers = {q: a["value"] for q, a in (state.get("answers") or {}).items()} if state.get("claim_id") == claim_id else {}
+    case = Case(claim_id, answers)
     if case.error:
         return {"error": case.error}
     try:
         return {"claim_id": case.claim["claim_id"], **rule(case), "facts": case.facts}
     except Unresolved as doubt:
-        return {"claim_id": case.claim["claim_id"], "needs_officer": True, "question": doubt.question, "facts": case.facts}
+        return {"claim_id": case.claim["claim_id"], "held" if doubt.question in answers else "needs_officer": True, "question": doubt.question,
+                "facts": case.facts}
 
 
 # ------------------------------------------------------------------ steps 2 and 3: who is claiming
@@ -89,12 +92,12 @@ def authorization(case: Case) -> dict:
 
 
 @tool
-def validate_claimant_authorization(claim_id: str) -> dict:
+def validate_claimant_authorization(claim_id: str, runtime: ToolRuntime = None) -> dict:
     """Rule check: may this person or company claim (Claims Handbook section 2, steps 2 and 3)?
 
     Checks an intermediary's power of attorney, then matches every claimant to a passenger on the booking.
     authorized false gives the outcome and reason to use. needs_officer true means the records don't settle it."""
-    return _answer(claim_id, authorization)
+    return _answer(claim_id, authorization, runtime)
 
 
 # ------------------------------------------------------------------ steps 1 and 4 to 6: is the claim in scope?
@@ -411,7 +414,7 @@ def care(case: Case, event: dict | None, alcohol: tuple[str, ...] = ()) -> dict:
 
 
 @tool
-def evaluate_disruption_cause(claim_id: str) -> dict:
+def evaluate_disruption_cause(claim_id: str, runtime: ToolRuntime = None) -> dict:
     """Rule check: what caused the disruption, and does it excuse Corvia from compensation (Claims Handbook section 6)?
 
     Finds the flight that matters, lets the OCC overrule the station, demands evidence and follows a late inbound aircraft back.
@@ -426,11 +429,11 @@ def evaluate_disruption_cause(claim_id: str) -> dict:
             return {"flight": None, "extraordinary": None, "why": ["Section 6 doesn't apply to this passenger's situation"]}
         return disruption_cause(case, *event["cause_flight"])
 
-    return _answer(claim_id, rule)
+    return _answer(claim_id, rule, runtime)
 
 
 @tool
-def evaluate_compensation_eligibility(claim_id: str) -> dict:
+def evaluate_compensation_eligibility(claim_id: str, runtime: ToolRuntime = None) -> dict:
     """Rule check: is compensation owed, and how much (Claims Handbook sections 2 to 6)?
 
     Runs the checks in the handbook's order and stops at the first that decides the claim. compensation_eur is the total for all
@@ -438,17 +441,17 @@ def evaluate_compensation_eligibility(claim_id: str) -> dict:
     def rule(case: Case) -> dict:
         return {k: v for k, v in compensation(case).items() if k != "care_event"}
 
-    return _answer(claim_id, rule)
+    return _answer(claim_id, rule, runtime)
 
 
 @tool
-def evaluate_care_eligibility(claim_id: str, alcohol_items: list[str] | None = None) -> dict:
+def evaluate_care_eligibility(claim_id: str, alcohol_items: list[str] | None = None, runtime: ToolRuntime = None) -> dict:
     """Rule check: are meals, hotel and transport reimbursed, and how much (Claims Handbook section 7)?
 
     Care is decided separately and can be owed when compensation is not. alcohol_items: names of alcoholic drinks you see on the
     receipts, such as a brand of beer. An officer confirms any that weren't recognised automatically.
     needs_officer true means the records don't settle it."""
-    return _answer(claim_id, lambda case: care(case, compensation(case)["care_event"], tuple(alcohol_items or ())))
+    return _answer(claim_id, lambda case: care(case, compensation(case)["care_event"], tuple(alcohol_items or ())), runtime)
 
 
 RULE_TOOLS = [validate_claimant_authorization, evaluate_disruption_cause, evaluate_compensation_eligibility, evaluate_care_eligibility]

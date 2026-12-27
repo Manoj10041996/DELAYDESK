@@ -112,7 +112,7 @@ def test_an_open_question_is_not_recorded_as_a_decision(run, monkeypatch):
     monkeypatch.setattr(rules, "arrival_delay", lambda *_: {"arrival_delay_min": 180, "problem": None})
     agent, config, result = run("CLM-26-10484", [call("submit_decision", claim_id="CLM-26-10484", **WRONG)])
     assert recorded_decision("CLM-26-10484") is None
-    assert "exactly 180" in result.value["messages"][-2].content
+    assert "exactly 180" in result.interrupts[0].value["question"]  # the officer is asked first
     assert agent.get_state(config).values["validated"]["status"] == "needs_officer"
 
 
