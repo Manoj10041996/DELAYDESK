@@ -48,13 +48,20 @@ class Desk:
     def run(self, module, *args, typed="", **options):
         result = subprocess.run(self.command(module, *args, **options), cwd=ROOT, input=typed, capture_output=True, text=True, encoding="utf-8", timeout=90, env=self.env)
         assert result.returncode == (9 if options.get("die") == "die" else 0), result.stderr
-        assert not (self.folder / "ledger.jsonl").exists() and not (self.folder / "outbox.jsonl").exists()
+        # Whatever happened, only a recorded decision moves money, never more than it says, and no claim gets a second letter.
+        decisions, letters = {d["claim_id"]: d for d in self.rows("decisions.jsonl")}, [r["claim_id"] for r in self.rows("outbox.jsonl")]
+        payments = self.rows("ledger.jsonl")
+        assert {p["claim_id"] for p in payments} | set(letters) <= set(decisions) and len(letters) == len(set(letters))
+        assert len({p["idempotency_key"] for p in payments}) == len(payments)
+        for claim_id, d in decisions.items():
+            assert sum(p["amount_eur"] for p in payments if p["claim_id"] == claim_id) in (0, d["compensation_eur"] + d["care_eur"])
         return result.stdout
 
     def pause(self, claim_id=BIG, **options):
         """The batch pauses the claim for a person, and its process is killed."""
         self.run("run_batch", claim_id, "--wait", submits=1, die="die", **options)
         assert self.rows("decisions.jsonl") == [] and not (self.folder / "decided").exists()
+        assert self.rows("ledger.jsonl") == [] and self.rows("outbox.jsonl") == []
 
     def rows(self, name):
         path = self.folder / name
@@ -75,7 +82,9 @@ def test_approve_after_a_restart(desk):
     [row] = desk.rows("decisions.jsonl")
     assert (row["compensation_eur"], row["officer_reviewed"], row["officer_action"]) == (1000, True, "approve")
     assert [(r["action"], r["officer"]) for r in desk.rows("officer_log.jsonl")] == [("approve", "console")]
+    assert [p["amount_eur"] for p in desk.rows("ledger.jsonl")] == [250] * 4 and len(desk.rows("outbox.jsonl")) == 1  # paid once, after the approval
     assert "1 of 1 claims decided" in desk.run("run_batch", BIG) and len(desk.rows("decisions.jsonl")) == 1  # a later batch adds nothing
+    assert len(desk.rows("ledger.jsonl")) == 4 and len(desk.rows("outbox.jsonl")) == 1
     assert "none" in desk.run("officer_console")
 
 
@@ -87,6 +96,8 @@ def test_edit_after_a_restart_with_a_mistake_first(desk):
     assert out.count("Please type one of") == 2 and "Not accepted" in out
     [row] = desk.rows("decisions.jsonl")
     assert (row["compensation_eur"], row["passengers_compensated"], row["officer_action"]) == (750, 3, "edit")
+    assert "UNFINISHED" in out and "not which ones" in out and desk.rows("ledger.jsonl") == []  # nobody said which passenger gets nothing
+    assert "not which ones" in desk.run("officer_console")  # and the console keeps showing it
 
 
 def test_reject_after_a_restart_then_the_revision_after_another(desk):

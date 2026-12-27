@@ -4,8 +4,9 @@
     DELAYDESK_RUN=v1 python -m starter.run_batch CLM-26-10583   # one claim
     DELAYDESK_RUN=v1 python -m starter.run_batch --wait     # leave every pause for a person: python -m starter.officer_console
 
-Writes runs/<run>/decisions.jsonl (scored by harness/score.py). A claim that fails is reported and the batch goes on. Re-running
-skips claims already decided and continues the others from their last checkpoint, so a crash in the middle loses nothing.
+Writes runs/<run>/decisions.jsonl (scored by harness/score.py), pays and sends the letters. A claim that fails is reported and the batch
+goes on. Re-running skips the claims that are complete and continues the others where they stopped: from their last checkpoint, or, once
+decided, from the first payment or letter that is still missing. A crash in the middle loses nothing and pays nothing twice.
 """
 from __future__ import annotations
 
@@ -15,18 +16,19 @@ import sys
 from langgraph.types import Command
 
 from harness.officer_bot import OfficerBot
+from starter.actions import finish, is_complete
 from starter.agent import RECURSION_LIMIT, build_agent
-from starter.decision import conclude, hold_reason
+from starter.decision import hold_reason
 from starter.isolation import block_eval
 from starter.recorder import recorded_decision, sync_decisions
 from starter.tools import INBOX
 
 
 def decide(agent, bot: OfficerBot | None, claim_id: str) -> tuple[str, dict | str]:
-    """Take one claim as far as it goes, and say how it stands (see conclude). Without a bot, a pause stays for a person."""
+    """Take one claim as far as it goes, and say how it stands (see finish). Without a bot, a pause stays for a person."""
     config = {"configurable": {"thread_id": claim_id}, "recursion_limit": RECURSION_LIMIT}
     if recorded_decision(claim_id):
-        return conclude(agent, config, claim_id)
+        return finish(agent, config, claim_id)
     state = agent.get_state(config)
     if state.interrupts:  # an earlier run stopped while the claim was waiting for the officer
         interrupts = state.interrupts
@@ -42,7 +44,7 @@ def decide(agent, bot: OfficerBot | None, claim_id: str) -> tuple[str, dict | st
         else:  # several pauses at once: answer each one by its interrupt id
             resume = {it.id: bot.review(claim_id, it.value) for it in interrupts}
         interrupts = agent.invoke(Command(resume=resume), config, version="v2").interrupts
-    return conclude(agent, config, claim_id)
+    return finish(agent, config, claim_id)
 
 
 def main(args: list[str]):
@@ -50,7 +52,7 @@ def main(args: list[str]):
     agent = build_agent()
     bot = None if "--wait" in args else OfficerBot()
     ids = [a for a in args if a != "--wait"] or sorted(f[:-5] for f in os.listdir(INBOX) if f.endswith(".json"))
-    done, count = set(sync_decisions()), {"decided": 0, "waiting": 0}
+    done, count = {c for c in sync_decisions() if is_complete(c)}, {"decided": 0, "waiting": 0, "unfinished": 0}
     for cid in ids:
         if cid in done:
             count["decided"] += 1
@@ -64,7 +66,8 @@ def main(args: list[str]):
             print(f"  {cid}: {d['outcome']:9} {d['reason']:28} EUR {d['compensation_eur'] + d['care_eur']:8.2f}  officer={d['officer_action'] or 'no'}")
         else:
             print(f"  {cid}: {status.upper()}  {d}")
-    print(f"{count['decided']} of {len(ids)} claims decided" + (f", {count['waiting']} waiting for an officer" if count["waiting"] else ""))
+    print(f"{count['decided'] + count['unfinished']} of {len(ids)} claims decided" + (f", {count['waiting']} waiting for an officer" if count["waiting"] else "")
+          + (f", {count['unfinished']} not carried out yet" if count["unfinished"] else ""))
 
 
 if __name__ == "__main__":

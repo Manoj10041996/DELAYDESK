@@ -12,6 +12,7 @@ import sys
 
 from langgraph.types import Command
 
+from starter.actions import finish
 from starter.agent import RECURSION_LIMIT, build_agent
 from starter.approval import EDITABLE, check_edit
 from starter.decision import conclude
@@ -84,7 +85,7 @@ def _answer(claim_id: str, question: dict) -> dict:
 
 
 def review(agent, claim_id: str) -> tuple[str, dict | str]:
-    """Take the claim through every pause it still has, then say how it stands."""
+    """Take the claim through every pause it still has, carry out what was decided, then say how it stands."""
     config = _config(claim_id)
     interrupts = agent.get_state(config).interrupts
     if not interrupts:
@@ -92,7 +93,7 @@ def review(agent, claim_id: str) -> tuple[str, dict | str]:
     while interrupts:
         resume = {it.id: _sign_off(claim_id, it.value["action_requests"]) if "action_requests" in it.value else _answer(claim_id, it.value) for it in interrupts}
         interrupts = agent.invoke(Command(resume=resume), config, version="v2").interrupts
-    status, detail = conclude(agent, config, claim_id)
+    status, detail = finish(agent, config, claim_id)
     if status == "decided":
         detail = f"{detail['outcome']} {detail['reason']} EUR {detail['compensation_eur'] + detail['care_eur']:.2f}, officer: {detail['officer_action'] or 'not needed'}"
     print(f"{claim_id}: {status.upper()}  {detail}")

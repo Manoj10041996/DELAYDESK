@@ -2,7 +2,9 @@
 
 decided/<claim>.json holds the decision and its authorization in one file, so a crash keeps both or neither. decisions.jsonl is only a
 copy for the scorer: it is rebuilt from those files, so it can't miss, repeat or invent a decision. Neither file authorizes anything
-by itself: ask starter.decision.is_authorized() before acting on a decision."""
+by itself: ask starter.decision.is_authorized() before acting on a decision.
+
+actions/<claim>.json holds what carrying out the decision takes, and how far it got (see starter/actions.py)."""
 from __future__ import annotations
 
 import hashlib
@@ -66,8 +68,12 @@ def _replace(path: str, text: str) -> None:
 # ------------------------------------------------------------------ decisions
 def load_record(claim_id: str) -> dict | None:
     """The saved record, None when there isn't one, or DamagedRecord."""
+    return _load("decided", claim_id)
+
+
+def _load(folder: str, claim_id: str) -> dict | None:
     try:
-        with open(_path("decided", f"{claim_id}.json"), encoding="utf-8") as fh:
+        with open(_path(folder, f"{claim_id}.json"), encoding="utf-8") as fh:
             record = json.load(fh)
     except FileNotFoundError:
         return None
@@ -95,7 +101,7 @@ def record_decision(entry: dict) -> bool:
         return False
     finally:
         os.remove(temporary)
-    _forget_hold(entry["claim_id"])
+    forget_hold(entry["claim_id"])
     return True
 
 
@@ -104,10 +110,19 @@ def _valid_decisions() -> dict[str, dict]:
     for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
         if name.endswith(".json"):
             try:
-                found[name[:-5]] = Decision(**recorded_decision(name[:-5])).model_dump()
+                found[name[:-5]] = Decision(**{**recorded_decision(name[:-5]), "letter": _sent_letter(name[:-5])}).model_dump()
             except ValueError:  # damaged: reported when its own claim is handled
                 continue
     return found
+
+
+def _sent_letter(claim_id: str) -> str | None:
+    """The text of the letter once it is known to be sent. The recorded decision itself never changes."""
+    try:
+        letter = (load_actions(claim_id) or {}).get("letter") or {}
+    except DamagedRecord:
+        return None
+    return letter["body"] if letter.get("state") == "sent" else None
 
 
 def sync_decisions() -> list[str]:
@@ -142,13 +157,26 @@ def _keep_unproven(old: str, decisions: dict[str, dict]) -> None:
             fh.writelines(line + "\n" for line in unproven)
 
 
+# ------------------------------------------------------------------ carrying out a decision
+def load_actions(claim_id: str) -> dict | None:
+    """The saved actions of a decided claim, None when nothing was started, or DamagedRecord."""
+    return _load("actions", claim_id)
+
+
+def save_actions(actions: dict) -> dict:
+    """Replace the claim's actions in one step. The file is on disk when this returns. Hold the lock in starter/actions.py."""
+    actions = sealed({"version": VERSION, **actions})
+    _replace(_path("actions", f"{actions['claim_id']}.json"), json.dumps(actions, ensure_ascii=False, indent=2))
+    return actions
+
+
 # ------------------------------------------------------------------ holds and the officer log
 def hold(claim_id: str, reason: str) -> None:
     """Note that a person must take over this claim. A hold is never a decision."""
     _replace(_path("held", f"{claim_id}.json"), json.dumps({"claim_id": claim_id, "reason": reason, "at": now()}, ensure_ascii=False))
 
 
-def _forget_hold(claim_id: str) -> None:
+def forget_hold(claim_id: str) -> None:
     try:
         os.remove(_path("held", f"{claim_id}.json"))
     except FileNotFoundError:

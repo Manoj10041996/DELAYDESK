@@ -75,3 +75,31 @@ On 26 December 2026, at about 18:03 UTC, tests written during Epic 3 listed the 
 - **What was exposed:** no file in `eval/` was read, and no file name was printed or shown to the developer or Claude. The batch runner started no claim: its checkpoint file was empty. Nothing in the code or the rules comes from `eval/`.
 - **Fix:** `starter/isolation.py` now blocks the folder before the runner lists its inbox. The tests switch the block on first, so they no longer reach the folder.
 - **Lesson:** a test of a block must use a stand-in folder until the block works.
+
+## Epic 5 smoke test
+
+Status: **passed**, 27 December 2026. A copy of the ten recorded Epic 4 decisions, carried out twice through `starter/run_batch.py`. No model calls, no cost, unscored.
+
+| Measure | Result |
+|:--|:--|
+| Carried out | 9 of 10; in each, the ledger equals the decision |
+| Payments | 11 for 7 claims, EUR 3,800 in total. The second run added none |
+| Letters | 7. Two agency claims have no address, so nothing was sent (assumption 3) |
+| Held | `CLM-26-10622`, correctly. Its Epic 4 decision used a staged 180-minute delay; the records say 214, so `is_authorized()` refuses it |
+
+A person has to settle these holds outside the system, because nothing in it can release them: an officer's edit that doesn't say who gets what, and a letter that may have gone out just as the process stopped.
+
+### Payments count per run folder
+
+`corvia/services.py` keeps no memory outside the run folder that `DELAYDESK_RUN` names. A repeated idempotency key returns the earlier payment and moves no money, but only when that key is in the same folder's `ledger.jsonl`. The lock lies in that folder too. So:
+
+- **Same folder:** a claim is paid once, whatever crashes, repeats or runs at the same time.
+- **Two folders:** they know nothing of each other. The same claim processed in both is paid in both, with the same key. A test records this.
+
+Every folder is a separate rehearsal, so scored and smoke runs can start clean. Before processing a claim in a new folder instead of its old one, check that the old `ledger.jsonl` and `outbox.jsonl` don't show it. A real payment service would have to remember its keys across all runs.
+
+The service compares only the key: a repeat with another amount returns the first payment without an error. `starter/actions.py` therefore compares passenger, type and amount with the ledger and holds the claim when they differ.
+
+### German letters are not reviewed yet
+
+No German speaker has checked the German wording in `starter/letters.py`: templates T1 to T5, the reasons and the place names. Tests check that every reason has a German text and that amounts and names are right, not that the language reads well. The smoke test sent one German letter, for `CLM-26-10601`. A German speaker should read the wording before a real claimant receives it.
