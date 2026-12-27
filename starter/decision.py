@@ -15,7 +15,7 @@ from langgraph.types import Command, interrupt
 from pydantic import BaseModel, Field
 
 from corvia.schema import Decision
-from starter.approval import approval_matrix, cited_section
+from starter.approval import approval_matrix
 from starter.case import Case, Unresolved, full_name, plain, same_person
 from starter.finance import validate_payout_details
 from starter.recorder import digest, hold, load_record, now, record_decision, recorded_decision, sync_decisions
@@ -73,7 +73,7 @@ def review_claim(claim_id: str, alcohol: tuple[str, ...] = (), answers: dict[str
         asked = doubt.question in answers
         fallback = review_claim(claim_id, alcohol, {**answers, doubt.question: None})["decision"] if doubt.has_fallback and not asked else None
         return {**base, "status": "held" if asked else "needs_officer", "decision": None, "topic": doubt.topic, "question": doubt.question,
-                "yes_no": doubt.yes_no, "options": doubt.options, "needs_rule": doubt.needs_rule, "if_unanswered": fallback, "facts": case.facts}
+                "yes_no": doubt.yes_no, "options": doubt.options, "if_unanswered": fallback, "facts": case.facts}
 
 
 # ------------------------------------------------------------------ proposals and their authorization
@@ -87,9 +87,7 @@ def validate(claim_id: str, inputs: dict, rejections: int = 0) -> dict:
 
     inputs: what didn't come from the records: alcohol (drinks the model named), quotes and conflict (for the approval rules) and
     answers (what an officer said)."""
-    # An answer that rests on a quoted rule counts only as long as the approved documents contain that rule.
-    answers = {q: None if a.get("rule") and not cited_section(a["rule"]) else a["value"] for q, a in inputs["answers"].items()}
-    review = review_claim(claim_id, tuple(inputs["alcohol"]), answers)
+    review = review_claim(claim_id, tuple(inputs["alcohol"]), {q: a["value"] for q, a in inputs["answers"].items()})
     if review["status"] != "decided":
         return {**review, "inputs": inputs, "rejections": rejections}
     matrix = approval_matrix(load_claim(claim_id), review, inputs["quotes"], inputs["conflict"])
@@ -164,19 +162,14 @@ def yes_or_no(answer) -> bool | None:
 
 
 def _saved_answer(review: dict, reply) -> dict:
-    """The officer's words, and what they settle: a plain yes or no, or one of the options, if the question offers it. An option that
-    needs a rule counts only with a word-for-word quote from the approved documents. value None settles nothing."""
-    reply = reply if isinstance(reply, dict) else {"answer": reply}
-    said, value = reply.get("answer"), None  # the bot's "approved" is about proposals, not about the question
+    """The officer's words, and what they settle: a plain yes or no, or one of the options, if the question offers it. value None
+    settles nothing."""
+    said, value = reply.get("answer") if isinstance(reply, dict) else reply, None  # the bot's "approved" is about proposals, not about the question
     if review["yes_no"]:
         value = yes_or_no(said)
     elif review["options"] and isinstance(said, str) and said.strip().upper() in review["options"]:
         value = said.strip().upper()
-    saved = {"answer": said if isinstance(said, str) else str(said), "value": value, "at": now()}
-    if review["needs_rule"]:
-        source = cited_section(reply.get("rule"))
-        saved |= {"rule": str(reply.get("rule") or ""), "source": source, "value": value if source else None}
-    return saved
+    return {"answer": said if isinstance(said, str) else str(said), "value": value, "at": now()}
 
 
 @tool
@@ -191,7 +184,7 @@ def ask_officer(claim_id: str, runtime: ToolRuntime) -> Any:
     if review["status"] == "needs_officer":
         # Nothing before this line has a side effect: after the pause this function starts again from the top.
         reply = interrupt({"type": "question", "claim_id": claim_id, "topic": review["topic"], "question": review["question"],
-                           "yes_no": review["yes_no"], "options": review["options"], "needs_rule": review["needs_rule"], "facts": review["facts"]})
+                           "yes_no": review["yes_no"], "options": review["options"], "facts": review["facts"]})
         answers = {review["question"]: _saved_answer(review, reply)}
         review = validate(claim_id, {**inputs, "answers": {**inputs["answers"], **answers}}, state.get("rejections") or 0)
         result = {"officer": answers, **_next_step(review)}

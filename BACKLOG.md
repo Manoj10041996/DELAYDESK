@@ -103,7 +103,7 @@ Known MK-3 updates: `commit_decision` becomes `submit_decision`, and overlapping
 
 ## Provisional assumptions
 
-The handbook doesn't settle these points. They are our working assumptions, not confirmed rules, and they don't block any story. Assumptions 5 to 11 were approved on 26 December 2026 as provisional interpretations, not as Handbook v5 requirements. Assumption 12 was added during Epic 4.
+The handbook doesn't settle these points. They are our working assumptions, not confirmed rules, and they don't block any story. Assumptions 5 to 11 were approved on 26 December 2026 as provisional interpretations, not as Handbook v5 requirements. Assumption 12 was added during Epic 4 and approved on 27 December 2026 as a provisional fail-safe.
 
 | # | Open point | Assumption |
 |:--|:--|:--|
@@ -130,7 +130,7 @@ A claim still on hold in an unattended run counts as undecided. On the public se
 |:--|:--|:--|
 | A passenger checked in but didn't board, and the record gives no reason | Which row of Handbook section 4.4 applies | Any other reason |
 | The passenger chose to change flights, so there is no original schedule to measure against | That they flew the original flight after all, if the boarding record says so. Section 4.1 then applies. | They flew the new flight |
-| Care after a missed connection, when the two departure delays lead to different amounts | Which delay counts, with a word-for-word quote from the handbook or the law. Code checks that the quote exists; whether it fits is the officer's judgment. | A choice without such a quote |
+| Care after a missed connection, when the two departure delays lead to different amounts | Nothing yet: no approved text says which delay counts, so no quotation can settle it. The officer's choice and reasons are saved word for word for the mentor. | Every answer, until a mentor's rule is built in |
 
 The officer bot never settles these, so an unattended run holds them. A claim on hold isn't asked again in the same run folder. Once a mentor's rule is built in, process the claim in a new one.
 

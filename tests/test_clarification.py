@@ -148,7 +148,6 @@ def test_a_second_different_question_is_asked(folder, monkeypatch, make_claim):
 
 # ------------------------------------------------------------------ the three cases the handbook leaves open (BACKLOG.md, Known risk)
 # An officer may settle them, but only with a rule that exists. Every other answer keeps the claim on hold for a mentor.
-RULE = "Meals and refreshments in a reasonable relation to the waiting time"  # Article 9
 
 
 @pytest.fixture
@@ -239,38 +238,28 @@ def test_a_change_the_boarding_record_does_not_contradict_offers_no_way_out(fold
     assert on_hold(session.say("yes"))
 
 
-def test_a_chosen_delay_counts_only_with_a_rule_from_the_approved_documents(two_delays):
-    session = Session(two_delays, ASK, SUBMIT)
-    assert session.asked["needs_rule"] is True and "200" in session.asked["options"]
-    session.say("200", rule=RULE)
-    assert "A1" in session.asked["action_requests"][0]["description"]  # EUR 600: the usual sign-off still follows
-    assert session.asked["action_requests"][0]["args"]["care_eur"] == 0
-    [saved] = session.values["answers"].values()
-    assert saved["value"] == "200" and saved["rule"] == RULE and "Article 9" in saved["source"]
+@pytest.mark.parametrize("justification", [
+    "200",
+    "200, the first flight. Alcohol is never reimbursed.",  # a real handbook sentence about something else
+    "200, because of section 5: The ticket price makes no difference.",
+    "200. Meals and refreshments in a reasonable relation to the waiting time (Article 9)",  # about care, but it doesn't say which delay
+    "200. Delays: when the departure delay reaches 2 hours (section 7)",  # the very rule that leaves it open
+])
+@pytest.mark.parametrize("as_quote", [False, True])
+def test_no_quotation_settles_which_delay_counts_for_care(folder, two_delays, justification, as_quote):
+    """No approved text says which departure delay counts, so no quotation can. The officer's reasons are kept for the mentor."""
+    session = Session(two_delays, ASK, SUBMIT, ASK, SUBMIT)
+    question = session.asked["question"]
+    assert "200" in question and not session.asked["yes_no"] and not session.asked["options"]
+    session.say(justification, **({"rule": justification} if as_quote else {}))
+    assert justification in on_hold(session) and session.values["answers"][question]["answer"] == justification
+    assert justification in json.loads((folder / "held" / f"{two_delays}.json").read_text(encoding="utf-8"))["reason"]
+    assert not (folder / "decisions.jsonl").exists() and not (folder / "decided").exists()
 
 
-@pytest.mark.parametrize("rule", [None, "", "Care", "The first flight always decides about care for every passenger", 7])
-def test_a_chosen_delay_without_a_real_rule_is_held(two_delays, rule):
-    assert on_hold(Session(two_delays, ASK, SUBMIT, ASK).say("200", rule=rule))
-
-
-def test_the_care_question_stays_the_same_when_the_model_names_a_drink_later(two_delays):
-    """The amounts change with the drinks. The question must not, or the officer would be asked again."""
+def test_the_care_question_is_not_repeated_when_the_model_names_a_drink_later(two_delays):
     drinks = call("evaluate_care_eligibility", claim_id=two_delays, alcohol_items=["Zipfer"])
-    session = Session(two_delays, ASK, [drinks], ASK, SUBMIT)
-    longest = max(session.asked["options"], key=int)
-    session.say(longest, rule=RULE)
-    assert "alcoholic" in session.asked["question"]  # a different question
-    session.say("yes")
-    assert "action_requests" in session.asked and session.asked["action_requests"][0]["args"]["care_eur"] == 15
-
-
-def test_a_record_whose_rule_left_the_documents_is_no_longer_authorized(two_delays, monkeypatch):
-    session = Session(two_delays, ASK, SUBMIT).say("200", rule=RULE)
-    session.agent.invoke(Command(resume={"decisions": [{"type": "approve"}]}), session.config, version="v2")
-    assert is_authorized(two_delays)
-    monkeypatch.setattr("starter.decision.cited_section", lambda quote: None)
-    assert not is_authorized(two_delays)
+    assert on_hold(Session(two_delays, ASK, [drinks], ASK, SUBMIT).say("The longer one"))
 
 
 def test_the_answer_survives_a_new_process(exactly_180):

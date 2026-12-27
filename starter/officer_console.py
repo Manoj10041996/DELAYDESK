@@ -13,7 +13,7 @@ import sys
 from langgraph.types import Command
 
 from starter.agent import RECURSION_LIMIT, build_agent
-from starter.approval import EDITABLE, check_edit, cited_section
+from starter.approval import EDITABLE, check_edit
 from starter.decision import conclude
 from starter.recorder import holds, log_officer
 from starter.sources import load_claim
@@ -71,7 +71,7 @@ def _sign_off(claim_id: str, requests: list[dict]) -> dict:
 
 def _answer(claim_id: str, question: dict) -> dict:
     print(question["question"] + (" (yes or no)" if question.get("yes_no") else ""))
-    options, rule = question.get("options") or {}, ""
+    options = question.get("options") or {}
     for name, meaning in options.items():
         print(f"  {name}: {meaning}")
     answer = input("Your answer: ").strip()
@@ -79,13 +79,8 @@ def _answer(claim_id: str, question: dict) -> dict:
         if _choose("That is none of the answers a rule covers, so the claim goes on hold. Go on? [y]es, [n]o: ", "yn") == "y":
             break
         answer = input("Your answer: ").strip()
-    while question.get("needs_rule") and answer.upper() in options:
-        rule = input("Copy the words of the rule from the handbook or the regulation (empty puts the claim on hold): ").strip()
-        if not rule or cited_section(rule):
-            break
-        print("Those words aren't in the approved documents.")
     log_officer(claim_id, "answer")
-    return {"type": "answer", "approved": True, "answer": answer, "rule": rule}
+    return {"type": "answer", "approved": True, "answer": answer}
 
 
 def review(agent, claim_id: str) -> tuple[str, dict | str]:

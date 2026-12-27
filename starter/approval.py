@@ -30,17 +30,17 @@ def _claimant_texts(claim: dict) -> list[str]:
     return [claim.get("message") or "", claim.get("stated_issue") or "", *(f.get("text") or "" for f in files)]
 
 
-def cited_section(quote, kind: str | None = None) -> str | None:
+def _cited_section(quote, kind: str) -> str | None:
     """Where the quote stands, word for word. The Commission's guidelines are a summary, not law, so they don't count."""
     if not isinstance(quote, str) or len(plain(quote).split()) < 5:
         return None
     return next((f"{s['document']}, {s['section']}" for s in sections()
-                 if kind in (None, s["kind"]) and "not law" not in s["document"] and _is_quoted(quote, [s["text"]])), None)
+                 if s["kind"] == kind and "not law" not in s["document"] and _is_quoted(quote, [s["text"]])), None)
 
 
 def _law_conflict(conflict: dict) -> tuple[str | None, str | None]:
     """(what to show the officer, or None; why it was ignored, or None). Handbook section 1: the law wins and an officer decides."""
-    handbook, law = cited_section(conflict.get("handbook_quote"), "handbook"), cited_section(conflict.get("law_quote"), "regulation")
+    handbook, law = _cited_section(conflict.get("handbook_quote"), "handbook"), _cited_section(conflict.get("law_quote"), "regulation")
     if not handbook or not law:
         missing = " and ".join(name for name, where in (("handbook", handbook), ("law", law)) if not where)
         return None, f"The agent reported a conflict between law and handbook, but its {missing} quote isn't in the approved documents"

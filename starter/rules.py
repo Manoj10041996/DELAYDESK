@@ -422,13 +422,11 @@ def care(case: Case, event: dict | None, alcohol: tuple[str, ...] = ()) -> dict:
         return {"care_owed": True, "care_eur": 0.0}
 
     def total(names: tuple[str, ...]) -> float:
-        amounts = {d: care_amount(case, kind, d, names) if threshold is None or d >= threshold else 0.0 for d in delays}
-        if len(set(amounts.values())) > 1:
-            chosen = case.ask("care_connection", f"With a connection, the handbook doesn't say which departure delay counts for care ({delays} minutes). "
-                                                 "Which one, and under which rule?",
-                              options={str(d): f"minutes, so EUR {a:.2f} of care" for d, a in amounts.items()}, needs_rule=True)
-            delays[:] = [int(chosen)]
-        return amounts[delays[0]]
+        amounts = {care_amount(case, kind, d, names) if threshold is None or d >= threshold else 0.0 for d in delays}
+        if len(amounts) > 1:  # no answer settles this until a mentor gives a rule: no approved text says which delay counts (BACKLOG.md, Known risk)
+            case.ask("care_connection", f"With a connection, the handbook doesn't say which departure delay counts for care ({delays} minutes). "
+                                        "Which one should, and why? Your answer is kept for a mentor, and the claim stays on hold.")
+        return amounts.pop()
 
     amount = total(())
     if alcohol and (without := total(tuple(alcohol))) != amount:

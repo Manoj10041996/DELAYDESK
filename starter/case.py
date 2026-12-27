@@ -16,11 +16,10 @@ from starter.tools import find_booking, get_flight
 class Unresolved(Exception):
     """The records don't settle the claim: a Claims Officer must be asked."""
 
-    def __init__(self, topic: str, question: str, has_fallback: bool, yes_no: bool = False, options: dict[str, str] | None = None,
-                 needs_rule: bool = False):
+    def __init__(self, topic: str, question: str, has_fallback: bool, yes_no: bool = False, options: dict[str, str] | None = None):
         super().__init__(question)
         self.topic, self.question, self.has_fallback, self.yes_no = topic, question, has_fallback, yes_no
-        self.options, self.needs_rule = options, needs_rule
+        self.options = options
 
 
 class Case:
@@ -37,11 +36,11 @@ class Case:
         self.segments = self.booking.get("segments", [])
         self._flights: dict[tuple, dict] = {}
 
-    def ask(self, topic: str, question: str, has_fallback: bool = False, yes_no: bool = False, options: dict[str, str] | None = None,
-            needs_rule: bool = False) -> bool | str | None:
+    def ask(self, topic: str, question: str, has_fallback: bool = False, yes_no: bool = False,
+            options: dict[str, str] | None = None) -> bool | str | None:
         """Stop with a question, unless an officer already settled it: their yes or no, their option, or None when the approved
-        fallback applies. options: what a rule or the records allow, by name. needs_rule: the officer must also quote the rule that
-        makes it so. Keep amounts that depend on the model out of the question: it identifies the answer."""
+        fallback applies. options: the answers a rule covers, by name. Keep amounts that depend on the model out of the question: it
+        identifies the answer."""
         answer = self.answers.get(question)
         if options and answer in options:
             self.note(f"Officer answered {answer} ({options[answer]}): {question}")
@@ -52,7 +51,7 @@ class Case:
         if has_fallback and question in self.answers:
             self.note(f"Officer had nothing to add, so the fallback applies: {question}")
             return None
-        raise Unresolved(topic, question, has_fallback, yes_no, options, needs_rule)
+        raise Unresolved(topic, question, has_fallback, yes_no, options)
 
     def hold(self, topic: str, question: str) -> None:
         """The officer answered, but no rule says what follows from that answer."""
