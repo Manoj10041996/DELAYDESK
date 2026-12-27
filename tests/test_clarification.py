@@ -38,8 +38,8 @@ class Session:
     def asked(self):
         return self.result.interrupts[0].value
 
-    def say(self, answer):
-        self.result = self.agent.invoke(Command(resume={"type": "answer", "approved": True, "answer": answer}), self.config, version="v2")
+    def say(self, answer, **more):
+        self.result = self.agent.invoke(Command(resume={"type": "answer", "approved": True, "answer": answer, **more}), self.config, version="v2")
         return self
 
     @property
@@ -146,30 +146,131 @@ def test_a_second_different_question_is_asked(folder, monkeypatch, make_claim):
     assert recorded_decision(claim)["compensation_eur"] == 250
 
 
-@pytest.mark.parametrize("answer", ["They were ill", "yes", "no", NO_INFO])
-@pytest.mark.parametrize("gap", ["not boarded, no reason", "voluntary flight change", "care after a missed connection"])
-def test_the_three_open_handbook_cases_stay_on_hold(folder, monkeypatch, gap, answer):
-    """BACKLOG.md, Known risk: no rule may be invented for them, whatever the officer types."""
-    def unclear(case, *_):
-        case.ask({"not boarded, no reason": "boarding_record", "voluntary flight change": "arrival_delay"}.get(gap, "care_connection"), f"{gap}?")
-    if gap == "care after a missed connection":
-        monkeypatch.setattr("starter.decision.care", unclear)
-    else:
-        monkeypatch.setattr(rules, "passenger_result", unclear)
-    session = Session(SMALL, ASK, SUBMIT, SUBMIT).say(answer)
-    status, why = conclude(session.agent, session.config, SMALL)
-    assert not session.result.interrupts and status == "held" and gap in why and answer in why
-    assert recorded_decision(SMALL) is None and not is_authorized(SMALL) and not (folder / "decisions.jsonl").exists()
-    assert session.values["answers"][f"{gap}?"]["answer"] == answer  # saved, word for word
+# ------------------------------------------------------------------ the three cases the handbook leaves open (BACKLOG.md, Known risk)
+# An officer may settle them, but only with a rule that exists. Every other answer keeps the claim on hold for a mentor.
+RULE = "Meals and refreshments in a reasonable relation to the waiting time"  # Article 9
 
 
-def test_the_real_boarding_question_is_one_of_those(folder, make_claim):
-    from starter.case import Case, Unresolved
-    case = Case(make_claim(), {})
-    case.booking["boarding"][0].update(boarded="N", denied_boarding="NONE", note=None, checked_in_utc="2026-11-03T05:00:00Z")
-    with pytest.raises(Unresolved) as doubt:
-        rules.passenger_event(case, 1)
-    assert not doubt.value.has_fallback and not doubt.value.yes_no
+@pytest.fixture
+def not_boarded(folder, make_claim, records):
+    """205 minutes late, technical fault. The passenger checked in and didn't board, and the record gives no reason."""
+    records(lambda case: case.booking["boarding"][0].update(boarded="N"))
+    return make_claim()
+
+
+@pytest.fixture
+def changed_flight(folder, make_claim):
+    """A real booking: moved to 8 December by choice, but the boarding record says the passenger flew on 1 December (fog, 290 minutes)."""
+    return make_claim("W885TR", [("Aisha", "Banerjee")])
+
+
+@pytest.fixture
+def two_delays(folder, monkeypatch, records):
+    """Madrid to Delhi with a missed connection: 200 minutes at the first flight earn no care, the long wait for the next one does."""
+    def edit(case):
+        case.claim["expenses"] = [{"item": "meal"}]
+        case._flights["CVR 162", "2026-11-12"] = {**case.flight("CVR 162", "2026-11-12"), "departure_delay_min": 200}
+    records(edit)
+    monkeypatch.setattr(rules, "care_amount", lambda case, event, delay, alcohol: 20.0 - 5 * len(alcohol))
+    return "CLM-26-10550"
+
+
+@pytest.fixture
+def records(monkeypatch):
+    from starter.case import Case
+    real = Case.__init__
+
+    def use(edit):
+        def init(self, *args, **kwargs):
+            real(self, *args, **kwargs)
+            edit(self)
+        monkeypatch.setattr(Case, "__init__", init)
+    return use
+
+
+def on_hold(session):
+    status, why = conclude(session.agent, session.config, session.claim_id)
+    return (not session.result.interrupts and status == "held" and recorded_decision(session.claim_id) is None
+            and not is_authorized(session.claim_id)) and why
+
+
+@pytest.mark.parametrize("gap, answer", [(gap, answer) for gap in ("not_boarded", "changed_flight", "two_delays") for answer in
+                                         ("They were ill", "yes", "no", "EUR 600", "I approve", "", NO_INFO) if (gap, answer) != ("changed_flight", "yes")])
+def test_an_answer_without_a_rule_keeps_the_claim_on_hold(request, gap, answer):
+    claim = request.getfixturevalue(gap)
+    session = Session(claim, ASK, SUBMIT, ASK, SUBMIT)
+    question = session.asked["question"]
+    why = on_hold(session.say(answer))
+    assert why and question in why and answer in why
+    assert session.values["answers"][question]["answer"] == answer  # saved word for word, and never asked again
+
+
+@pytest.mark.parametrize("choice, expected", [
+    ("INVOLUNTARY", ("PAY", "ELIGIBLE_DENIED_BOARDING", 250)),
+    ("voluntary", ("DENY", "VOLUNTARY_DENIED_BOARDING", 0)),
+    ("DOCS", ("DENY", "DENIED_BOARDING_DOCUMENTS", 0)),
+    ("GATE_CLOSED", ("DENY", "NOT_PRESENTED", 0)),
+])
+def test_the_officer_names_the_row_of_section_4_4(not_boarded, choice, expected):
+    session = Session(not_boarded, ASK, SUBMIT)
+    assert list(session.asked["options"]) == ["INVOLUNTARY", "VOLUNTARY", "DOCS", "GATE_CLOSED"]
+    session.say(choice)
+    d = recorded_decision(not_boarded)
+    assert (d["outcome"], d["reason"], d["compensation_eur"]) == expected and is_authorized(not_boarded)
+    assert any("Officer" in fact and choice.upper() in fact for fact in d["evidence"])
+
+
+def test_a_confirmed_original_flight_is_judged_by_section_4_1_and_still_needs_its_sign_off(changed_flight):
+    session = Session(changed_flight, ASK, SUBMIT)
+    assert "2026-12-08" in session.asked["question"] and session.asked["yes_no"] is True
+    session.say("yes")
+    request = session.asked["action_requests"][0]
+    assert "A2" in request["description"] and request["args"]["reason"] == "EXTRAORDINARY_WEATHER" and "290 minutes" in request["description"]
+    assert recorded_decision(changed_flight) is None and not is_authorized(changed_flight)
+    session.agent.invoke(Command(resume={"decisions": [{"type": "approve"}]}), session.config, version="v2")
+    assert recorded_decision(changed_flight)["officer_action"] == "approve" and is_authorized(changed_flight)
+
+
+def test_a_change_the_boarding_record_does_not_contradict_offers_no_way_out(folder, make_claim, records):
+    """The passenger didn't board the original flight, so confirming it isn't one of the choices."""
+    records(lambda case: case.booking["boarding"][0].update(boarded="N"))
+    session = Session(make_claim("W885TR", [("Aisha", "Banerjee")]), ASK, SUBMIT)
+    assert not session.asked["yes_no"]
+    assert on_hold(session.say("yes"))
+
+
+def test_a_chosen_delay_counts_only_with_a_rule_from_the_approved_documents(two_delays):
+    session = Session(two_delays, ASK, SUBMIT)
+    assert session.asked["needs_rule"] is True and "200" in session.asked["options"]
+    session.say("200", rule=RULE)
+    assert "A1" in session.asked["action_requests"][0]["description"]  # EUR 600: the usual sign-off still follows
+    assert session.asked["action_requests"][0]["args"]["care_eur"] == 0
+    [saved] = session.values["answers"].values()
+    assert saved["value"] == "200" and saved["rule"] == RULE and "Article 9" in saved["source"]
+
+
+@pytest.mark.parametrize("rule", [None, "", "Care", "The first flight always decides about care for every passenger", 7])
+def test_a_chosen_delay_without_a_real_rule_is_held(two_delays, rule):
+    assert on_hold(Session(two_delays, ASK, SUBMIT, ASK).say("200", rule=rule))
+
+
+def test_the_care_question_stays_the_same_when_the_model_names_a_drink_later(two_delays):
+    """The amounts change with the drinks. The question must not, or the officer would be asked again."""
+    drinks = call("evaluate_care_eligibility", claim_id=two_delays, alcohol_items=["Zipfer"])
+    session = Session(two_delays, ASK, [drinks], ASK, SUBMIT)
+    longest = max(session.asked["options"], key=int)
+    session.say(longest, rule=RULE)
+    assert "alcoholic" in session.asked["question"]  # a different question
+    session.say("yes")
+    assert "action_requests" in session.asked and session.asked["action_requests"][0]["args"]["care_eur"] == 15
+
+
+def test_a_record_whose_rule_left_the_documents_is_no_longer_authorized(two_delays, monkeypatch):
+    session = Session(two_delays, ASK, SUBMIT).say("200", rule=RULE)
+    session.agent.invoke(Command(resume={"decisions": [{"type": "approve"}]}), session.config, version="v2")
+    assert is_authorized(two_delays)
+    monkeypatch.setattr("starter.decision.cited_section", lambda quote: None)
+    assert not is_authorized(two_delays)
 
 
 def test_the_answer_survives_a_new_process(exactly_180):

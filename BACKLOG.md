@@ -124,11 +124,15 @@ The handbook doesn't settle these points. They are our working assumptions, not 
 
 A claim still on hold in an unattended run counts as undecided. On the public set, even one fails Level 1.
 
-**Open, for mentor clarification.** Three situations have no handbook rule and no approved fallback, so the agent holds them for a person, whatever the officer answers. No rule may be invented for them. None occurs in the public claims, but the hidden ones may contain them:
+**Open, for mentor clarification.** Three situations have no handbook rule and no approved fallback. No rule may be invented for them. The claim pauses and asks the officer once. It goes on only if the answer rests on a rule that exists; the usual A1 to A4 sign-off still applies. Any other answer keeps it on hold until a mentor clarifies the rule. None occurs in the public claims, but the hidden ones may contain them.
 
-- A passenger checked in but didn't board, and the record gives no reason.
-- The passenger chose to change flights, so there is no original schedule to measure against.
-- Care after a missed connection, when the two departure delays lead to different amounts.
+| Situation | What the officer can settle | What stays on hold |
+|:--|:--|:--|
+| A passenger checked in but didn't board, and the record gives no reason | Which row of Handbook section 4.4 applies | Any other reason |
+| The passenger chose to change flights, so there is no original schedule to measure against | That they flew the original flight after all, if the boarding record says so. Section 4.1 then applies. | They flew the new flight |
+| Care after a missed connection, when the two departure delays lead to different amounts | Which delay counts, with a word-for-word quote from the handbook or the law. Code checks that the quote exists; whether it fits is the officer's judgment. | A choice without such a quote |
+
+The officer bot never settles these, so an unattended run holds them. A claim on hold isn't asked again in the same run folder. Once a mentor's rule is built in, process the claim in a new one.
 
 ## Deferred
 

@@ -21,7 +21,11 @@ from corvia import services
 services.ROOT, module, delay, submits, die, *args = sys.argv[1:]
 if die == "pid":
     print("PID", os.getpid())  # on Windows the test only knows the launcher that venv puts in front of Python
-from starter import agent, decision, rules
+from starter import agent, case, decision, rules
+if delay == "not boarded":
+    init = case.Case.__init__
+    case.Case.__init__ = lambda self, *a: (init(self, *a), self.booking["boarding"][0].update(boarded="N"))[0]
+    delay = "-"
 if delay != "-":
     rules.arrival_delay = lambda *_: {"arrival_delay_min": int(delay), "problem": None}
 if die == "die":  # killed as soon as the claim is paused
@@ -117,6 +121,21 @@ def test_answer_a_question_after_a_restart(desk):
     assert "exactly 180" in desk.run("officer_console", delay=180)
     out = desk.run("officer_console", SMALL, typed="yes\n", delay=180, submits=1)
     assert "exactly 180" in out and [r["compensation_eur"] for r in desk.rows("decisions.jsonl")] == [250]
+
+
+@pytest.mark.parametrize("typed, status, reasons", [
+    ("ill\nn\ninvoluntary\n", "DECIDED", ["ELIGIBLE_DENIED_BOARDING"]),  # a slip is shown before it puts the claim on hold
+    ("Nobody knows\ny\n", "HELD", []),
+])
+def test_an_open_handbook_case_after_a_restart(desk, typed, status, reasons):
+    desk.pause(SMALL, delay="not boarded")
+    assert "doesn't say why" in desk.run("officer_console", delay="not boarded")
+    out = desk.run("officer_console", SMALL, typed=typed, delay="not boarded", submits=1)
+    assert "INVOLUNTARY" in out and f"{SMALL}: {status}" in out
+    assert [r["reason"] for r in desk.rows("decisions.jsonl")] == reasons
+    again = desk.run("run_batch", SMALL, delay="not boarded", submits=1)  # a later batch asks nobody
+    assert status in again or reasons
+    assert len(desk.rows("officer_log.jsonl")) == 1
 
 
 def test_the_officer_bot_can_finish_what_a_killed_process_left(desk):

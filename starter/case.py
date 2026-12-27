@@ -1,9 +1,9 @@
 """One claim and its records, as the rules read them. Nothing here is a tool.
 
 A rule never guesses. When the records are missing or contradict each other it calls case.ask(...), which stops the review with a
-question for a Claims Officer. `answers` holds what the officer said, by question: True, False, or None when the answer settled
-nothing. A yes or no counts only for questions that can be answered that way. Otherwise the fallback applies, if the handbook or
-BACKLOG.md has one; if not, the question stays open and the claim is held."""
+question for a Claims Officer. `answers` holds what the officer said, by question: True, False, the option they chose, or None when the
+answer settled nothing. A yes, a no or an option counts only for questions that offer it. Otherwise the fallback applies, if the
+handbook or BACKLOG.md has one; if not, the question stays open and the claim is held."""
 from __future__ import annotations
 
 import re
@@ -16,13 +16,15 @@ from starter.tools import find_booking, get_flight
 class Unresolved(Exception):
     """The records don't settle the claim: a Claims Officer must be asked."""
 
-    def __init__(self, topic: str, question: str, has_fallback: bool, yes_no: bool = False):
+    def __init__(self, topic: str, question: str, has_fallback: bool, yes_no: bool = False, options: dict[str, str] | None = None,
+                 needs_rule: bool = False):
         super().__init__(question)
         self.topic, self.question, self.has_fallback, self.yes_no = topic, question, has_fallback, yes_no
+        self.options, self.needs_rule = options, needs_rule
 
 
 class Case:
-    def __init__(self, claim_id: str, answers: dict[str, bool | None] | None = None):
+    def __init__(self, claim_id: str, answers: dict[str, bool | str | None] | None = None):
         self.claim = load_claim(claim_id)
         self.error = self.claim.get("error")
         self.answers = answers or {}
@@ -35,16 +37,22 @@ class Case:
         self.segments = self.booking.get("segments", [])
         self._flights: dict[tuple, dict] = {}
 
-    def ask(self, topic: str, question: str, has_fallback: bool = False, yes_no: bool = False) -> bool | None:
-        """Stop with a question, unless an officer already settled it: their yes or no, or None when the approved fallback applies."""
+    def ask(self, topic: str, question: str, has_fallback: bool = False, yes_no: bool = False, options: dict[str, str] | None = None,
+            needs_rule: bool = False) -> bool | str | None:
+        """Stop with a question, unless an officer already settled it: their yes or no, their option, or None when the approved
+        fallback applies. options: what a rule or the records allow, by name. needs_rule: the officer must also quote the rule that
+        makes it so. Keep amounts that depend on the model out of the question: it identifies the answer."""
         answer = self.answers.get(question)
+        if options and answer in options:
+            self.note(f"Officer answered {answer} ({options[answer]}): {question}")
+            return answer
         if yes_no and answer is not None:
             self.note(f"Officer answered {'yes' if answer else 'no'}: {question}")
             return answer
         if has_fallback and question in self.answers:
             self.note(f"Officer had nothing to add, so the fallback applies: {question}")
             return None
-        raise Unresolved(topic, question, has_fallback, yes_no)
+        raise Unresolved(topic, question, has_fallback, yes_no, options, needs_rule)
 
     def hold(self, topic: str, question: str) -> None:
         """The officer answered, but no rule says what follows from that answer."""

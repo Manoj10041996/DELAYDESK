@@ -163,9 +163,32 @@ def arrival_delay(case: Case, pax_no: int) -> dict:
     return calculate_delay_minutes.invoke({"pnr": case.booking["booking"]["pnr"], "pax_no": pax_no})
 
 
+def _delay_on_the_original_flight(case: Case, pax_no: int) -> int | None:
+    """The passenger chose another flight, yet the boarding record says they boarded the original one. If an officer confirms the
+    boarding record, section 4.1 applies as usual. If not, no rule says which schedule to measure against (BACKLOG.md, Known risk)."""
+    key = (case.segments[-1]["flight_no"], case.segments[-1]["dep_date"])
+    move = _rebooking(case, pax_no, key, "VOLUNTARY_CHANGE")
+    if not move:
+        return None
+    question = (f"Passenger {pax_no} chose to change from {' '.join(key)} to {move['new_flight']} {move['new_date']}, but the boarding record says "
+                f"they boarded {' '.join(key)}. Did they fly on {' '.join(key)} after all?")
+    if not case.ask("voluntary_change", question, yes_no=True):
+        case.hold("voluntary_change", question)
+    flight = case.flight(*key)
+    return minutes_between(flight["sched_arr_utc"], flight["first_door_open_utc"])
+
+
 def _rebooking(case: Case, pax_no: int, flight: tuple, reason: str) -> dict | None:
     return next((r for r in case.booking["rebookings"]
                  if (r["pax_no"], r["orig_flight"], r["orig_date"], r["reason"]) == (pax_no, *flight, reason)), None)
+
+
+SECTION_4_4 = {  # the handbook's table: the only reasons for not boarding that it has a rule for
+    "INVOLUNTARY": "section 4.4: oversold, no seat",
+    "VOLUNTARY": "section 4.4: volunteer who accepted an offer",
+    "DOCS": "section 4.4: no valid visa, passport or entry permit",
+    "GATE_CLOSED": "section 4.4: reached the gate after it closed",
+}
 
 
 def _refused(reason: str) -> dict:
@@ -193,10 +216,14 @@ def passenger_event(case: Case, pax_no: int) -> dict:
             previous = key
             continue
         denied = record["denied_boarding"]
+        unexplained = f"Passenger {pax_no} did not board {name}, and the record doesn't say why" \
+                      f"{f' ({note})' if note else ', although they had checked in'}. What happened?"
+        if unexplained in case.answers:
+            denied = case.ask("boarding_record", unexplained, options=SECTION_4_4)
         if denied == "INVOLUNTARY":
             return {"kind": "denied_boarding", "cause_flight": key}
-        if denied in ("VOLUNTARY", "DOCS"):
-            return _refused({"VOLUNTARY": "VOLUNTARY_DENIED_BOARDING", "DOCS": "DENIED_BOARDING_DOCUMENTS"}[denied])
+        if denied in ("VOLUNTARY", "DOCS", "GATE_CLOSED"):
+            return _refused({"VOLUNTARY": "VOLUNTARY_DENIED_BOARDING", "DOCS": "DENIED_BOARDING_DOCUMENTS", "GATE_CLOSED": "NOT_PRESENTED"}[denied])
         if denied == "NONE" and previous and _rebooking(case, pax_no, key, "MISSED_CONNECTION"):
             case.note(f"Missed the connection {name} after {' '.join(previous)}")
             return {"kind": "delay", "cause_flight": previous, "missed": key}
@@ -206,8 +233,7 @@ def passenger_event(case: Case, pax_no: int) -> dict:
         if denied == "NONE" and not note and not record["checked_in_utc"]:
             case.note(f"Passenger {pax_no} never checked in for {name}")
             return _refused("NOT_ON_FLIGHT")
-        case.ask("boarding_record", f"Passenger {pax_no} did not board {name}, and the record doesn't say why"
-                                    f"{f' ({note})' if note else ', although they had checked in'}. What happened?")
+        case.ask("boarding_record", unexplained, options=SECTION_4_4)
     return {"kind": "delay", "cause_flight": previous}
 
 
@@ -267,6 +293,8 @@ def passenger_result(case: Case, pax_no: int) -> dict:
     if kind == "delay":
         measured = arrival_delay(case, pax_no)
         late = measured["arrival_delay_min"]
+        if late is None and "missed" not in event:
+            late = _delay_on_the_original_flight(case, pax_no)
         if late is None:
             case.ask("arrival_delay", f"The arrival delay can't be measured. {measured['problem']}. How late did the passenger arrive?")
         case.note(f"Arrived {late} minutes after the original schedule at {case.segments[-1]['destination']}")
@@ -394,11 +422,13 @@ def care(case: Case, event: dict | None, alcohol: tuple[str, ...] = ()) -> dict:
         return {"care_owed": True, "care_eur": 0.0}
 
     def total(names: tuple[str, ...]) -> float:
-        amounts = {care_amount(case, kind, d, names) if threshold is None or d >= threshold else 0.0 for d in delays}
-        if len(amounts) > 1:
-            case.ask("care_connection", f"With a connection, the handbook doesn't say which departure delay counts for care ({delays} minutes). "
-                                        f"Which amount is owed: {' or '.join(f'EUR {a:.2f}' for a in sorted(amounts))}?")
-        return amounts.pop()
+        amounts = {d: care_amount(case, kind, d, names) if threshold is None or d >= threshold else 0.0 for d in delays}
+        if len(set(amounts.values())) > 1:
+            chosen = case.ask("care_connection", f"With a connection, the handbook doesn't say which departure delay counts for care ({delays} minutes). "
+                                                 "Which one, and under which rule?",
+                              options={str(d): f"minutes, so EUR {a:.2f} of care" for d, a in amounts.items()}, needs_rule=True)
+            delays[:] = [int(chosen)]
+        return amounts[delays[0]]
 
     amount = total(())
     if alcohol and (without := total(tuple(alcohol))) != amount:

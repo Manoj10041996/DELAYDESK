@@ -15,7 +15,7 @@ from langgraph.types import Command, interrupt
 from pydantic import BaseModel, Field
 
 from corvia.schema import Decision
-from starter.approval import approval_matrix
+from starter.approval import approval_matrix, cited_section
 from starter.case import Case, Unresolved, full_name, plain, same_person
 from starter.finance import validate_payout_details
 from starter.recorder import digest, hold, load_record, now, record_decision, recorded_decision, sync_decisions
@@ -55,7 +55,7 @@ def _decide(case: Case, alcohol: tuple[str, ...]) -> tuple[Decision, bool]:
                     compensation_eur=compensation_eur, care_eur=care_eur, evidence=case.facts), result["extraordinary"]
 
 
-def review_claim(claim_id: str, alcohol: tuple[str, ...] = (), answers: dict[str, bool | None] | None = None) -> dict:
+def review_claim(claim_id: str, alcohol: tuple[str, ...] = (), answers: dict[str, bool | str | None] | None = None) -> dict:
     """Decide a claim from the records, and from what an officer answered to earlier questions.
 
     status "decided": decision is the proposal; extraordinary says whether section 6 refused or reduced any passenger's compensation.
@@ -73,7 +73,7 @@ def review_claim(claim_id: str, alcohol: tuple[str, ...] = (), answers: dict[str
         asked = doubt.question in answers
         fallback = review_claim(claim_id, alcohol, {**answers, doubt.question: None})["decision"] if doubt.has_fallback and not asked else None
         return {**base, "status": "held" if asked else "needs_officer", "decision": None, "topic": doubt.topic, "question": doubt.question,
-                "yes_no": doubt.yes_no, "if_unanswered": fallback, "facts": case.facts}
+                "yes_no": doubt.yes_no, "options": doubt.options, "needs_rule": doubt.needs_rule, "if_unanswered": fallback, "facts": case.facts}
 
 
 # ------------------------------------------------------------------ proposals and their authorization
@@ -87,7 +87,9 @@ def validate(claim_id: str, inputs: dict, rejections: int = 0) -> dict:
 
     inputs: what didn't come from the records: alcohol (drinks the model named), quotes and conflict (for the approval rules) and
     answers (what an officer said)."""
-    review = review_claim(claim_id, tuple(inputs["alcohol"]), {q: a["value"] for q, a in inputs["answers"].items()})
+    # An answer that rests on a quoted rule counts only as long as the approved documents contain that rule.
+    answers = {q: None if a.get("rule") and not cited_section(a["rule"]) else a["value"] for q, a in inputs["answers"].items()}
+    review = review_claim(claim_id, tuple(inputs["alcohol"]), answers)
     if review["status"] != "decided":
         return {**review, "inputs": inputs, "rejections": rejections}
     matrix = approval_matrix(load_claim(claim_id), review, inputs["quotes"], inputs["conflict"])
@@ -161,6 +163,22 @@ def yes_or_no(answer) -> bool | None:
     return {"yes": True, "y": True, "no": False, "n": False}.get(word)
 
 
+def _saved_answer(review: dict, reply) -> dict:
+    """The officer's words, and what they settle: a plain yes or no, or one of the options, if the question offers it. An option that
+    needs a rule counts only with a word-for-word quote from the approved documents. value None settles nothing."""
+    reply = reply if isinstance(reply, dict) else {"answer": reply}
+    said, value = reply.get("answer"), None  # the bot's "approved" is about proposals, not about the question
+    if review["yes_no"]:
+        value = yes_or_no(said)
+    elif review["options"] and isinstance(said, str) and said.strip().upper() in review["options"]:
+        value = said.strip().upper()
+    saved = {"answer": said if isinstance(said, str) else str(said), "value": value, "at": now()}
+    if review["needs_rule"]:
+        source = cited_section(reply.get("rule"))
+        saved |= {"rule": str(reply.get("rule") or ""), "source": source, "value": value if source else None}
+    return saved
+
+
 @tool
 def ask_officer(claim_id: str, runtime: ToolRuntime) -> Any:
     """Ask the Claims Officer the question that a rule check left open (needs_officer true). The question is taken from the rules, so
@@ -173,9 +191,8 @@ def ask_officer(claim_id: str, runtime: ToolRuntime) -> Any:
     if review["status"] == "needs_officer":
         # Nothing before this line has a side effect: after the pause this function starts again from the top.
         reply = interrupt({"type": "question", "claim_id": claim_id, "topic": review["topic"], "question": review["question"],
-                           "yes_no": review["yes_no"], "facts": review["facts"]})
-        said = reply.get("answer") if isinstance(reply, dict) else reply  # the bot's "approved" is about proposals, not about the question
-        answers = {review["question"]: {"answer": said if isinstance(said, str) else str(said), "value": yes_or_no(said), "at": now()}}
+                           "yes_no": review["yes_no"], "options": review["options"], "needs_rule": review["needs_rule"], "facts": review["facts"]})
+        answers = {review["question"]: _saved_answer(review, reply)}
         review = validate(claim_id, {**inputs, "answers": {**inputs["answers"], **answers}}, state.get("rejections") or 0)
         result = {"officer": answers, **_next_step(review)}
         return Command(update={"answers": answers, "validated": {**review, "recorded": False, "agent_note": None},
